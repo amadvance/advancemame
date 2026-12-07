@@ -283,39 +283,6 @@ void saturn_set_irq_callback(int (*callback)(int))
 	saturn.irq_callback = callback;
 }
 
-#if 0
-static void saturn_state_save(void *file)
-{
-	int cpu = cpu_getactivecpu();
-	state_save_UINT16(file,"m6502",cpu,"PC",&m6502.pc.w.l,2);
-	state_save_UINT16(file,"m6502",cpu,"SP",&m6502.sp.w.l,2);
-	state_save_UINT8(file,"m6502",cpu,"P",&m6502.p,1);
-	state_save_UINT8(file,"m6502",cpu,"A",&m6502.a,1);
-	state_save_UINT8(file,"m6502",cpu,"X",&m6502.x,1);
-	state_save_UINT8(file,"m6502",cpu,"Y",&m6502.y,1);
-	state_save_UINT8(file,"m6502",cpu,"PENDING",&m6502.pending_irq,1);
-	state_save_UINT8(file,"m6502",cpu,"AFTER_CLI",&m6502.after_cli,1);
-	state_save_UINT8(file,"m6502",cpu,"NMI_STATE",&m6502.nmi_state,1);
-	state_save_UINT8(file,"m6502",cpu,"IRQ_STATE",&m6502.irq_state,1);
-	state_save_UINT8(file,"m6502",cpu,"SO_STATE",&m6502.so_state,1);
-}
-
-static void saturn_state_load(void *file)
-{
-	int cpu = cpu_getactivecpu();
-	state_load_UINT16(file,"m6502",cpu,"PC",&m6502.pc.w.l,2);
-	state_load_UINT16(file,"m6502",cpu,"SP",&m6502.sp.w.l,2);
-	state_load_UINT8(file,"m6502",cpu,"P",&m6502.p,1);
-	state_load_UINT8(file,"m6502",cpu,"A",&m6502.a,1);
-	state_load_UINT8(file,"m6502",cpu,"X",&m6502.x,1);
-	state_load_UINT8(file,"m6502",cpu,"Y",&m6502.y,1);
-	state_load_UINT8(file,"m6502",cpu,"PENDING",&m6502.pending_irq,1);
-	state_load_UINT8(file,"m6502",cpu,"AFTER_CLI",&m6502.after_cli,1);
-	state_load_UINT8(file,"m6502",cpu,"NMI_STATE",&m6502.nmi_state,1);
-	state_load_UINT8(file,"m6502",cpu,"IRQ_STATE",&m6502.irq_state,1);
-	state_load_UINT8(file,"m6502",cpu,"SO_STATE",&m6502.so_state,1);
-}
-#endif
 
 /**************************************************************************
  * Generic set_info
@@ -334,17 +301,6 @@ static void saturn_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_SP:							saturn.stackpointer = info->i;							break;
 		case CPUINFO_INT_REGISTER + SATURN_D0:			saturn.d[0] = info->i;							break;
 		case CPUINFO_INT_REGISTER + SATURN_D1:			saturn.d[1] = info->i;							break;
-#if 0
-		case CPUINFO_INT_REGISTER + SATURN_A:			saturn.reg[A] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_B:			saturn.reg[B] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_C:			saturn.reg[C] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_D:			saturn.reg[D] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_R0:			saturn.reg[R0] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_R1:			saturn.reg[R1] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_R2:			saturn.reg[R2] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_R3:			saturn.reg[R3] = info->i;							break;
-		case CPUINFO_INT_REGISTER + SATURN_R4:			saturn.reg[R4] = info->i;							break;
-#endif
 		case CPUINFO_INT_REGISTER + SATURN_P:			saturn.p = info->i;							break;
 		case CPUINFO_INT_REGISTER + SATURN_IN:			saturn.in = info->i;							break;
 		case CPUINFO_INT_REGISTER + SATURN_OUT:			saturn.out = info->i;							break;
@@ -401,17 +357,6 @@ void saturn_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_SP:							info->i = saturn.stackpointer;			break;
 		case CPUINFO_INT_REGISTER + SATURN_D0:			info->i = saturn.d[0];					break;
 		case CPUINFO_INT_REGISTER + SATURN_D1:			info->i = saturn.d[1];					break;
-#if 0
-		case CPUINFO_INT_REGISTER + SATURN_A:			info->i = saturn.reg[A];				break;
-		case CPUINFO_INT_REGISTER + SATURN_B:			info->i = saturn.reg[B];				break;
-		case CPUINFO_INT_REGISTER + SATURN_C:			info->i = saturn.reg[C];				break;
-		case CPUINFO_INT_REGISTER + SATURN_D:			info->i = saturn.reg[D];				break;
-		case CPUINFO_INT_REGISTER + SATURN_R0:			info->i = saturn.reg[R0];				break;
-		case CPUINFO_INT_REGISTER + SATURN_R1:			info->i = saturn.reg[R1];				break;
-		case CPUINFO_INT_REGISTER + SATURN_R2:			info->i = saturn.reg[R2];				break;
-		case CPUINFO_INT_REGISTER + SATURN_R3:			info->i = saturn.reg[R3];				break;
-		case CPUINFO_INT_REGISTER + SATURN_R4:			info->i = saturn.reg[R4];				break;
-#endif
 		case CPUINFO_INT_REGISTER + SATURN_P:			info->i = saturn.p;						break;
 		case CPUINFO_INT_REGISTER + SATURN_IN:			info->i = saturn.in;					break;
 		case CPUINFO_INT_REGISTER + SATURN_OUT:			info->i = saturn.out;					break;

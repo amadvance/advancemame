@@ -130,15 +130,6 @@ static READ32_HANDLER( superchs_input_r )
 static WRITE32_HANDLER( superchs_input_w )
 {
 
-	#if 0
-	{
-	char t[64];
-	static UINT32 mem[2];
-	COMBINE_DATA(&mem[offset]);
-	sprintf(t,"%08x %08x",mem[0],mem[1]);
-	//ui_popup(t);
-	}
-	#endif
 
 	switch (offset)
 	{

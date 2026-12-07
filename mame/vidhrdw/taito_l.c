@@ -237,12 +237,6 @@ void taitol_char1a_m(int offset)
 
 void taitol_obj1b_m(int offset)
 {
-#if 0
-	if (offset>=0x3f0 && offset<=0x3ff)
-	{
-		/* scroll, handled in vh-screenrefresh */
-	}
-#endif
 }
 
 

@@ -339,16 +339,6 @@ static void tmnt_decode_sample(void)
 	}
 }
 
-#if 0
-static int sound_nmi_enabled;
-
-static void sound_nmi_callback( int param )
-{
-	cpunum_set_input_line(1, INPUT_LINE_NMI, ( sound_nmi_enabled ) ? CLEAR_LINE : ASSERT_LINE );
-
-	sound_nmi_enabled = 0;
-}
-#endif
 
 static void nmi_callback(int param)
 {
@@ -779,9 +769,6 @@ static ADDRESS_MAP_START( mia_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x140000, 0x140007) AM_WRITE(K051937_word_w)
 	AM_RANGE(0x140400, 0x1407ff) AM_WRITE(K051960_word_w)
 //  AM_RANGE(0x10e800, 0x10e801) AM_WRITE(MWA16_NOP) ???
-#if 0
-	AM_RANGE(0x0c0000, 0x0c0001) AM_WRITE(tmnt_priority_w)
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( tmnt_readmem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1188,38 +1175,6 @@ WRITE16_HANDLER( tmnt2_1c0800_w )
 		if ((tmnt2_1c0800[0x08] & 0x00ff) != 0x01)
 			y += sunset_104000[CellVar + 0x08];
 		cpu_writemem24bew_word(dst+0x08,y);
-#if 0
-logerror("copy command %04x sprite %08x data %08x: %04x%04x %04x%04x  modifiers %08x:%04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x %04x%04x\n",
-	tmnt2_1c0800[0x05],
-	CellDest,CellSrc,
-	src[0], src[1], src[2], src[3],
-	CellVar*2,
-	sunset_104000[CellVar + 0x00],
-	sunset_104000[CellVar + 0x01],
-	sunset_104000[CellVar + 0x02],
-	sunset_104000[CellVar + 0x03],
-	sunset_104000[CellVar + 0x04],
-	sunset_104000[CellVar + 0x05],
-	sunset_104000[CellVar + 0x06],
-	sunset_104000[CellVar + 0x07],
-	sunset_104000[CellVar + 0x08],
-	sunset_104000[CellVar + 0x09],
-	sunset_104000[CellVar + 0x0a],
-	sunset_104000[CellVar + 0x0b],
-	sunset_104000[CellVar + 0x0c],
-	sunset_104000[CellVar + 0x0d],
-	sunset_104000[CellVar + 0x0e],
-	sunset_104000[CellVar + 0x0f],
-	sunset_104000[CellVar + 0x10],
-	sunset_104000[CellVar + 0x11],
-	sunset_104000[CellVar + 0x12],
-	sunset_104000[CellVar + 0x13],
-	sunset_104000[CellVar + 0x14],
-	sunset_104000[CellVar + 0x15],
-	sunset_104000[CellVar + 0x16],
-	sunset_104000[CellVar + 0x17]
-	);
-#endif
 //        }
     }
 }

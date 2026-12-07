@@ -112,20 +112,6 @@ static DRIVER_INIT( mgion )
 
 static DRIVER_INIT( omotesnd )
 {
-#if 0
-	UINT8 *prot = memory_region(REGION_USER1);
-	int i;
-
-	/* this is one possible way to rearrange the protection ROM data to get the
-       expected 0x5ece checksum. It's probably completely wrong! But since the
-       game doesn't do anything else with that ROM, this is more than enough. I
-       could just fill this are with fake data, the only thing that matters is
-       the checksum. */
-	for (i = 0;i < 0x20000;i++)
-	{
-		prot[i] = BITSWAP8(prot[i],2,7,3,5,0,6,4,1);
-	}
-#endif
 
 #if 1
 	unsigned char *ROM = memory_region(REGION_CPU1);
@@ -270,22 +256,6 @@ static DRIVER_INIT( scandalm )
 static DRIVER_INIT( mjnanpas )
 {
 	/* they forgot to enable the protection check in this game... */
-#if 0
-	UINT8 *prot = memory_region(REGION_USER1);
-	int i;
-
-	memory_region(REGION_CPU1)[0x003d] = 0x01;	// force the protection check to be executed
-
-	/* this is one possible way to rearrange the protection ROM data to get the
-       expected 0xfe1a checksum. It's probably completely wrong! But since the
-       game doesn't do anything else with that ROM, this is more than enough. I
-       could just fill this are with fake data, the only thing that matters is
-       the checksum. */
-	for (i = 0;i < 0x20000;i++)
-	{
-		prot[i] = BITSWAP8(prot[i + 0x20000],0,5,2,3,6,7,1,4);
-	}
-#endif
 
 	nb1413m3_type = NB1413M3_MJNANPAS;
 

@@ -1254,28 +1254,16 @@ static void execute_instruction(void)
 	case IDX:		/* Index */
 		AC = READ_PDP_18BIT(MA) + 1;
 
-		#if 0
-			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-			if (AC == 0777777)		/* check for -0 */
-				AC = 0;
-		#else
 			if (AC >= 0777777)
 				AC = (AC + 1) & 0777777;
-		#endif
 
 		WRITE_PDP_18BIT(MA, (MB = AC));
 		break;
 	case ISP:		/* Index and Skip if Positive */
 		AC = READ_PDP_18BIT(MA) + 1;
 
-		#if 0
-			AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-			if (AC == 0777777)		/* check for -0 */
-				AC = 0;
-		#else
 			if (AC >= 0777777)
 				AC = (AC + 1) & 0777777;
-		#endif
 
 		WRITE_PDP_18BIT(MA, (MB = AC));
 		if ((AC & 0400000) == 0)

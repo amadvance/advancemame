@@ -1497,20 +1497,6 @@ WRITE8_HANDLER( decocass_de0091_w )
  ***************************************************************************/
 static void decocass_state_save_postload(void)
 {
-#if 0
-	/* fix me - this won't work anymore */
-	int A;
-	unsigned char *mem = memory_region(REGION_CPU1);
-	int diff = memory_region_length(REGION_CPU1) / 2;
-
-	memory_set_opcode_base(0, mem + diff);
-
-	for (A = 0;A < 0x10000; A++)
-		decocass_w(A, mem[A]);
-	/* restart the timer if the tape was playing */
-	if (0 != tape_dir)
-		timer_adjust(tape_timer, TIME_NEVER, 0, 0);
-#endif
 }
 
 /* To be called once from driver_init, i.e. decocass_init */

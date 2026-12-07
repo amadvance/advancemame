@@ -212,18 +212,6 @@ static int bin_2_gcr[] =
 	9, 0x19, 0x1a, 0x1b, 0xd, 0x1d, 0x1e, 0x15
 };
 
-#if 0
-static int gcr_2_bin[] = {
-	-1, -1, -1, -1,
-	-1, -1, -1, -1,
-	-1, 8, 0, 1,
-	-1, 0xc, 4, 5,
-	-1, -1, 2, 3,
-	-1, 0xf, 6, 7,
-	-1, 9, 0xa, 0xb,
-	-1, 0xd, 0xe, -1
-};
-#endif
 
 static void gcr_double_2_gcr(UINT8 a, UINT8 b, UINT8 c, UINT8 d, UINT8 *dest)
 {
@@ -349,16 +337,6 @@ ADDRESS_MAP_START( dolphin_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xa000, 0xffff) AM_WRITE( MWA8_ROM)
 ADDRESS_MAP_END
 
-#if 0
-INPUT_PORTS_START (vc1541)
-PORT_START
-PORT_DIPNAME (0x60, 0x00, "Device #", CODE_NONE)
-PORT_DIPSETTING (0x00, "8")
-PORT_DIPSETTING (0x20, "9")
-PORT_DIPSETTING (0x40, "10")
-PORT_DIPSETTING (0x60, "11")
-INPUT_PORTS_END
-#endif
 
 static void vc1541_timer(int param)
 {
@@ -535,10 +513,6 @@ static  READ8_HANDLER( vc1541_via1_read_portb )
 {
 	UINT8 value = 0xff;
 
-#if 0
-	if (WRITEPROTECTED)
-		value &= ~0x10;
-#endif
 	if (vc1541->head.sync) {
 		value&=~0x80;
 	}
@@ -721,9 +695,6 @@ int vc1541_serial_atn_read (int which)
 
 void vc1541_serial_atn_write (int which, int level)
 {
-#if 0
-	int value;
-#endif
 	if (serial.atn[1 + which] != level)
 	{
 #ifdef CPU_SYNC
@@ -740,16 +711,6 @@ void vc1541_serial_atn_write (int which, int level)
 									 activecpu_get_pc(),
 									 serial.atn[0]?"ATN":"atn"));
 				via_set_input_ca1 (2, !level);
-#if 0
-				value=vc1541->drive.serial.data;
-				if (vc1541->drive.serial.acka!=!level) value=0;
-				if (value!=serial.data[2]) {
-					serial.data[2]=value;
-					if (serial.data[0]!=value) {
-						serial.data[0]=serial.data[1] && serial.data[2];
-					}
-				}
-#endif
 			}
 		}
 	}
@@ -905,10 +866,6 @@ static  READ8_HANDLER ( c1551_port_r )
 
 	if (offset) {
 		data=0x7f;
-#if 0
-		if (WRITEPROTECTED)
-			data &= ~0x10;
-#endif
 		if (vc1541->head.ready) {
 			data|=0x80;
 			vc1541->head.ready=0;

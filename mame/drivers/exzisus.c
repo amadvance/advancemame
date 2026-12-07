@@ -135,20 +135,6 @@ static WRITE8_HANDLER( exzisus_cpub_reset_w )
 	cpunum_set_input_line(3, INPUT_LINE_RESET, PULSE_LINE);
 }
 
-#if 0
-// without exzisus_cpub_reset_w, the following patch would be needed for
-// the RAM check to work
-static DRIVER_INIT( exzisus )
-{
-	UINT8 *RAM = memory_region(REGION_CPU1);
-
-	/* Fix WORK RAM error */
-	RAM[0x67fd] = 0x18;
-
-	/* Fix ROM 1 error */
-	RAM[0x6829] = 0x18;
-}
-#endif
 
 
 /**************************************************************************

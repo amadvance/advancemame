@@ -85,9 +85,6 @@ static UINT32 defval;
     IMPLEMENTATION
 ***************************************************************************/
 
-#if 0
-#pragma mark INLINE HELPERS
-#endif
 
 
 static void illegal(void)
@@ -157,10 +154,6 @@ static int interlock_wait(void)
     CONDITION CODES
 ***************************************************************************/
 
-#if 0
-#pragma mark -
-#pragma mark CONDITION CODES
-#endif
 
 #define	CONDITION_LO	(IREG(TMR_ST) & CFLAG)
 #define CONDITION_LS	(IREG(TMR_ST) & (CFLAG | ZFLAG))
@@ -217,10 +210,6 @@ static int condition(int which)
     FLOATING POINT HELPERS
 ***************************************************************************/
 
-#if 0
-#pragma mark -
-#pragma mark FLOATING POINT HELPERS
-#endif
 
 #if USE_FP
 void double_to_dsp_with_flags(double val, union genreg *result)
@@ -801,10 +790,6 @@ static void norm(union genreg *dst, union genreg *src)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark INDIRECT MEMORY REFS
-#endif
 
 /* immediate displacement variants */
 
@@ -1296,10 +1281,6 @@ static UINT32 (*indirect_1_def[0x20])(UINT8) =
 
 
 
-#if 0
-#pragma mark -
-#pragma mark GENERAL OPS
-#endif
 
 /*-----------------------------------------------------*/
 
@@ -3043,10 +3024,6 @@ static void iack_ind(void)
 }
 
 
-#if 0
-#pragma mark -
-#pragma mark 3-OPERAND OPS
-#endif
 
 /*-----------------------------------------------------*/
 
@@ -3651,10 +3628,6 @@ static void xor3_indind(void)
 /*-----------------------------------------------------*/
 
 
-#if 0
-#pragma mark -
-#pragma mark CONDITIONAL LOAD OPS
-#endif
 
 static void ldfu_reg(void)
 {
@@ -5371,10 +5344,6 @@ static void ldizuf_imm(void)
 /*-----------------------------------------------------*/
 
 
-#if 0
-#pragma mark -
-#pragma mark BRANCH OPS
-#endif
 
 INLINE void execute_delayed(UINT32 newpc)
 {
@@ -5585,10 +5554,6 @@ static void retsc_reg(void)
 /*-----------------------------------------------------*/
 
 
-#if 0
-#pragma mark -
-#pragma mark PARALLEL OPS
-#endif
 
 /*-----------------------------------------------------*/
 
@@ -6186,10 +6151,6 @@ static void xor3sti(void)
     FUNCTION TABLE
 ***************************************************************************/
 
-#if 0
-#pragma mark -
-#pragma mark FUNCTION TABLE
-#endif
 
 void (*tms32031ops[])(void) =
 {

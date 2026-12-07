@@ -214,12 +214,6 @@ INPUT_PORTS_START( concept )
 		PORT_DIPSETTING(0x80, "Boot from Local Disk")
 		PORT_DIPSETTING(0xc0, "Boot from Diskette")
 
-#if 0
-	PORT_START	/* port 7: Display orientation */
-		PORT_DIPNAME(0x01, 0x00, "Screen Orientation")
-		PORT_DIPSETTING(0x00, "Horizontal")
-		PORT_DIPSETTING(0x01, "Vertical")
-#endif
 
 INPUT_PORTS_END
 
@@ -228,37 +222,15 @@ ROM_START( concept )
 	ROM_REGION16_BE(0x100000,REGION_CPU1,0)	/* 68k rom and ram */
 
 	// concept boot ROM
-#if 0
-	// version 0 level 6 release
-	ROM_LOAD16_BYTE("bootl06h", 0x010000, 0x1000, CRC(66b6b259))
-	ROM_LOAD16_BYTE("bootl06l", 0x010001, 0x1000, CRC(600940d3))
-#elif 0
-	// version 1 lvl 7 release
-	ROM_LOAD16_BYTE("bootl17h", 0x010000, 0x1000, CRC(6dd9718f))
-	ROM_LOAD16_BYTE("bootl17l", 0x010001, 0x1000, CRC(107a3830))
-#elif 1
 	// version 0 lvl 8 release
 	ROM_LOAD16_BYTE("bootl08h", 0x010000, 0x1000, CRC(ee479f51) SHA1(b20ba18564672196076e46507020c6d69a640a2f))
 	ROM_LOAD16_BYTE("bootl08l", 0x010001, 0x1000, CRC(acaefd07) SHA1(de0c7eaacaf4c0652aa45e523cebce2b2993c437))
-#else
-	// version $F lvl 8 (development version found on a floppy disk along with
-	// the source code)
-	ROM_LOAD16_WORD("cc.prm", 0x010000, 0x2000, CRC(b5a87dab) SHA1(0da59af6cfeeb38672f71731527beac323d9c3d6))
-#endif
 
-#if 0
-	// only known MACSbug release for the concept, with reset vector and
-	// entry point (the reset vector seems to be bogus: is the ROM dump bad,
-	// or were the ROMs originally loaded with buggy code?)
-	ROM_LOAD16_BYTE("macsbugh", 0x020000, 0x1000, CRC(aa357112))
-	ROM_LOAD16_BYTE("macsbugl", 0x020001, 0x1000, CRC(b4b59de9))
-#endif
 
 ROM_END
 
 
 static FLOPPY_OPTIONS_START(concept)
-#if 1
 	/* SSSD 8" */
 	FLOPPY_OPTION(concept, "img\0", "Corvus Concept 8\" SSSD disk image", basicdsk_identify_default, basicdsk_construct_default,
 		HEADS([1])
@@ -266,38 +238,6 @@ static FLOPPY_OPTIONS_START(concept)
 		SECTORS([26])
 		SECTOR_LENGTH([128])
 		FIRST_SECTOR_ID([1]))
-#elif 0
-	/* SSDD 8" (according to ROMs) */
-	FLOPPY_OPTION(concept, "img\0", "Corvus Concept 8\" SSDD disk image", basicdsk_identify_default, basicdsk_construct_default,
-		HEADS([1])
-		TRACKS([77])
-		SECTORS([26])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([1]))
-#elif 0
-	/* Apple II DSDD 5"1/4 (according to ROMs) */
-	FLOPPY_OPTION(concept, "img\0", "Corvus Concept Apple II 5\"1/4 DSDD disk image", basicdsk_identify_default, basicdsk_construct_default,
-		HEADS([2])
-		TRACKS([35])
-		SECTORS([16])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([1]))
-#elif 0
-	/* actual formats found */
-	FLOPPY_OPTION(concept, "img\0", "Corvus Concept 5\"1/4 DSDD disk image (256-byte sectors)", basicdsk_identify_default, basicdsk_construct_default,
-		HEADS([2])
-		TRACKS([80])
-		SECTORS([16])
-		SECTOR_LENGTH([256])
-		FIRST_SECTOR_ID([1]))
-#else
-	FLOPPY_OPTION(concept, "img\0", "Corvus Concept 5\"1/4 DSDD disk image (512-byte sectors)", basicdsk_identify_default, basicdsk_construct_default,
-		HEADS([2])
-		TRACKS([80])
-		SECTORS([9])
-		SECTOR_LENGTH([512])
-		FIRST_SECTOR_ID([1]))
-#endif
 FLOPPY_OPTIONS_END
 
 static void concept_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)

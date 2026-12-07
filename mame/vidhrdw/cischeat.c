@@ -949,13 +949,6 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 			}
 		}
 #ifdef MAME_DEBUG
-#if 0
-if (code_pressed(KEYCODE_X))
-{	/* Display some info on each sprite */
-	sprintf(buf, "%04x",attr);
-	ui_draw_text(buf, sx>>16, sy>>16);
-}
-#endif
 #endif
 	}	/* end sprite loop */
 }
@@ -1103,13 +1096,6 @@ if ( (debugsprites) && ( ((attr & 0x0300)>>8) != (debugsprites-1) ) ) 	{ continu
 			}
 		}
 #ifdef MAME_DEBUG
-#if 0
-if (code_pressed(KEYCODE_X))
-{	/* Display some info on each sprite */
-	sprintf(buf, "%04x",attr);
-	ui_draw_text(buf, sx>>16, sy>>16);
-}
-#endif
 #endif
 	}	/* end sprite loop */
 }

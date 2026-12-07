@@ -1325,12 +1325,6 @@ static WRITE16_HANDLER( fixeight_sec_cpu_w )
 		}
 		else if (mcu_data == 0xff00)
 		{
-#if 0 		/* check the 37B6 code */
-			/* copy nvram data to shared ram after post is complete */
-			fixeight_sharedram[0] = fixeight_nvram[0];	/* Dip Switch A */
-			fixeight_sharedram[1] = fixeight_nvram[1];	/* Dip Switch B */
-			fixeight_sharedram[2] = fixeight_nvram[2];	/* Territory */
-#endif
 			/* Hack Alert ! Fixeight does not have any DSW. The main CPU has a */
 			/* game keeping service mode. It writes/reads the settings to/from */
 			/* these shared RAM locations. The secondary CPU reads/writes them */
@@ -3103,15 +3097,6 @@ INPUT_PORTS_START( fixeight )
 	PORT_MODIFY("SYS")
 	PORT_SERVICE_NO_TOGGLE(0x0004, IP_ACTIVE_HIGH)	/* Service input is a push-button marked 'Test SW' */
 
-#if 0
-	PORT_START_TAG("FAKE")		/* Fake input, to display message */
-	PORT_DIPNAME( 0x0000,	0x0000, "    Press service button" )
-	PORT_DIPSETTING(		0x0000, "" )
-	PORT_DIPNAME( 0x0000,	0x0000, "  for game keeping options" )
-	PORT_DIPSETTING(		0x0000, "" )
-	PORT_DIPNAME( 0x0000,	0x0000, "" )
-	PORT_DIPSETTING(		0x0000, "" )
-#endif
 
 	PORT_MODIFY("DSWA")
 	PORT_DIPNAME( 0x0001,	0x0000, "Maximum Players" )		PORT_DIPLOCATION("SW1:1")

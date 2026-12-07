@@ -65,18 +65,6 @@ TODO:
 #define LOG(x)
 #endif
 
-#if 0
-/* CPU subtypes, needed for extra insn after TAP/CLI/SEI */
-enum {
-	SUBTYPE_M6800,
-	SUBTYPE_M6801,
-	SUBTYPE_M6802,
-	SUBTYPE_M6803,
-	SUBTYPE_M6808,
-	SUBTYPE_HD63701,
-	SUBTYPE_NSC8105
-};
-#endif
 
 /* 6800 Registers */
 typedef struct
@@ -541,9 +529,6 @@ static void check_timer_event(void)
 	if( CTD >= TOD)
 	{
 		TOH++;	// next IRQ point
-#if 0
-		CLEANUP_conters;
-#endif
 		m6800.tcsr |= TCSR_TOF;
 		m6800.pending_tcsr |= TCSR_TOF;
 		MODIFIED_tcsr;

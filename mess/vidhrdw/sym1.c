@@ -30,14 +30,6 @@ VIDEO_START( sym1 )
     videoram_size = 6 * 2 + 24;
     videoram = (UINT8*) auto_malloc (videoram_size);
 
-#if 0
-	{
-		char backdrop_name[200];
-	    /* try to load a backdrop for the machine */
-		sprintf (backdrop_name, "%s.png", Machine->gamedrv->name);
-		backdrop_load(backdrop_name, 3);
-	}
-#endif
 
 	if (video_start_generic () != 0)
         return 1;

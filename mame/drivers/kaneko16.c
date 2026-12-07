@@ -1109,14 +1109,6 @@ ADDRESS_MAP_END
                                     Blaze On
 ***************************************************************************/
 
-#if 0
-static WRITE8_HANDLER( blazeon_bankswitch_w )
-{
-	unsigned char *RAM = memory_region(REGION_CPU1);
-	int bank = data & 7;
-	memory_set_bankptr(15, &RAM[bank * 0x10000 + 0x1000]);
-}
-#endif
 
 static ADDRESS_MAP_START( blazeon_soundmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM		// ROM

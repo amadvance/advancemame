@@ -72,10 +72,6 @@ static UINT16 TC0180VCU_ctrl[0x10] = {0};
 
 static void taitob_video_control (unsigned char data)
 {
-#if 0
-	if (data != video_control)
-		ui_popup("video control = %02x",data);
-#endif
 
 	video_control = data;
 
@@ -390,13 +386,6 @@ static void taitob_draw_sprites (mame_bitmap *bitmap,const rectangle *cliprect)
     color = taitob_spriteram[offs+1];
     flipx = color & 0x4000;
     flipy = color & 0x8000;
-#if 0
-/*check the unknown bits*/
-    if (color & 0x3fc0){
-      logerror("sprite color (taitob)=%4x ofs=%4x\n",color,offs);
-      color = mame_rand()&0x3f;
-    }
-#endif
     color = (color & 0x3f) * 16;
 
     x = taitob_spriteram[offs+2] & 0x3ff;

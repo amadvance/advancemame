@@ -746,13 +746,6 @@ void metro_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 								zoom, zoom,
 								primask[pri]);
 			}
-#if 0
-{	/* Display priority + zoom on each sprite */
-	char buf[80];
-	sprintf(buf, "%02X %02X",((src[ 0 ] & 0xf800) >> 11)^0x1f,((src[ 1 ] & 0xfc00) >> 10) );
-	ui_draw_text(buf, x, y);
-}
-#endif
 			src += inc;
 		}
 	}
@@ -950,22 +943,6 @@ VIDEO_UPDATE( metro )
 	}
 
 
-#if 0
-if (code_pressed(KEYCODE_Z))
-{	int msk = 0;
-	if (code_pressed(KEYCODE_Q))	msk |= 1;
-	if (code_pressed(KEYCODE_W))	msk |= 2;
-	if (code_pressed(KEYCODE_E))	msk |= 4;
-	if (code_pressed(KEYCODE_A))	msk |= 8;
-	if (msk != 0)
-	{	fillbitmap(bitmap,0,cliprect);
-		layers_ctrl &= msk;	}
-
-	ui_popup("l %x-%x-%x r %04x %04x %04x",
-				(metro_videoregs[0x10/2]&0x30)>>4,(metro_videoregs[0x10/2]&0xc)>>2,metro_videoregs[0x10/2]&3,
-				metro_videoregs[0x02/2], metro_videoregs[0x12/2],
-				*metro_screenctrl);					}
-#endif
 
 	if (has_zoom) K053936_0_zoom_draw(bitmap,cliprect,metro_K053936_tilemap,0,0);
 

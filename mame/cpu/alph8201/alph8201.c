@@ -156,10 +156,6 @@ static UINT8 ALPHA8201_reg_layout[] =
 	ALPHA8201_SP,
 	ALPHA8201_RB,
 	ALPHA8201_MB,
-#if 0
-	ALPHA8201_CF,
-	ALPHA8201_ZF,
-#endif
 	ALPHA8201_IX0,
 	ALPHA8201_IX1,
 	ALPHA8201_IX2,
@@ -348,20 +344,6 @@ static void need_verify(const char *s)
 #endif
 }
 
-#if 0
-static void need_verify2(const char *s)
-{
-	UINT8 op1 = M_RDOP(PC-2);
-	UINT8 op2 = M_RDOP(PC-1);
-	logerror("ALPHA8201:  PC = %03x, unknown opcode = %02x %02x is '%s' ??\n",PC-2, op1, op2, s);
-#if SHOW_MESSAGE_CONSOLE
-	printf("ALPHA8201:  PC = %03x, unknown opcode = %02x %02x is '%s' ??\n",PC-2, op1, op2, s);
-#endif
-#if BREAK_ON_UNCERTAIN_OPCODE
-	DEBUGGER_BREAK;
-#endif
-}
-#endif
 
 static void nop(void)		 { }
 static void rora(void)		 { CF = R.A &1;     R.A = (R.A>>1) | (R.A<<7); }
@@ -901,10 +883,6 @@ static void ALPHA8201_set_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_REGISTER + ALPHA8201_SP:			M_WRMEM(0x001,info->i);					break;
 		case CPUINFO_INT_REGISTER + ALPHA8201_RB:			regPTR = (info->i & 7)<<3;				break;
 		case CPUINFO_INT_REGISTER + ALPHA8201_MB:			R.mb = info->i & 0x03;					break;
-#if 0
-		case CPUINFO_INT_REGISTER + ALPHA8201_ZF:			R.zf= info->i & 0x01;					break;
-		case CPUINFO_INT_REGISTER + ALPHA8201_CF:			R.cf= info->i & 0x01;					break;
-#endif
 		case CPUINFO_INT_REGISTER + ALPHA8201_IX0:			IX0 = info->i;							break;
 		case CPUINFO_INT_REGISTER + ALPHA8201_IX1:			IX1 = info->i;							break;
 		case CPUINFO_INT_REGISTER + ALPHA8201_IX2:			IX2 = info->i;							break;
@@ -1008,10 +986,6 @@ static void alpha8xxx_get_info(UINT32 state, union cpuinfo *info)
 		case CPUINFO_STR_REGISTER + ALPHA8201_SP:		sprintf(info->s = cpuintrf_temp_str(), "SP:%02X", M_RDMEM(0x001) ); break;
 		case CPUINFO_STR_REGISTER + ALPHA8201_RB:		sprintf(info->s = cpuintrf_temp_str(), "RB:%02X", regPTR>>3); break;
 		case CPUINFO_STR_REGISTER + ALPHA8201_MB:		sprintf(info->s = cpuintrf_temp_str(), "MB:%X", R.mb); break;
-#if 0
-		case CPUINFO_STR_REGISTER + ALPHA8201_ZF:		sprintf(info->s = cpuintrf_temp_str(), "ZF:%X", R.zf); break;
-		case CPUINFO_STR_REGISTER + ALPHA8201_CF:		sprintf(info->s = cpuintrf_temp_str(), "CF:%X", R.cf); break;
-#endif
 		case CPUINFO_STR_REGISTER + ALPHA8201_IX0:		sprintf(info->s = cpuintrf_temp_str(), "IX0:%02X", IX0); break;
 		case CPUINFO_STR_REGISTER + ALPHA8201_IX1:		sprintf(info->s = cpuintrf_temp_str(), "IX1:%02X", IX1); break;
 		case CPUINFO_STR_REGISTER + ALPHA8201_IX2:		sprintf(info->s = cpuintrf_temp_str(), "IX2:%02X", IX2); break;

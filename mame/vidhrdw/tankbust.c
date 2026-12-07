@@ -44,16 +44,6 @@ static void get_bg_tile_info(int tile_index)
 	code |= (attr&0x07) * 256;
 
 
-#if 0
-	if (attr&0x08)	//priority bg/sprites (1 = this bg tile on top of sprites)
-	{
-		color = mame_rand() & 0x0f;
-	}
-	if (attr&0x80)  //al the roofs of all buildings have this bit set. What's this ???
-	{
-		color = mame_rand() & 0x0f;
-	}
-#endif
 
 	/* priority bg/sprites (1 = this bg tile on top of sprites) */
 	tile_info.priority = (attr & 0x08) >> 3;
@@ -224,12 +214,6 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 		//0x20 - not used
 		//0x40 - not used
 		//0x80 - not used
-#if 0
-		if ((spriteram[offs+2] & 0x02))
-		{
-			code = mame_rand() & 63;
-		}
-#endif
 
 		if ((spriteram[offs+1]!=4))	//otherwise - ghost sprites
 		{
@@ -246,19 +230,6 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
 
 VIDEO_UPDATE( tankbust )
 {
-#if 0
-	int i;
-
-	for (i=0; i<0x800; i++)
-	{
-		int tile_attrib = colorram[i];
-
-		if ( (tile_attrib&8) || (tile_attrib&0x80) )
-		{
-			tilemap_mark_tile_dirty(bg_tilemap, i);
-		}
-	}
-#endif
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);

@@ -136,39 +136,4 @@ static UINT8 sound_data[24];
 
 
 
-#if 0
-{
-static int first = 1;
-FILE *f;
-f = fopen("sound.log", first ? "w" : "a");
-first = 0;
-fprintf(f, "[%02x=%02x] %02x %02x %02x %02x %02x %02x %02x %02x - %02x %02x %02x %02x %02x %02x %02x %02x - %02x %02x %02x %02x %02x %02x %02x %02x\n",
-	offset,data,
-	sound_data[0],
-	sound_data[1],
-	sound_data[2],
-	sound_data[3],
-	sound_data[4],
-	sound_data[5],
-	sound_data[6],
-	sound_data[7],
-	sound_data[8],
-	sound_data[9],
-	sound_data[10],
-	sound_data[11],
-	sound_data[12],
-	sound_data[13],
-	sound_data[14],
-	sound_data[15],
-	sound_data[16],
-	sound_data[17],
-	sound_data[18],
-	sound_data[19],
-	sound_data[20],
-	sound_data[21],
-	sound_data[22],
-	sound_data[23]);
-fclose(f);
-}
-#endif
 }

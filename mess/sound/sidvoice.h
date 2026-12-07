@@ -107,11 +107,5 @@ INT8 sidWaveCalcNormal(sidOperator* pVoice);
 void sidInitWaveformTables(SIDTYPE type);
 void sidInitMixerEngine(void);
 
-#if 0
-extern ptr2sidVoidFunc sid6581ModeNormalTable[16];
-extern ptr2sidVoidFunc sid6581ModeRingTable[16];
-extern ptr2sidVoidFunc sid8580ModeNormalTable[16];
-extern ptr2sidVoidFunc sid8580ModeRingTable[16];
-#endif
 
 #endif

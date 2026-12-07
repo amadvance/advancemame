@@ -320,11 +320,6 @@ void mm58274c_w(int which, int offset, int data)
 		{
 			/* clock setting register */
 			rtc[which].clk_set = data;
-			#if 0
-				if (rtc[which].clk_set & clk_set_24)
-					/* 24-hour mode */
-					rtc[which].clk_set &= ~clk_set_pm;
-			#endif
 		}
 		break;
 	}

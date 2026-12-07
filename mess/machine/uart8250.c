@@ -317,19 +317,6 @@ UINT8 uart8250_r(int n, offs_t idx)
             break;
 		case 5:
 
-#if 0
-			if (uart[n].send.active && (timer_get_time()-uart[n].send.time>uart_byte_time(n)))
-			{
-				// currently polling is enough for pc1512
-				uart[n].lsr |= 0x40; /* set TSRE */
-				uart[n].send.active = 0;
-				if (LOOP(n))
-				{
-					uart[n].lsr |= 1;
-					uart[n].rbr = uart[n].send.data;
-				}
-			}
-#endif
 			uart[n].lsr |= 0x20; /* set THRE */
 			data = uart[n].lsr;
 			if( uart[n].lsr & 0x1f )

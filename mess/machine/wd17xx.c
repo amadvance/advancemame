@@ -178,47 +178,8 @@ typedef struct
 
 /* structure describing a double density track */
 #define TRKSIZE_DD		6144
-#if 0
-static UINT8 track_DD[][2] = {
-	{16, 0x4e}, 	/* 16 * 4E (track lead in)				 */
-	{ 8, 0x00}, 	/*	8 * 00 (pre DAM)					 */
-	{ 3, 0xf5}, 	/*	3 * F5 (clear CRC)					 */
-
-	{ 1, 0xfe}, 	/* *** sector *** FE (DAM)				 */
-	{ 1, 0x80}, 	/*	4 bytes track,head,sector,seclen	 */
-	{ 1, 0xf7}, 	/*	1 * F7 (CRC)						 */
-	{22, 0x4e}, 	/* 22 * 4E (sector lead in) 			 */
-	{12, 0x00}, 	/* 12 * 00 (pre AM) 					 */
-	{ 3, 0xf5}, 	/*	3 * F5 (clear CRC)					 */
-	{ 1, 0xfb}, 	/*	1 * FB (AM) 						 */
-	{ 1, 0x81}, 	/*	x bytes sector data 				 */
-	{ 1, 0xf7}, 	/*	1 * F7 (CRC)						 */
-	{16, 0x4e}, 	/* 16 * 4E (sector lead out)			 */
-	{ 8, 0x00}, 	/*	8 * 00 (post sector)				 */
-	{ 0, 0x00}, 	/* end of data							 */
-};
-#endif
 /* structure describing a single density track */
 #define TRKSIZE_SD		3172
-#if 0
-static UINT8 track_SD[][2] = {
-	{16, 0xff}, 	/* 16 * FF (track lead in)				 */
-	{ 8, 0x00}, 	/*	8 * 00 (pre DAM)					 */
-	{ 1, 0xfc}, 	/*	1 * FC (clear CRC)					 */
-
-	{11, 0xff}, 	/* *** sector *** 11 * FF				 */
-	{ 6, 0x00}, 	/*	6 * 00 (pre DAM)					 */
-	{ 1, 0xfe}, 	/*	1 * FE (DAM)						 */
-	{ 1, 0x80}, 	/*	4 bytes track,head,sector,seclen	 */
-	{ 1, 0xf7}, 	/*	1 * F7 (CRC)						 */
-	{10, 0xff}, 	/* 10 * FF (sector lead in) 			 */
-	{ 4, 0x00}, 	/*	4 * 00 (pre AM) 					 */
-	{ 1, 0xfb}, 	/*	1 * FB (AM) 						 */
-	{ 1, 0x81}, 	/*	x bytes sector data 				 */
-	{ 1, 0xf7}, 	/*	1 * F7 (CRC)						 */
-	{ 0, 0x00}, 	/* end of data							 */
-};
-#endif
 
 
 
@@ -318,9 +279,6 @@ static void wd179x_restore(WD179X *w)
 
 	step_counter = 255;
 		
-#if 0
-	w->status |= STA_1_BUSY;
-#endif
 
 	/* setup step direction */
 	w->direction = -1;
@@ -344,13 +302,6 @@ static void wd179x_restore(WD179X *w)
 
 	/* update track reg */
 	w->track_reg = 0;
-#if 0
-	/* simulate seek time busy signal */
-	w->busy_count = 0;	//w->busy_count * ((w->data & FDC_STEP_RATE) + 1);
-	
-	/* when command completes set irq */
-	wd179x_set_irq(w);
-#endif
 	wd179x_set_busy(w,0.1);
 }
 
@@ -395,124 +346,6 @@ static void write_track(WD179X * w)
 /* read an entire track */
 static void read_track(WD179X * w)
 {
-#if 0
-	UINT8 *psrc;		/* pointer to track format structure */
-	UINT8 *pdst;		/* pointer to track buffer */
-	int cnt;			/* number of bytes to fill in */
-	UINT16 crc; 		/* id or data CRC */
-	UINT8 d;			/* data */
-	UINT8 t = w->track; /* track of DAM */
-	UINT8 h = w->head;	/* head of DAM */
-	UINT8 s = w->sector_dam;		/* sector of DAM */
-	UINT16 l = w->sector_length;	/* sector length of DAM */
-	int i;
-
-	for (i = 0; i < w->sec_per_track; i++)
-	{
-		w->dam_list[i][0] = t;
-		w->dam_list[i][1] = h;
-		w->dam_list[i][2] = i;
-		w->dam_list[i][3] = l >> 8;
-	}
-
-	pdst = w->buffer;
-
-	if (w->density)
-	{
-		psrc = track_DD[0];    /* double density track format */
-		cnt = TRKSIZE_DD;
-	}
-	else
-	{
-		psrc = track_SD[0];    /* single density track format */
-		cnt = TRKSIZE_SD;
-	}
-
-	while (cnt > 0)
-	{
-		if (psrc[0] == 0)	   /* no more track format info ? */
-		{
-			if (w->dam_cnt < w->sec_per_track) /* but more DAM info ? */
-			{
-				if (w->density)/* DD track ? */
-					psrc = track_DD[3];
-				else
-					psrc = track_SD[3];
-			}
-		}
-
-		if (psrc[0] != 0)	   /* more track format info ? */
-		{
-			cnt -= psrc[0];    /* subtract size */
-			d = psrc[1];
-
-			if (d == 0xf5)	   /* clear CRC ? */
-			{
-				crc = 0xffff;
-				d = 0xa1;	   /* store A1 */
-			}
-
-			for (i = 0; i < *psrc; i++)
-				*pdst++ = d;   /* fill data */
-
-			if (d == 0xf7)	   /* store CRC ? */
-			{
-				pdst--; 	   /* go back one byte */
-				*pdst++ = crc & 255;	/* put CRC low */
-				*pdst++ = crc / 256;	/* put CRC high */
-				cnt -= 1;	   /* count one more byte */
-			}
-			else if (d == 0xfe)/* address mark ? */
-			{
-				crc = 0xffff;	/* reset CRC */
-			}
-			else if (d == 0x80)/* sector ID ? */
-			{
-				pdst--; 	   /* go back one byte */
-				t = *pdst++ = w->dam_list[w->dam_cnt][0]; /* track number */
-				h = *pdst++ = w->dam_list[w->dam_cnt][1]; /* head number */
-				s = *pdst++ = w->dam_list[w->dam_cnt][2]; /* sector number */
-				l = *pdst++ = w->dam_list[w->dam_cnt][3]; /* sector length code */
-				w->dam_cnt++;
-				calc_crc(&crc, t);	/* build CRC */
-				calc_crc(&crc, h);	/* build CRC */
-				calc_crc(&crc, s);	/* build CRC */
-				calc_crc(&crc, l);	/* build CRC */
-				l = (l == 0) ? 128 : l << 8;
-			}
-			else if (d == 0xfb)// data address mark ?
-			{
-				crc = 0xffff;	// reset CRC
-			}
-			else if (d == 0x81)// sector DATA ?
-			{
-				pdst--; 	   /* go back one byte */
-				if (seek(w, t, h, s) == 0)
-				{
-					if (mame_fread(w->image_file, pdst, l) != l)
-					{
-						w->status = STA_2_CRC_ERR;
-						return;
-					}
-				}
-				else
-				{
-					w->status = STA_2_REC_N_FND;
-					return;
-				}
-				for (i = 0; i < l; i++) // build CRC of all data
-					calc_crc(&crc, *pdst++);
-				cnt -= l;
-			}
-			psrc += 2;
-		}
-		else
-		{
-			*pdst++ = 0xff;    /* fill track */
-			cnt--;			   /* until end */
-		}
-	}
-#endif
 
 	w->data_count = (w->density) ? TRKSIZE_DD : TRKSIZE_SD;
 
@@ -1333,9 +1166,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 		/* simulate seek time busy signal */
 		w->busy_count = 0;	//w->busy_count * ((data & FDC_STEP_RATE) + 1);
-#if 0
-		wd179x_set_irq(w);
-#endif
 		wd179x_set_busy(w,0.1);
 
 	}
@@ -1355,9 +1185,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
 
-#if 0
-		wd179x_set_irq(w);
-#endif
 		wd179x_set_busy(w,0.1);
 
 
@@ -1377,9 +1204,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
-#if 0
-		wd179x_set_irq(w);
-#endif
 		wd179x_set_busy(w,0.1);
 
 	}
@@ -1400,9 +1224,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 		if (data & FDC_STEP_UPDATE)
 			w->track_reg += w->direction;
 
-#if 0
-		wd179x_set_irq(w);
-#endif
 		wd179x_set_busy(w,0.1);
 	}
 

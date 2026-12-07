@@ -342,12 +342,6 @@ static WRITE8_HANDLER( adpcm_command_w )
 	/* logerror("#ADPCM command write =%2x\n",data); */
 }
 
-#if 0
-static WRITE8_HANDLER( display_value )
-{
-	ui_popup("d800=%x",data);
-}
-#endif
 
 
 /*****************************************************

@@ -1628,21 +1628,6 @@ static  READ8_HANDLER(scorpion_port_r)
 				case 0xdf: return spectrum_port_df_r(offset);
 		 }
 	 }
-#if 0
-	 switch (offset & 0x0ff)
-	 {
-		case 0x01f:
-			return wd179x_status_r(offset);
-		case 0x03f:
-			return wd179x_track_r(offset);
-		case 0x05f:
-			return wd179x_sector_r(offset);
-		case 0x07f:
-			return wd179x_data_r(offset);
-		case 0x0ff:
-			return betadisk_status;
-	 }
-#endif
 	 logerror("Read from scorpion port: %04x\n", offset);
 
 	 return 0xff;

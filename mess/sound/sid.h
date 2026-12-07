@@ -24,16 +24,6 @@ typedef struct _SID6581
     UINT16 PCMfreq; // samplerate of the current systems soundcard/DAC
     UINT32 PCMsid, PCMsidNoise;
 
-#if 0
-	/* following depends on type */
-	ptr2sidVoidFunc ModeNormalTable[16];
-	ptr2sidVoidFunc ModeRingTable[16];
-	// for speed reason it could be better to make them global!
-	UINT8* waveform30;
-	UINT8* waveform50;
-	UINT8* waveform60;
-	UINT8* waveform70;
-#endif
 	int reg[0x20];
 
 //	bool sidKeysOn[0x20], sidKeysOff[0x20];
@@ -69,8 +59,5 @@ extern void MixerInit(bool threeVoiceAmplify);
 
 void sidEmuFillBuffer(SID6581 *This, stream_sample_t *buffer, UINT32 bufferLen );
 
-#if 0
-void sidFilterTableInit(void);
-#endif
 
 #endif

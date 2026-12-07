@@ -198,30 +198,6 @@ static int ppc403_execute(int cycles)
 			}
 		}
 
-#if 0
-		/* Fixed Interval Timer */
-		if (((UINT32)(ppc.tb) & ppc.fit_bit) && (tblo & ppc.fit_bit) == 0) {
-			if (ppc.fit_int_enable) {
-				ppc.interrupt_pending |= 0x4;
-			}
-		}
-		/* Watchdog Timer */
-		if (((UINT32)(ppc.tb) & ppc.wdt_bit) && (tblo & ppc.wdt_bit) == 0) {
-			switch((ppc.tsr >> 28) & 0x3)
-			{
-				case 0: ppc.tsr |= TSR_ENW; break;
-				case 1: ppc.tsr |= TSR_ENW; break;
-				case 2:
-					if (ppc.wdt_int_enable && (ppc.msr & MSR_CE)) {
-						ppc403_exception(EXCEPTION_WATCHDOG_TIMER);
-					}
-					break;
-				case 3:
-					fatalerror("PPC: Watchdog Timer caused reset");
-					break;
-			}
-		}
-#endif
 
 		ppc403_check_interrupts();
 	}

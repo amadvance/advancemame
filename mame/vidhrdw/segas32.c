@@ -1094,12 +1094,6 @@ static void update_tilemap_zoom(struct layer_info *layer, const rectangle *clipr
 	}
 
 	/* enable this code below to display zoom information */
-#if 0
-	if (dstxstep != 0x200 || dstystep != 0x200)
-		ui_popup("Zoom=%03X,%03X  Cent=%03X,%03X", dstxstep, dstystep,
-			system32_videoram[0x1ff30/2 + 2 * bgnum],
-			system32_videoram[0x1ff32/2 + 2 * bgnum]);
-#endif
 }
 
 
@@ -1239,11 +1233,6 @@ static void update_tilemap_rowscroll(struct layer_info *layer, const rectangle *
 	}
 
 	/* enable this code below to display scroll information */
-#if 0
-	if (rowscroll || rowselect)
-		ui_popup("Scroll=%d Select=%d  Table@%06X",
-			rowscroll, rowselect, (system32_videoram[0x1ff04/2] >> 10) * 0x800);
-#endif
 }
 
 

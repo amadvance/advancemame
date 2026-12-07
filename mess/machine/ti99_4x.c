@@ -900,10 +900,6 @@ void set_hsgpl_crdena(int data)
 }
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark MEMORY HANDLERS
-#endif
 /*
 	Memory handlers.
 
@@ -1140,21 +1136,6 @@ static READ16_HANDLER ( ti99_rspeech_r )
 	return ((int) tms5220_status_r(offset)) << 8;
 }
 
-#if 0
-
-static void speech_kludge_callback(int dummy)
-{
-	if (! tms5220_ready_r())
-	{
-		/* Weirdly enough, we are always seeing some problems even though
-		everything is working fine. */
-		double time_to_ready = tms5220_time_to_ready();
-		logerror("ti99/4a speech says aaargh!\n");
-		logerror("(time to ready: %f -> %d)\n", time_to_ready, (int) ceil(3000000*time_to_ready));
-	}
-}
-
-#endif
 
 /*
 	TMS0285 speech chip write
@@ -1295,10 +1276,6 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 }
 
 
-#if 0
-#pragma mark -
-#pragma mark 99/8 MEMORY HANDLERS
-#endif
 
  READ8_HANDLER ( ti99_8_r )
 {
@@ -1414,12 +1391,6 @@ WRITE16_HANDLER ( ti99_4p_wgpl_w )
 		case 3:
 			/* cartridge space */
 			offset &= 0x1fff;
-#if 0
-			if (hsgpl_crdena)
-				/* hsgpl is enabled */
-				reply = ti99_hsgpl_rom6_r(offset, mem_mask);
-			else
-#endif
 
 			if (cartridge_mbx && (offset >= 0x0c00) && (offset <= 0x0ffd))
 				reply = (cartridge_pages_8[0])[offset];
@@ -1590,12 +1561,6 @@ WRITE8_HANDLER ( ti99_8_w )
 		case 3:
 			/* cartridge space */
 			offset &= 0x1fff;
-#if 0
-			if (hsgpl_crdena)
-				/* hsgpl is enabled */
-				ti99_hsgpl_rom6_w(offset, data);
-			else
-#endif
 			if (cartridge_minimemory && (offset >= 0x1000))
 				/* handle minimem RAM */
 				current_page_ptr_8[offset] = data;
@@ -1627,10 +1592,6 @@ WRITE8_HANDLER ( ti99_8_w )
 }
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark TI-99/4 HANDSETS
-#endif
 /*
 	Handset support (TI99/4 only)
 
@@ -1910,10 +1871,6 @@ static void ti99_handset_task(void)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark MECHATRONICS MOUSE
-#endif
 
 static void mecmouse_select(int sel)
 {
@@ -1987,10 +1944,6 @@ static void mecmouse_poll(void)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark TMS9901 INTERFACE
-#endif
 /*
 	TI99/4x-specific tms9901 I/O handlers
 
@@ -2318,10 +2271,6 @@ static void ti99_CS_output(int offset, int data)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark 99/8 INTERNAL DSR
-#endif
 /*
 	TI 99/8 internal DSR support.
 
@@ -2375,10 +2324,6 @@ static  READ8_HANDLER(ti99_8_internal_dsr_r)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark SGCPU INTERNAL DSR
-#endif
 /*
 	SNUG SGCPU (a.k.a. 99/4p) internal DSR support.
 
@@ -2452,10 +2397,6 @@ static READ16_HANDLER(ti99_4p_internal_dsr_r)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark MEMORY EXPANSION CARDS
-#endif
 /*===========================================================================*/
 /*
 	TI memory extension support.
@@ -2904,10 +2845,6 @@ static WRITE16_HANDLER ( ti99_myarcxramhigh_w )
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark EVPC VIDEO CARD
-#endif
 /*
 	SNUG's EVPC emulation
 */

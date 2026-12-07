@@ -1151,12 +1151,6 @@ static READ16_HANDLER( na1mcu_shared_r )
 
 	data = namcona1_workram[offset];
 
-#if 0
-	if (offset >= 0x70000/2)
-	{
-		logerror("MD: %04x @ %x PC %x\n", ((data>>8)&0xff) | ((data<<8)&0xff00), offset*2, activecpu_get_pc());
-	}
-#endif
 
 	return ((data>>8)&0xff) | ((data<<8)&0xff00);
 }

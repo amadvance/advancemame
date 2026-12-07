@@ -348,10 +348,6 @@ static void intb_callback(int state)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark MEMORY HANDLERS
-#endif
 /*
 	Memory handlers.
 */
@@ -366,21 +362,6 @@ static  READ8_HANDLER ( geneve_speech_r )
 	return tms5220_status_r(offset);
 }
 
-#if 0
-
-static void speech_kludge_callback(int dummy)
-{
-	if (! tms5220_ready_r())
-	{
-		/* Weirdly enough, we are always seeing some problems even though
-		everything is working fine. */
-		/*double time_to_ready = tms5220_time_to_ready();
-		logerror("ti99/4a speech says aaargh!\n");
-		logerror("(time to ready: %f -> %d)\n", time_to_ready, (int) ceil(3000000*time_to_ready));*/
-	}
-}
-
-#endif
 
 /*
 	TMS5200 speech chip write
@@ -616,10 +597,6 @@ static WRITE8_HANDLER ( geneve_speech_w )
 		/* SRAM */
 		return SRAM_ptr[(page-0xe8)*0x2000 + offset];
 
-#if 0
-	case 0x7a:	/* mirror of 0xba??? */
-		return 0;
-#endif
 	case 0xba:
 		/* DSR space */
 		return geneve_peb_r(offset);
@@ -904,10 +881,6 @@ WRITE8_HANDLER ( geneve_w )
 		SRAM_ptr[(page-0xe8)*0x2000 + offset] = data;
 		return;
 
-#if 0
-	case 0x7a:	/* mirror of 0xba??? */
-		return;
-#endif
 	case 0xba:
 		/* DSR space */
 		geneve_peb_w(offset, data);
@@ -934,10 +907,6 @@ WRITE8_HANDLER ( geneve_w )
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark CRU HANDLERS
-#endif
 
 WRITE8_HANDLER ( geneve_peb_mode_cru_w )
 {
@@ -983,10 +952,6 @@ WRITE8_HANDLER ( geneve_peb_mode_cru_w )
 }
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark KEYBOARD INTERFACE
-#endif
 
 static void read_key_if_possible(void)
 {
@@ -1278,10 +1243,6 @@ static void poll_mouse(void)
 
 
 /*===========================================================================*/
-#if 0
-#pragma mark -
-#pragma mark TMS9901 INTERFACE
-#endif
 /*
 	Geneve-specific tms9901 I/O handlers
 

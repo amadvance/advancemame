@@ -529,12 +529,6 @@ static void init_tables(void)
 			tl_tab[ x*2+0 + i*2*TL_RES_LEN ] =  tl_tab[ x*2+0 ]>>i;
 			tl_tab[ x*2+1 + i*2*TL_RES_LEN ] = -tl_tab[ x*2+0 + i*2*TL_RES_LEN ];
 		}
-	#if 0
-		logerror("tl %04i", x*2);
-		for (i=0; i<13; i++)
-			logerror(", [%02i] %4i", i*2, tl_tab[ x*2 /*+1*/ + i*2*TL_RES_LEN ]);
-		logerror("\n");
-	#endif
 	}
 	/*logerror("TL_TAB_LEN = %i (%i bytes)\n",TL_TAB_LEN, (int)sizeof(tl_tab));*/
 	/*logerror("ENV_QUIET= %i\n",ENV_QUIET );*/
@@ -610,12 +604,6 @@ static void init_chip_tables(YM2151 *chip)
 	{
 		/* 3.4375 Hz is note A; C# is 4 semitones higher */
 		Hz = 1000;
-#if 0
-/* Hz is close, but not perfect */
-		//Hz = scaler * 3.4375 * pow (2, (i + 4 * 64 ) / 768.0 );
-		/* calculate phase increment */
-		phaseinc = (Hz*SIN_LEN) / (double)chip->sampfreq;
-#endif
 
 		phaseinc = phaseinc_rom[i];	/* real chip phase increment */
 		phaseinc *= scaler;			/* adjust */
@@ -634,11 +622,6 @@ static void init_chip_tables(YM2151 *chip)
 			chip->freq[768 + j*768 + i] = chip->freq[ 768+2*768+i ] << (j-2);
 		}
 
-	#if 0
-			pom = (double)chip->freq[ 768+2*768+i ] / ((double)(1<<FREQ_SH));
-			pom = pom * (double)chip->sampfreq / (double)SIN_LEN;
-			logerror("1freq[%4i][%08x]= real %20.15f Hz  emul %20.15f Hz\n", i, chip->freq[ 768+2*768+i ], Hz, pom);
-	#endif
 	}
 
 	/* octave -1 (all equal to: oct 0, _KC_00_, _KF_00_) */
@@ -656,14 +639,6 @@ static void init_chip_tables(YM2151 *chip)
 		}
 	}
 
-#if 0
-		for (i=0; i<11*768; i++)
-		{
-			pom = (double)chip->freq[i] / ((double)(1<<FREQ_SH));
-			pom = pom * (double)chip->sampfreq / (double)SIN_LEN;
-			logerror("freq[%4i][%08x]= emul %20.15f Hz\n", i, chip->freq[i], pom);
-		}
-#endif
 
 	mult = (1<<FREQ_SH);
 	for (j=0; j<4; j++)
@@ -679,15 +654,6 @@ static void init_chip_tables(YM2151 *chip)
 			chip->dt1_freq[ (j+0)*32 + i ] = phaseinc * mult;
 			chip->dt1_freq[ (j+4)*32 + i ] = -chip->dt1_freq[ (j+0)*32 + i ];
 
-#if 0
-			{
-				int x = j*32 + i;
-				pom = (double)chip->dt1_freq[x] / mult;
-				pom = pom * (double)chip->sampfreq / (double)SIN_LEN;
-				logerror("DT1(%03i)[%02i %02i][%08x]= real %19.15f Hz  emul %19.15f Hz\n",
-						 x, j, i, chip->dt1_freq[x], Hz, pom);
-			}
-#endif
 		}
 	}
 
@@ -848,13 +814,6 @@ static void timer_callback_b (void *param)
 		timer_set_ptr(TIME_NOW,chip,irqBon_callback);
 	}
 }
-#if 0
-static void timer_callback_chip_busy (void *param)
-{
-	YM2151 *chip = param;
-	chip->status &= 0x7f;	/* reset busy flag */
-}
-#endif
 #endif
 
 
@@ -1054,12 +1013,6 @@ void YM2151WriteReg(void *_chip, int r, int v)
 	r &= 0xff;
 	v &= 0xff;
 
-#if 0
-	/* There is no info on what YM2151 really does when busy flag is set */
-	if ( chip->status & 0x80 ) return;
-	timer_set_ptr ( 64.0 / (double)chip->clock, chip, timer_callback_chip_busy);
-	chip->status |= 0x80;	/* set busy flag for 64 chip clock cycles */
-#endif
 
 #ifdef LOG_CYM_FILE
 	if ((cymfile) && (r!=0) )
@@ -2278,55 +2231,9 @@ INLINE void advance(void)
 	}
 }
 
-#if 0
-INLINE signed int acc_calc(signed int value)
-{
-	if (value>=0)
-	{
-		if (value < 0x0200)
-			return (value & ~0);
-		if (value < 0x0400)
-			return (value & ~1);
-		if (value < 0x0800)
-			return (value & ~3);
-		if (value < 0x1000)
-			return (value & ~7);
-		if (value < 0x2000)
-			return (value & ~15);
-		if (value < 0x4000)
-			return (value & ~31);
-		return (value & ~63);
-	}
-	/*else value < 0*/
-	if (value > -0x0200)
-		return (~abs(value) & ~0);
-	if (value > -0x0400)
-		return (~abs(value) & ~1);
-	if (value > -0x0800)
-		return (~abs(value) & ~3);
-	if (value > -0x1000)
-		return (~abs(value) & ~7);
-	if (value > -0x2000)
-		return (~abs(value) & ~15);
-	if (value > -0x4000)
-		return (~abs(value) & ~31);
-	return (~abs(value) & ~63);
-}
-#endif
 
 /* first macro saves left and right channels to mono file */
 /* second macro saves left and right channels to stereo file */
-#if 0	/*MONO*/
-	#ifdef SAVE_SEPARATE_CHANNELS
-	  #define SAVE_SINGLE_CHANNEL(j) \
-	  {	signed int pom= -(chanout[j] & PSG->pan[j*2]); \
-		if (pom > 32767) pom = 32767; else if (pom < -32768) pom = -32768; \
-		fputc((unsigned short)pom&0xff,sample[j]); \
-		fputc(((unsigned short)pom>>8)&0xff,sample[j]);  }
-	#else
-	  #define SAVE_SINGLE_CHANNEL(j)
-	#endif
-#else	/*STEREO*/
 	#ifdef SAVE_SEPARATE_CHANNELS
 	  #define SAVE_SINGLE_CHANNEL(j) \
 	  {	signed int pom = -(chanout[j] & PSG->pan[j*2]); \
@@ -2341,7 +2248,6 @@ INLINE signed int acc_calc(signed int value)
 	#else
 	  #define SAVE_SINGLE_CHANNEL(j)
 	#endif
-#endif
 
 /* first macro saves left and right channels to mono file */
 /* second macro saves left and right channels to stereo file */

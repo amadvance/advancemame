@@ -232,13 +232,6 @@ static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
 		else		{ ystart = 0;       yend = ynum;  yinc = +1; }
 
-#if 0
-		if(!( (code_pressed(KEYCODE_V) && (((attr >> 6)&3) == 0))
-		   || (code_pressed(KEYCODE_B) && (((attr >> 6)&3) == 1))
-		   || (code_pressed(KEYCODE_N) && (((attr >> 6)&3) == 2))
-		   || (code_pressed(KEYCODE_M) && (((attr >> 6)&3) == 3))
-		   ))
-#endif
 
 		for (y = ystart; y != yend; y += yinc)
 		{
@@ -265,14 +258,6 @@ static void fuuki32_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		}
 
 #ifdef MAME_DEBUG
-#if 0
-if (code_pressed(KEYCODE_X))
-{	/* Display some info on each sprite */
-	char buf[10];
-	sprintf(buf, "%Xx%X %X",xnum,ynum,(attr>>6)&3);
-	ui_draw_text(buf, sx, sy);
-}
-#endif
 #endif
 	}
 }

@@ -636,62 +636,6 @@ static UINT32 Mask(int mb, int me)
  * the instruction failed.
  */
 
-#if 0
-static int Check(UINT32 op, int flags)
-{
-	int nb, rt, ra;
-
-	if( !flags ) return 0;	// nothing to check for!
-
-	rt = G_RT(op);
-	ra = G_RA(op);
-
-	if (flags & FL_CHECK_RA_RT) // invalid if rA==0 or rA==rT
-	{
-		if ((G_RA(op) == 0) || (G_RA(op) == G_RT(op)))
-			return 1;
-	}
-
-	if (flags & FL_CHECK_RA)    // invalid if rA==0
-	{
-		if (G_RA(op) == 0)
-			return 1;
-	}
-
-	if (flags & FL_CHECK_LSWI)
-	{
-		/*
-         * Check that rA is not in the range of registers to be loaded (even
-         * if rA == 0)
-         */
-
-		nb = G_NB(op);
-
-		if (ra >= rt && ra <= (rt + nb - 1))    return 1;
-		if ((rt + nb - 1) > 31) // register wrap-around!
-		{
-			if (ra < ((rt + nb - 1) - 31))
-				return 1;
-		}
-	}
-
-	if (flags & FL_CHECK_LSWX)
-	{
-		/*
-         * Check that rT != rA, rT != rB, and rD and rA both do not specify
-         * R0.
-         *
-         * We cannot check fully whether rA or rB are in the range of
-         * registers specified to be loaded because that depends on XER.
-         */
-
-		if (rt == ra || rt == G_RB(op) || ((rt == 0) && (ra == 0)))
-			return 1;
-	}
-
-	return 0;   // passed checks
-}
-#endif
 /*
  * Simplified():
  *

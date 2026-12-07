@@ -88,12 +88,6 @@ static INTERRUPT_GEN( dbz_interrupt )
 	}
 }
 
-#if 0
-static READ16_HANDLER( dbzcontrol_r )
-{
-	return dbz_control;
-}
-#endif
 
 static WRITE16_HANDLER( dbzcontrol_w )
 {

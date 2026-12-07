@@ -490,29 +490,6 @@ static void K054539_init_chip(struct k054539_info *info, int sndindex)
 static void K054539_w(int chip, offs_t offset, UINT8 data) //*
 {
 	struct k054539_info *info = sndti_token(SOUND_K054539, chip);
-#if 0
-	int voice, reg;
-
-	/* The K054539 has behavior like many other wavetable chips including
-       the Ensoniq 550x and Gravis GF-1: if a voice is active, writing
-       to it's current position is silently ignored.
-
-       Dadandaan depends on this or the vocals go wrong.
-       */
-	if (offset < 8*0x20)
-	{
-		voice = offset / 0x20;
-		reg = offset & ~0x20;
-
-		if(info->regs[0x22c] & (1<<voice))
-		{
-			if (reg >= 0xc && reg <= 0xe)
-			{
-				return;
-			}
-		}
-	}
-#endif
 
 	int latch, offs, ch, pan;
 	UINT8 *regbase, *regptr, *posptr;

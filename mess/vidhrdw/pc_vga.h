@@ -97,20 +97,6 @@ WRITE8_HANDLER( vga_port_03d0_w );
 
   ROM_LOAD("oakvga.bin", 0xc0000, 0x8000, CRC(318c5f43))
 */
-#if 0
-        int i; 
-        UINT8 *memory=memory_region(REGION_CPU1)+0xc0000;
-        UINT8 chksum;
-
-		/* oak vga */
-        /* plausibility check of retrace signals goes wrong */
-        memory[0x00f5]=memory[0x00f6]=memory[0x00f7]=0x90;
-        memory[0x00f8]=memory[0x00f9]=memory[0x00fa]=0x90;
-        for (chksum=0, i=0;i<0x7fff;i++) {
-                chksum+=memory[i];
-        }
-        memory[i]=0x100-chksum;
-#endif
 
 #endif /* PC_VGA_H */
 

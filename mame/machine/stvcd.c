@@ -256,13 +256,6 @@ static UINT16 cd_readWord(UINT32 addr)
 
 		case 0x0020:
 //          logerror("CD: R CR3 (%04x)  (PC=%x HIRR=%04x)\n", cr3,   activecpu_get_pc(), hirqreg);
-#if 0
-			if (cd_stat & CD_STAT_PERI)	   	// for periodic responses, return
-			{								// the disc position
-				cr3 = (cd_curfad>>16)&0xff;
-				cr4 = (cd_curfad & 0xffff);
-			}
-#endif
 			return cr3;
 			break;
 

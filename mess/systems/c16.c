@@ -210,11 +210,6 @@ static ADDRESS_MAP_START( c16_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfc00, 0xfcff) AM_READ( MRA8_BANK4)
 	AM_RANGE(0xfd10, 0xfd1f) AM_READ( c16_fd1x_r)
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE( 0xfd40, 0xfd5f) AM_READ( sid6581_0_port_r ) /* sidcard, eoroidpro ... */
-	AM_RANGE(0xfec0, 0xfedf) AM_READ( c16_iec9_port_r) /* configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_READ( c16_iec8_port_r) /* configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
 /*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
@@ -225,30 +220,11 @@ static ADDRESS_MAP_START( c16_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE( MWA8_BANK5)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE( MWA8_BANK6)
 	AM_RANGE(0xc000, 0xfcff) AM_WRITE( MWA8_BANK7)
-#if 0
-	AM_RANGE(0x4000, 0x7fff) AM_WRITE( c16_write_4000)  /*configured in c16_common_init */
-	AM_RANGE(0x8000, 0xbfff) AM_WRITE( c16_write_8000)  /*configured in c16_common_init */
-	AM_RANGE(0xc000, 0xfcff) AM_WRITE( c16_write_c000)  /*configured in c16_common_init */
-#endif
 	AM_RANGE(0xfd30, 0xfd3f) AM_WRITE( c16_6529_port_w) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE(0xfd40, 0xfd5f) AM_WRITE( sid6581_0_port_w)
-#endif
 	AM_RANGE(0xfdd0, 0xfddf) AM_WRITE( c16_select_roms) /* rom chips selection */
-#if 0
-	AM_RANGE(0xfec0, 0xfedf) AM_WRITE( c16_iec9_port_w) /*configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_WRITE( c16_iec8_port_w) /*configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_WRITE( ted7360_port_w)
-#if 0
-	AM_RANGE(0xff20, 0xff3d) AM_WRITE( c16_write_ff20)  /*configure in c16_common_init */
-#endif
 	AM_RANGE(0xff3e, 0xff3e) AM_WRITE( c16_switch_to_rom)
 	AM_RANGE(0xff3f, 0xff3f) AM_WRITE( c16_switch_to_ram)
-#if 0
-	AM_RANGE(0xff40, 0xffff) AM_WRITE( c16_write_ff40)  /*configure in c16_common_init */
-//	{0x10000, 0x3ffff, MWA8_ROM},
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( plus4_readmem , ADDRESS_SPACE_PROGRAM, 8)
@@ -259,11 +235,6 @@ static ADDRESS_MAP_START( plus4_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd00, 0xfd0f) AM_READ( c16_6551_port_r)
 	AM_RANGE(0xfd10, 0xfd1f) AM_READ( plus4_6529_port_r)
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE( 0xfd40, 0xfd5f) AM_READ( sid6581_0_port_r ) /* sidcard, eoroidpro ... */
-	AM_RANGE(0xfec0, 0xfedf) AM_READ( c16_iec9_port_r) /* configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_READ( c16_iec8_port_r) /* configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
 /*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
@@ -274,14 +245,7 @@ static ADDRESS_MAP_START( plus4_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd00, 0xfd0f) AM_WRITE( c16_6551_port_w)
 	AM_RANGE(0xfd10, 0xfd1f) AM_WRITE( plus4_6529_port_w)
 	AM_RANGE(0xfd30, 0xfd3f) AM_WRITE( c16_6529_port_w) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE(0xfd40, 0xfd5f) AM_WRITE( sid6581_0_port_w)
-#endif
 	AM_RANGE(0xfdd0, 0xfddf) AM_WRITE( c16_select_roms) /* rom chips selection */
-#if 0
-	AM_RANGE(0xfec0, 0xfedf) AM_WRITE( c16_iec9_port_w) /*configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_WRITE( c16_iec8_port_w) /*configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_WRITE( ted7360_port_w)
 	AM_RANGE(0xff20, 0xff3d) AM_WRITE( MWA8_RAM)
 	AM_RANGE(0xff3e, 0xff3e) AM_WRITE( c16_switch_to_rom)
@@ -299,11 +263,6 @@ static ADDRESS_MAP_START( c364_readmem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd10, 0xfd1f) AM_READ( plus4_6529_port_r)
 	AM_RANGE(0xfd20, 0xfd2f) AM_READ( c364_speech_r )
 	AM_RANGE(0xfd30, 0xfd3f) AM_READ( c16_6529_port_r) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE( 0xfd40, 0xfd5f) AM_READ( sid6581_0_port_r ) /* sidcard, eoroidpro ... */
-	AM_RANGE(0xfec0, 0xfedf) AM_READ( c16_iec9_port_r) /* configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_READ( c16_iec8_port_r) /* configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_READ( ted7360_port_r)
 	AM_RANGE(0xff20, 0xffff) AM_READ( MRA8_BANK8)
 /*	{ 0x10000, 0x3ffff, MRA8_ROM }, */
@@ -315,14 +274,7 @@ static ADDRESS_MAP_START( c364_writemem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xfd10, 0xfd1f) AM_WRITE( plus4_6529_port_w)
 	AM_RANGE(0xfd20, 0xfd2f) AM_WRITE( c364_speech_w )
 	AM_RANGE(0xfd30, 0xfd3f) AM_WRITE( c16_6529_port_w) /* 6529 keyboard matrix */
-#if 0
-	AM_RANGE(0xfd40, 0xfd5f) AM_WRITE( sid6581_0_port_w)
-#endif
 	AM_RANGE(0xfdd0, 0xfddf) AM_WRITE( c16_select_roms) /* rom chips selection */
-#if 0
-	AM_RANGE(0xfec0, 0xfedf) AM_WRITE( c16_iec9_port_w) /*configured in c16_common_init */
-	AM_RANGE(0xfee0, 0xfeff) AM_WRITE( c16_iec8_port_w) /*configured in c16_common_init */
-#endif
 	AM_RANGE(0xff00, 0xff1f) AM_WRITE( ted7360_port_w)
 	AM_RANGE(0xff20, 0xff3d) AM_WRITE( MWA8_RAM)
 	AM_RANGE(0xff3e, 0xff3e) AM_WRITE( c16_switch_to_rom)
@@ -560,38 +512,6 @@ INPUT_PORTS_START (plus4v)
 	PORT_BIT (0xc, 0x4, IPT_UNUSED) 	   /* plus4 */
 INPUT_PORTS_END
 
-#if 0
-INPUT_PORTS_START (c364)
-	PORT_INCLUDE( ports_both )
-	PORT_START
-	PORT_BIT (0xc0, 0x00, IPT_UNUSED)		   /* no real floppy */
-	PORT_DIPNAME ( 0x38, 0x10, "Device 8")\
-	PORT_DIPSETTING(  0, DEF_STR( None ) )\
-	PORT_DIPSETTING(  8, "C1551 Floppy Drive Simulation" )\
-	PORT_DIPSETTING(  0x18, "Serial Bus/VC1541 Floppy Drive Simulation" )\
-	PORT_DIPNAME ( 0x03, 0x01, "Device 9")\
-	PORT_DIPSETTING(  0, DEF_STR( None ) )\
-	PORT_DIPSETTING(  1, "C1551 Floppy Drive Simulation" )\
-	PORT_DIPSETTING(  3, "Serial Bus/VC1541 Floppy Drive Simulation" )\
-	PORT_START
-	PORT_DIPNAME ( 0x80, 0x80, "Sidcard")
-	PORT_DIPSETTING(  0, DEF_STR(Off) )
-	PORT_DIPSETTING( 0x80, DEF_STR(On) )
-	PORT_DIPNAME ( 0x40, 0, " SID 0xd400 hack")
-	PORT_DIPSETTING(  0, DEF_STR(Off) )
-	PORT_DIPSETTING( 0x40, DEF_STR(On) )
-	PORT_BIT (0x10, 0x10, IPT_UNUSED)		   /* ntsc */
-	PORT_BIT (0xc, 0x8, IPT_UNUSED) 	   /* 364 */
-	 /* numeric block
-		hardware wired to other keys?
-		@ + - =
-		7 8 9 *
-		4 5 6 /
-		1 2 3
-		? ? ? ?
-		( 0 , . Return ???) */
-INPUT_PORTS_END
-#endif
 
 /* Initialise the c16 palette */
 static PALETTE_INIT( c16 )
@@ -599,31 +519,6 @@ static PALETTE_INIT( c16 )
 	palette_set_colors(0, ted7360_palette, sizeof(ted7360_palette) / 3);
 }
 
-#if 0
-/* cbm version in kernel at 0xff80 (offset 0x3f80)
-   0x80 means pal version */
-
-	 /* basic */
-	 ROM_LOAD ("318006.01", 0x10000, 0x4000, CRC(74eaae87) SHA1(161c96b4ad20f3a4f2321808e37a5ded26a135dd))
-
-	 /* kernal pal */
-	 ROM_LOAD("318004.05",    0x14000, 0x4000, CRC(71c07bd4) SHA1(7c7e07f016391174a557e790c4ef1cbe33512cdb))
-	 ROM_LOAD ("318004.03", 0x14000, 0x4000, CRC(77bab934))
-
-	 /* kernal ntsc */
-	 ROM_LOAD ("318005.05", 0x14000, 0x4000, CRC(70295038) SHA1(a3d9e5be091b98de39a046ab167fb7632d053682))
-	 ROM_LOAD ("318005.04", 0x14000, 0x4000, CRC(799a633d))
-
-	 /* 3plus1 program */
-	 ROM_LOAD ("317053.01", 0x18000, 0x4000, CRC(4fd1d8cb) SHA1(3b69f6e7cb4c18bb08e203fb18b7dabfa853390f))
-	 ROM_LOAD ("317054.01", 0x1c000, 0x4000, CRC(109de2fc) SHA1(0ad7ac2db7da692d972e586ca0dfd747d82c7693))
-
-	 /* same as 109de2fc, but saved from running machine, so
-		io area different ! */
-	 ROM_LOAD ("3plus1hi.rom", 0x1c000, 0x4000, CRC(aab61387))
-	 /* same but lo and hi in one rom */
-	 ROM_LOAD ("3plus1.rom", 0x18000, 0x8000, CRC(7d464449))
-#endif
 
 ROM_START (c16)
 	 ROM_REGION (0x40000, REGION_CPU1, 0)

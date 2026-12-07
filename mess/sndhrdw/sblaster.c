@@ -85,16 +85,6 @@ void soundblaster_reset(void)
 	blaster.frequency=0;
 }
 
-#if 0
-int soundblaster_start(void)
-{
-	channel = stream_init("PC speaker", 50, Machine->sample_rate, 0, pc_sh_update);
-    return 0;
-}
-
-void soundblaster_stop(void) {}
-void soundblaster_update(void) {}
-#endif
 
  READ8_HANDLER( soundblaster_r )
 {
@@ -170,10 +160,3 @@ WRITE8_HANDLER( soundblaster_w )
 	}
 }
 
-#if 0
-struct CustomSound_interface soundblaster_interface = {
-	soundblaster_start,
-	soundblaster_stop,
-	soundblaster_update
-};
-#endif

@@ -251,30 +251,6 @@ static void avigo_dummy_timer_callback(int dummy)
 	stylus_marker_y +=dy;
 
 	avigo_vh_set_stylus_marker_position(stylus_marker_x, stylus_marker_y);
-#if 0
-	/* not sure if keyboard generates an interrupt, or if something
-	is plugged in for synchronisation! */
-	/* not sure if this is correct! */
-	for (i=0; i<2; i++)
-	{
-		int changed;
-		int current;
-		current = ~current_input_port_data[i];
-
-		changed = ((current^(~previous_input_port_data[i])) & 0x07);
-
-		if (changed!=0)
-		{
-			/* if there are 1 bits remaining, it means there is a bit
-			that has changed, the old state was off and new state is on */
-			if (current & changed)
-			{
-				avigo_irq |= (1<<2);
-				break;
-			}
-		}
-	}
-#endif
 	/* copy current to previous */
 	memcpy(previous_input_port_data, current_input_port_data, sizeof(int)*4);
 

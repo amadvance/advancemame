@@ -69,9 +69,6 @@ static PALETTE_INIT(tms3556);
 static VIDEO_UPDATE(tms3556);
 
 
-#if 0
-#pragma mark BUS INTERFACE
-#endif
 /*
 	bus interface
 */
@@ -187,10 +184,6 @@ WRITE8_HANDLER(tms3556_reg_w)
 }
 
 
-#if 0
-#pragma mark -
-#pragma mark INITIALIZATION CODE
-#endif
 /*
 	initialization code
 */
@@ -288,10 +281,6 @@ void tms3556_reset(void)
 }
 
 
-#if 0
-#pragma mark -
-#pragma mark REDRAW CODE
-#endif
 /*
 	redraw code
 */

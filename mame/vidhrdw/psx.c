@@ -480,44 +480,6 @@ static void DebugCheckKeys( void )
 		}
 	}
 
-#if 0
-	if( code_pressed_memory( KEYCODE_D ) )
-	{
-		FILE *f;
-		int n_x;
-		f = fopen( "dump.txt", "w" );
-		for( n_y = 256; n_y < 512; n_y++ )
-		{
-			for( n_x = 640; n_x < 1024; n_x++ )
-			{
-				fprintf( f, "%04u,%04u = %04x\n", n_y, n_x, m_p_p_vram[ n_y ][ n_x ] );
-			}
-		}
-		fclose( f );
-	}
-	if( code_pressed_memory( KEYCODE_S ) )
-	{
-		FILE *f;
-		ui_popup_time( 1, "saving..." );
-		f = fopen( "VRAM.BIN", "wb" );
-		for( n_y = 0; n_y < 1024; n_y++ )
-		{
-			fwrite( m_p_p_vram[ n_y ], 1024 * 2, 1, f );
-		}
-		fclose( f );
-	}
-	if( code_pressed_memory( KEYCODE_L ) )
-	{
-		FILE *f;
-		ui_popup_time( 1, "loading..." );
-		f = fopen( "VRAM.BIN", "rb" );
-		for( n_y = 0; n_y < 1024; n_y++ )
-		{
-			fread( m_p_p_vram[ n_y ], 1024 * 2, 1, f );
-		}
-		fclose( f );
-	}
-#endif
 }
 
 static int DebugMeshDisplay( mame_bitmap *bitmap, const rectangle *cliprect )

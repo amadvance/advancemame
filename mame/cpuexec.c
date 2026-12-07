@@ -222,9 +222,6 @@ static void watchdog_setup(int alloc_new);
 
 
 
-#if 0
-#pragma mark CORE CPU
-#endif
 
 /*************************************
  *
@@ -374,10 +371,6 @@ static void cpuexec_exit(void)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark WATCHDOG
-#endif
 
 /*************************************
  *
@@ -492,10 +485,6 @@ void watchdog_enable(int enable)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark CPU SCHEDULING
-#endif
 
 /*************************************
  *
@@ -826,10 +815,6 @@ void cpu_boost_interleave(double _timeslice_time, double _boost_duration)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark TIMING HELPERS
-#endif
 
 /*************************************
  *
@@ -981,10 +966,6 @@ int cpu_scalebyfcount(int value)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark VIDEO TIMING
-#endif
 
 /*************************************
  *
@@ -1159,10 +1140,6 @@ int cpu_getcurrentframe(void)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark SYNCHRONIZATION
-#endif
 
 /*************************************
  *
@@ -1337,10 +1314,6 @@ void cpu_yielduntil_time(double duration)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark CORE TIMING
-#endif
 
 /*************************************
  *

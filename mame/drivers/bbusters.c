@@ -909,21 +909,6 @@ ROM_START( mechattu )
 ROM_END
 
 
-#if 0
-static void bbusters_patch_code(UINT16 offset)
-{
-	/* To avoid checksum error */
-	UINT16 *RAM = (UINT16 *)memory_region(REGION_CPU1);
-	RAM[(offset +  0)/2] = 0x4e71;
-	RAM[(offset +  2)/2] = 0x4e71;
-	RAM[(offset + 10)/2] = 0x4e71;
-	RAM[(offset + 12)/2] = 0x4e71;
-	RAM[(offset + 20)/2] = 0x4e71;
-	RAM[(offset + 22)/2] = 0x4e71;
-	RAM[(offset + 30)/2] = 0x4e71;
-	RAM[(offset + 32)/2] = 0x4e71;
-}
-#endif
 
 DRIVER_INIT( bbusters )
 {

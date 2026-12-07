@@ -587,23 +587,6 @@ ROM_START( tempcax )
 ROM_END
 
 
-#if 0 /* identical to rom_tempest, only different rom sizes */
-ROM_START( tempest3 )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )	/* 64k for code */
-	ROM_LOAD( "tempest.x",    0x9000, 0x1000, NO_DUMP )
-	ROM_LOAD( "tempest.1",    0xa000, 0x1000, NO_DUMP )
-	ROM_LOAD( "tempest.3",    0xb000, 0x1000, NO_DUMP )
-	ROM_LOAD( "tempest.5",    0xc000, 0x1000, NO_DUMP )
-	ROM_LOAD( "tempest.7",    0xd000, 0x1000, NO_DUMP )
-	ROM_RELOAD(            0xf000, 0x1000 )	/* for reset/interrupt vectors */
-	/* Mathbox ROMs */
-	ROM_LOAD( "tempest.np3",  0x3000, 0x1000, NO_DUMP )
-
-	/* Vector generator state PROM. */
-	ROM_REGION( 0x100, REGION_PROMS, 0 )
-	ROM_LOAD( "136002-125.d7",   0x0000, 0x0100, CRC(5903af03) SHA1(24bc0366f394ad0ec486919212e38be0f08d0239) )
-ROM_END
-#endif
 
 
 

@@ -343,24 +343,6 @@ MACHINE_DRIVER_END
 
 
 
-#if 0
-	/* bootleg versions use smaller gfx ROMs, but the data is the same */
-	ROM_LOAD( "g-7.rom",      0x00000, 0x10000, CRC(57f467d2) )
-	ROM_LOAD( "g-10.rom",     0x10000, 0x10000, CRC(e6db9685) )
-	ROM_LOAD( "g-9.rom",      0x20000, 0x10000, CRC(875c61de) )
-	ROM_LOAD( "g-8.rom",      0x30000, 0x10000, CRC(642765d6) )
-	ROM_LOAD( "g-15.rom",     0x40000, 0x10000, CRC(daa2324b) )
-	ROM_LOAD( "g-16.rom",     0x50000, 0x10000, CRC(e27cc835) )
-	ROM_LOAD( "g-17.rom",     0x60000, 0x10000, CRC(ce4330b9) )
-	ROM_LOAD( "g-18.rom",     0x70000, 0x10000, CRC(1571ce42) )
-	ROM_LOAD( "g-4.rom",      0x80000, 0x10000, CRC(2cc7e52c) )
-	ROM_LOAD( "g-5.rom",      0x90000, 0x10000, CRC(e01a5b9c) )
-	ROM_LOAD( "g-6.rom",      0xa0000, 0x10000, CRC(aeea6744) )
-	ROM_LOAD( "g-14.rom",     0xb0000, 0x10000, CRC(fca77c5a) )
-	ROM_LOAD( "g-11.rom",     0xc0000, 0x10000, CRC(bd9ba92c) )
-	ROM_LOAD( "g-12.rom",     0xd0000, 0x10000, CRC(d0be7ec2) )
-	ROM_LOAD( "g-13.rom",     0xe0000, 0x10000, CRC(2b513d12) )
-#endif
 
 
 ROM_START( contra )

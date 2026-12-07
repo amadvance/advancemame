@@ -122,11 +122,6 @@ static int pc_LPT_r(int n, int offset)
 			} else {
 				data=0x9c;
 
-#if 0
-				/* set status 'out of paper', '*no* error', 'IRQ has *not* occured' */
-				LPT[n].status = 0x09c;	//0x2c;
-				
-#endif
 			}
 			data|=0x4; //?
 

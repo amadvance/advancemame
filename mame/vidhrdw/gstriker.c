@@ -441,12 +441,6 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 	}
 
 	// @@@ Add here optional connection to the VS9210 for extra level of tile number indirection
-#if 0
-	if (CG10103_cur_chip->connected_vs9210)
-	{
-		// ...
-	}
-#endif
 
 	// Draw the block
 	for (y=0;y<ynum;y++)
@@ -547,19 +541,7 @@ VIDEO_UPDATE(gstriker)
 
 	CG10103_draw(0, bitmap, cliprect, 1);
 
-#if 0
-	ui_popup("%04x %04x %04x %04x %04x %04x %04x %04x",
-		(UINT16)MB60553[0].regs[0], (UINT16)MB60553[0].regs[1], (UINT16)MB60553[0].regs[2], (UINT16)MB60553[0].regs[3],
-		(UINT16)MB60553[0].regs[4], (UINT16)MB60553[0].regs[5], (UINT16)MB60553[0].regs[6], (UINT16)MB60553[0].regs[7]
-	);
-#endif
 
-#if 0
-	ui_popup("%04x %04x %04x %04x %04x %04x %04x %04x",
-		(UINT16)gs_mixer_regs[8], (UINT16)gs_mixer_regs[9], (UINT16)gs_mixer_regs[10], (UINT16)gs_mixer_regs[11],
-		(UINT16)gs_mixer_regs[12], (UINT16)gs_mixer_regs[13], (UINT16)gs_mixer_regs[14], (UINT16)gs_mixer_regs[15]
-	);
-#endif
 }
 
 VIDEO_START(gstriker)

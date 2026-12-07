@@ -171,27 +171,6 @@ typedef union int_double
 } int_double;
 
 
-#if 0
-static float dsp_to_float(union genreg *fp)
-{
-	int_double id;
-
-	if (MANTISSA(fp) == 0 && EXPONENT(fp) == -128)
-		return 0;
-	else if (MANTISSA(fp) >= 0)
-	{
-		int exponent = (EXPONENT(fp) + 127) << 23;
-		id.i[0] = exponent + (MANTISSA(fp) >> 8);
-	}
-	else
-	{
-		int exponent = (EXPONENT(fp) + 127) << 23;
-		INT32 man = -MANTISSA(fp);
-		id.i[0] = 0x80000000 + exponent + ((man >> 8) & 0x00ffffff);
-	}
-	return id.f[0];
-}
-#endif
 
 
 static double dsp_to_double(union genreg *fp)

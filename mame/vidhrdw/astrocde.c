@@ -673,24 +673,6 @@ WRITE8_HANDLER( astrocde_pattern_board_w )
 			/* Note: actually the hardware doesn't handle the sign of the skip register, */
 			/* when incrementing the destination address the carry bit is taken from the */
 			/* mode register. To faithfully emulate the hardware I should do: */
-#if 0
-			{
-				int lo,hi;
-
-				lo = dest & 0x00ff;
-				hi = dest & 0xff00;
-				lo += skip;
-				if (mode & 0x10)
-				{
-					if (lo < 0x100) hi -= 0x100;
-				}
-				else
-				{
-					if (lo > 0xff) hi += 0x100;
-				}
-				dest = hi | (lo & 0xff);
-			}
-#endif
 		}
 	}
 }

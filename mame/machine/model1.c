@@ -47,11 +47,7 @@ static float tgp_sqrt( float x )
 #define M_PI	3.14159265358979323846
 #endif
 
-#if 0
-#define LOG(x)	logerror x
-#else
 #define LOG(x)
-#endif
 
 #define DS				0x2000		/* copro RAM, 32-bit words */
 #define MAT_STACK_SIZE	32

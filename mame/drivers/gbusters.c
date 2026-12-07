@@ -111,13 +111,6 @@ static WRITE8_HANDLER( gbusters_snd_bankswitch_w )
 	int bank_A = ((data) & 0x01);		/* ?? */
 	K007232_set_bank( 0, bank_A, bank_B );
 
-#if 0
-	{
-		char baf[40];
-		sprintf(baf,"snd_bankswitch = %02x", data);
-		ui_popup(baf);
-	}
-#endif
 }
 
 static ADDRESS_MAP_START( gbusters_readmem, ADDRESS_SPACE_PROGRAM, 8 )

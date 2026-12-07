@@ -44,11 +44,7 @@
      just use the cycle counts as listed in the i8048 user manual.
 ***/
 
-#if 0
-#define ADJUST_CYCLES { inst_cycles -= 1; }	/* Possible real cycles setting */
-#else
 #define ADJUST_CYCLES { }					/* User Manual cycles setting */
-#endif
 
 
 

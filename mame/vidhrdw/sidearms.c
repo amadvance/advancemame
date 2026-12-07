@@ -246,50 +246,6 @@ static void sidearms_draw_starfield( mame_bitmap *bitmap )
 
 	sf_rom = memory_region(REGION_USER1);
 
-#if 0 // old loop (for reference; easier to read)
-	if (!flipon)
-	{
-		lineptr = (UINT16 *)bitmap->line[0];
-		pixadv  = 1;
-		lineadv = lineadv - 512;
-	}
-	else
-	{
-		lineptr = (UINT16 *)bitmap->line[255] + 512 - 1;
-		pixadv  = -1;
-		lineadv = -lineadv + 512;
-	}
-
-	for (y=0; y<256; y++) // 8-bit V-clock input
-	{
-		for (x=0; x<512; lineptr+=pixadv,x++) // 9-bit H-clock input
-		{
-			i = hadd_283; // store horizontal adder's previous state in i
-			hadd_283 = _hcount_191 + (x & 0xff); // add lower 8 bits and preserve carry
-
-			if (x<64 || x>447 || y<16 || y>239) continue; // clip rejection
-
-			vadd_283 = _vcount_191 + y; // add lower 8 bits and discard carry (later)
-
-			if (!((vadd_283 ^ (x>>3)) & 4)) continue;		// logic rejection 1
-			if ((vadd_283 | (hadd_283>>1)) & 2) continue;	// logic rejection 2
-
-			// latch data from starfield EPROM on rising edge of 74LS374's clock input
-			if (!(~i & 0x1f))
-			{
-				i = vadd_283<<4 & 0xff0;				// to starfield EPROM A04-A11 (8 bits)
-				i |= (_hflop_74a_n^(hadd_283>>8)) << 3;	// to starfield EPROM A03     (1 bit)
-				i |= hadd_283>>5 & 7;					// to starfield EPROM A00-A02 (3 bits)
-				latch_374 = sf_rom[i + 0x3000];			// lines A12-A13 are always high
-			}
-
-			if ((~((latch_374^hadd_283)^1) & 0x1f)) continue; // logic rejection 3
-
-			*lineptr = (UINT16)(latch_374>>5 | 0x378); // to color mixer
-		}
-		lineptr += lineadv;
-	}
-#else // optimized loop
 	if (!flipon)
 	{
 		lineptr = (UINT16 *)bitmap->line[16] + 64;
@@ -340,7 +296,6 @@ static void sidearms_draw_starfield( mame_bitmap *bitmap )
 		}
 		lineptr += lineadv;
 	}
-#endif
 }
 
 static void sidearms_draw_sprites( mame_bitmap *bitmap )

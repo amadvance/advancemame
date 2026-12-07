@@ -728,9 +728,6 @@ static void HandleHalfWordDT(uint32_t insn)
 			WRITE16(rnv, rd == eR15 ? R15 + 8 + 4 : GetRegister(rd)); // manual says STR RD=PC, +12 of address
 
 // if R15 is not increased then e.g. "STRH R10, [R15,#$10]" will be executed over and over again
-#if 0
-			if (rn != eR15)
-#endif
 			R15 += 4;
 
 			// STRH takes 2 cycles, so we add + 1
@@ -902,10 +899,6 @@ static void HandlePSRTransfer(uint32_t insn)
 			}
 		}
 
-#if 0
-		// force valid mode
-		newval |= 0x10;
-#endif
 
 		// Update the Register
 		if (reg == eCPSR)

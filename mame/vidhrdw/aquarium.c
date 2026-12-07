@@ -84,14 +84,6 @@ static void aquarium_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 			}
 		}
 	}
-#if 0
-	if (rotate)
-	{
-		char buf[80];
-		sprintf(buf,"sprite rotate offs %04x ?",rotate);
-		ui_popup(buf);
-	}
-#endif
 }
 
 /* TXT Layer */

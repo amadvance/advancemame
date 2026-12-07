@@ -495,25 +495,6 @@ static MACHINE_RESET( cps )
 		rom[0xe5332/2] = 0x6014;
 	}
 
-#if 0
-	if (strcmp(gamename, "sf2accp2" )==0)
-	{
-		/* Patch out a odd branch which would be incorrectly interpreted
-           by the cpu core as a 32-bit branch. This branch would make the
-           game crash (address error, since it would branch to an odd address)
-           if location 180ca6 (outside ROM space) isn't 0. Protection check? */
-		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0x11756/2] = 0x4e71;
-	}
-	else if (strcmp(gamename, "ghouls" )==0)
-	{
-		/* Patch out self-test... it takes forever */
-		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0x61964/2] = 0x4ef9;
-		rom[0x61966/2] = 0x0000;
-		rom[0x61968/2] = 0x0400;
-	}
-#endif
 }
 
 
@@ -956,26 +937,6 @@ void cps1_get_video_base(void )
 {
 	int enablemask;
 
-#if 0
-if (code_pressed(KEYCODE_Z))
-{
-	if (code_pressed(KEYCODE_Q)) cps1_layer_enabled[3]=0;
-	if (code_pressed(KEYCODE_W)) cps1_layer_enabled[2]=0;
-	if (code_pressed(KEYCODE_E)) cps1_layer_enabled[1]=0;
-	if (code_pressed(KEYCODE_R)) cps1_layer_enabled[0]=0;
-	if (code_pressed(KEYCODE_T))
-	{
-		ui_popup("%d %d %d %d layer %02x",
-			(layercontrol>>0x06)&03,
-			(layercontrol>>0x08)&03,
-			(layercontrol>>0x0a)&03,
-			(layercontrol>>0x0c)&03,
-			layercontrol&0xc03f
-			);
-	}
-
-}
-#endif
 
 	enablemask = 0;
 	if (cps1_game_config->layer_enable_mask[0] == cps1_game_config->layer_enable_mask[1])
@@ -1965,18 +1926,6 @@ VIDEO_UPDATE( cps1 )
 		l2pri = (pri_ctrl >> 4*l2) & 0x0f;
 		l3pri = (pri_ctrl >> 4*l3) & 0x0f;
 
-#if 0
-if (	(cps2_port(CPS2_OBJ_BASE) != 0x7080 && cps2_port(CPS2_OBJ_BASE) != 0x7000) ||
-		cps2_port(CPS2_OBJ_UK1) != 0x807d ||
-		(cps2_port(CPS2_OBJ_UK2) != 0x0000 && cps2_port(CPS2_OBJ_UK2) != 0x1101 && cps2_port(CPS2_OBJ_UK2) != 0x0001) ||
-	ui_popup("base %04x uk1 %04x uk2 %04x",
-			cps2_port(CPS2_OBJ_BASE),
-			cps2_port(CPS2_OBJ_UK1),
-			cps2_port(CPS2_OBJ_UK2));
-
-if (0 && code_pressed(KEYCODE_Z))
-	ui_popup("order: %d (%d) %d (%d) %d (%d) %d (%d)",l0,l0pri,l1,l1pri,l2,l2pri,l3,l3pri);
-#endif
 
 		/* take out the CPS1 sprites layer */
 		if (l0 == 0) { l0 = l1; l1 = 0; l0pri = l1pri; }

@@ -395,60 +395,6 @@ INLINE void roundupt_drawgfxzoomrotate( mame_bitmap *dest_bmp,const gfx_element 
 				if( ex>sx )
 				{ /* skip if inner loop doesn't draw anything */
 					int y;
-#if 0
-					/* case 1: TRANSPARENCY_PEN */
-					if (transparency == TRANSPARENCY_PEN)
-					{
-						{
-							int startx=0;
-							int starty=0;
-
-//                          int incxx=0x10000;
-//                          int incxy=0;
-//                          int incyx=0;
-//                          int incyy=0x10000;
-							double theta=rotate * ((2.0 * M_PI)/512.0);
-							double c=cos(theta);
-							double s=sin(theta);
-
-
-						//  if (ey-sy > 0)
-						//      dy=dy / (ey-sy);
-							{
-							float angleAsRadians=(float)rotate * (7.28f / 512.0f);
-							//float ccx = cosf(angleAsRadians);
-							//float ccy = sinf(angleAsRadians);
-							float a=0;
-
-							}
-
-							for( y=sy; y<ey; y++ )
-							{
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
-								int cx = startx;
-								int cy = starty;
-
-								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									UINT8 *source = gfx->gfxdata + (source_base+((cy>>16))) * gfx->line_modulo;
-									int c = source[(cx >> 16)];
-									if( c != transparent_color )
-									{
-										if (write_priority_only)
-											dest[x]=shadow_pens[c];
-										else
-											dest[x]=pal[c];
-									}
-									cx += incxx;
-									cy += incxy;
-								}
-								startx += incyx;
-								starty += incyy;
-							}
-						}
-					}
-#endif
 #if 1 // old
 					//if (transparency == TRANSPARENCY_PEN)
 					{

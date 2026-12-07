@@ -151,21 +151,6 @@ INPUT_PORTS_START( comquest )
 	DIPS_HELPER( 0x080, "Antwort    down", KEYCODE_DOWN, CODE_NONE)
 	PORT_START
 	DIPS_HELPER( 0x001, "           right", KEYCODE_RIGHT, CODE_NONE)
-#if 0
-/*
-  left button, right button
-  joypad:
-  left button, right button
-  4 or 8 directions
-*/
-	DIPS_HELPER( 0x002, "", KEYCODE_7, CODE_NONE)
-	DIPS_HELPER( 0x004, "", KEYCODE_6, CODE_NONE)
-	DIPS_HELPER( 0x008, "", KEYCODE_7, CODE_NONE)
-	DIPS_HELPER( 0x010, "", KEYCODE_6, CODE_NONE)
-	DIPS_HELPER( 0x020, "", KEYCODE_7, CODE_NONE)
-	DIPS_HELPER( 0x040, "", KEYCODE_6, CODE_NONE)
-	DIPS_HELPER( 0x080, "", KEYCODE_7, CODE_NONE)
-#endif
 
 INPUT_PORTS_END
 

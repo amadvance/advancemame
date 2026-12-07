@@ -465,18 +465,6 @@ static void birdtry_i8751_write(int data)
 	}
 }
 
-#if 0
-static void *i8751_timer;
-
-static void i8751_callback(int param)
-{
-	/* Signal main cpu microcontroller task is complete */
-	cpunum_set_input_line(0,5,HOLD_LINE);
-	i8751_timer=NULL;
-
-	logerror("i8751:  Timer called!!!\n");
-}
-#endif
 
 void dec0_i8751_write(int data)
 {

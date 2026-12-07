@@ -560,34 +560,6 @@ MACHINE_DRIVER_END
 
 
 
-#if 0
-	// ibm at
-	// most likely 2 32 kbyte chips for 16 bit access
-    ROM_LOAD("atbios.bin", 0xf0000, 0x10000, CRC(674426be)) // BASIC C1.1, beeps
-	// split into 2 chips for 16 bit access
-    ROM_LOAD_EVEN("ibmat.0", 0xf0000, 0x8000, CRC(4995be7a))
-    ROM_LOAD_ODD("ibmat.1", 0xf0000, 0x8000, CRC(c32713e4))
-
-	/* I know about a 1984 version in 2 32kb roms */
-
-	/* at, ami bios and diagnostics */
-    ROM_LOAD_EVEN("rom01.bin", 0xf0000, 0x8000, CRC(679296a7))
-    ROM_LOAD_ODD("rom02.bin", 0xf0000, 0x8000, CRC(65ae1f97))
-
-	/* */
-    ROM_LOAD("neat286.bin", 0xf0000, 0x10000, CRC(07985d9b))
-	// split into 2 chips for 16 bit access
-    ROM_LOAD_EVEN("neat.0", 0xf0000, 0x8000, CRC(4c36e61d))
-    ROM_LOAD_ODD("neat.1", 0xf0000, 0x8000, CRC(4e90f294))
-
-	/* most likely 1 chip!, for lower costs */
-    ROM_LOAD("at386.bin", 0xf0000, 0x10000, CRC(3df9732a))
-
-	/* at486 */
-    ROM_LOAD("at486.bin", 0xf0000, 0x10000, CRC(31214616))
-
-    ROM_LOAD("", 0x??000, 0x2000, CRC())
-#endif
 
 ROM_START( ibmat )
     ROM_REGION(0x1000000,REGION_CPU1, 0)

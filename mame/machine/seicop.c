@@ -44,63 +44,6 @@ static void copd2_set_tableoffset(UINT16 data)
 	copd2_table_2[copd2_offs/8] = cop_438;
 	copd2_table_3[copd2_offs/8] = cop_43a;
 	copd2_table_4[copd2_offs/8] = cop_43c;
-#if 0
-
-    {
-        FILE *fp;
-        char filename[256];
-        sprintf(filename,"copdat_%s.table2", Machine->gamedrv->name);
-        fp=fopen(filename, "w+b");
-        if (fp)
-        {
-            fwrite(copd2_table_2, 0x200/8, 1, fp);
-            fclose(fp);
-        }
-    }
-    {
-        FILE *fp;
-        char filename[256];
-        sprintf(filename,"copdat_%s.table3", Machine->gamedrv->name);
-        fp=fopen(filename, "w+b");
-        if (fp)
-        {
-            fwrite(copd2_table_3, 0x200/8, 1, fp);
-            fclose(fp);
-        }
-    }
-    {
-        FILE *fp;
-        char filename[256];
-        sprintf(filename,"copdat_%s.table4", Machine->gamedrv->name);
-        fp=fopen(filename, "w+b");
-        if (fp)
-        {
-            fwrite(copd2_table_4, 0x200/8, 1, fp);
-            fclose(fp);
-        }
-    }
-
-	{
-		int i;
-
-		printf("start\n");
-
-		for (i=0;i<0x20;i++)
-		{
-			int ii;
-			printf("%02x | %01x | %04x | %04x | ", i, copd2_table_2[i], copd2_table_3[i], copd2_table_4[i]);
-
-
-			for (ii=0;ii<0x8;ii++)
-			{
-				printf("%03x ", copd2_table[i*8 + ii]);
-
-			}
-			printf("\n");
-		}
-
-	}
-#endif
 
 }
 
@@ -108,19 +51,6 @@ static void copd2_set_tabledata(UINT16 data)
 {
 	copd2_table[copd2_offs] = data;
 	//logerror("mcu_data %04x\n", data);
-#if 0
-    {
-        FILE *fp;
-        char filename[256];
-        sprintf(filename,"copdat_%s.data", Machine->gamedrv->name);
-        fp=fopen(filename, "w+b");
-        if (fp)
-        {
-            fwrite(copd2_table, 0x200, 1, fp);
-            fclose(fp);
-        }
-    }
-#endif
 }
 
 static UINT32 cop_register[8];

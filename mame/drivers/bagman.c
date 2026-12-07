@@ -87,15 +87,6 @@ static UINT8 ls259_buf[8] = {0,0,0,0,0,0,0,0};
 
 static void start_talking (void)
 {
-#if 0
-	logerror("Talk started: selected bit %1i, selected roms QS %i  QT %i\n",
-			(ls259_buf[0]<<2 | ls259_buf[1]<<1 | ls259_buf[2]<<0) ^ 0x7,
-			ls259_buf[4], ls259_buf[5] );
-	if ( (ls259_buf[4] == 0) &&  (ls259_buf[5] == 0) )
-		logerror("BAD SPEECH ROM SELECT (both enabled)\n");
-	if ( (ls259_buf[4] == 1) &&  (ls259_buf[5] == 1) )
-		logerror("BAD SPEECH ROM SELECT (both disabled)\n");
-#endif
 
 	speech_rom_address = 0x0;
 	tms5110_CTL_w(0,TMS5110_CMD_SPEAK);
@@ -133,12 +124,6 @@ int bagman_speech_rom_read_bit(void)
 	int bit_no = (ls259_buf[0]<<2) | (ls259_buf[1]<<1) | (ls259_buf[2]<<0);
 	int byte = 0;
 
-#if 0
-	if ( (ls259_buf[4] == 0) &&  (ls259_buf[5] == 0) )
-		logerror("readbit: BAD SPEECH ROM SELECT (both enabled)\n");
-	if ( (ls259_buf[4] == 1) &&  (ls259_buf[5] == 1) )
-		logerror("readbit: BAD SPEECH ROM SELECT (both disabled)\n");
-#endif
 
 
 	if (ls259_buf[4]==0)	/*ROM 11 chip enable*/
@@ -157,12 +142,6 @@ int bagman_speech_rom_read_bit(void)
 	return (byte>>(bit_no^0x7)) & 1;
 }
 
-#if 0
-static READ8_HANDLER( bagman_ls259_r )
-{
-	return ls259_buf[offset];
-}
-#endif
 
 static WRITE8_HANDLER( bagman_ls259_w )
 {
@@ -219,11 +198,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9c00, 0x9fff) AM_WRITE(MWA8_NOP)	/* written to, but unused */
 	AM_RANGE(0xa004, 0xa004) AM_WRITE(bagman_coin_counter_w)
 
-#if 0
-	AM_RANGE(0xa007, 0xa007) AM_WRITE(MWA8_NOP)	/* ???? */
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	/* ???? */
-	AM_RANGE(0xb800, 0xb800) AM_WRITE(MWA8_NOP)	/* ???? */
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( pickin_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -248,11 +222,6 @@ static ADDRESS_MAP_START( pickin_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 									/* writes are handled by colorram_w */
 	AM_RANGE(0x9c00, 0x9fff) AM_WRITE(MWA8_NOP)	/* written to, but unused */
 	AM_RANGE(0xa004, 0xa004) AM_WRITE(bagman_coin_counter_w)
-#if 0
-	AM_RANGE(0xa007, 0xa007) AM_WRITE(MWA8_NOP)	/* ???? */
-	AM_RANGE(0xb000, 0xb000) AM_WRITE(MWA8_NOP)	/* ???? */
-	AM_RANGE(0xb800, 0xb800) AM_WRITE(MWA8_NOP)	/* ???? */
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )

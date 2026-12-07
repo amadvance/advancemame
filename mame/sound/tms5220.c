@@ -491,20 +491,6 @@ tryagain:
 		tms->buffer_empty = 0;
 	}
 
-#if 0
-	/* we are to speak, yet we fill with 0s until start of next frame */
-	if (tms->first_frame)
-	{
-		while ((size > 0) && ((tms->sample_count != 0) || (tms->interp_count != 0)))
-		{
-			tms->sample_count = (tms->sample_count + 1) % 200;
-			tms->interp_count = (tms->interp_count + 1) % 25;
-			buffer[buf_count] = 0x00;	/* should be (-1 << 8) ??? (cf note in data sheet, p 10, table 4) */
-			buf_count++;
-			size--;
-		}
-	}
-#endif
 
 #if USE_OBSOLETE_HACK
     /* apply some delay before we actually consume data; Victory requires this */

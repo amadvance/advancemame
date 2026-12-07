@@ -115,44 +115,8 @@ PALETTE_INIT( starspnr )
 {
 }
 
-#if 0
-WRITE8_HANDLER( starspnr_videoram_w )
-{
-	if (videoram[offset] != data)
-	{
-		videoram[offset] = data;
-		tilemap_mark_tile_dirty(bg_tilemap, offset);
-	}
-}
-
-WRITE8_HANDLER( starspnr_colorram_w )
-{
-	if (colorram[offset] != data)
-	{
-		colorram[offset] = data;
-		tilemap_mark_tile_dirty(bg_tilemap, offset);
-	}
-}
-
-static void get_bg_tile_info(int tile_index)
-{
-	int attr = colorram[tile_index];
-	int code = videoram[tile_index] + ((attr & 0xf0) << 4);
-	int color = attr & 0x0f;
-
-	SET_TILE_INFO(0, code, color, 0)
-}
-
-#endif
 VIDEO_START(starspnr)
 {
-#if 0
-	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
-
-	if ( !bg_tilemap )
-		return 1;
-#endif
 	return 0;
 }
 
@@ -299,14 +263,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static INTERRUPT_GEN( timer_irq )
 {
-#if 0
-  if ( timer_enabled )
-  {
-	irq_timer_stat = 0x01;
-
-	cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE );
-  }
-#endif
 }
 
 /* Machine Driver */

@@ -184,16 +184,6 @@ VIDEO_UPDATE( darkhors )
 	if (layers_ctrl & 4)	darkhors_draw_sprites(bitmap);
 
 #ifdef MAME_DEBUG
-#if 0
-	ui_popup("%04X-%04X %04X-%04X %04X-%04X %04X-%04X %04X-%04X %04X-%04X",
-		darkhors_tmapscroll[0] >> 16, darkhors_tmapscroll[0] & 0xffff,
-		darkhors_tmapscroll[1] >> 16, darkhors_tmapscroll[1] & 0xffff,
-		darkhors_tmapscroll[2] >> 16, darkhors_tmapscroll[2] & 0xffff,
-		darkhors_tmapscroll[3] >> 16, darkhors_tmapscroll[3] & 0xffff,
-		darkhors_tmapscroll[4] >> 16, darkhors_tmapscroll[4] & 0xffff,
-		darkhors_tmapscroll[5] >> 16, darkhors_tmapscroll[5] & 0xffff
-	);
-#endif
 #endif
 }
 

@@ -99,9 +99,6 @@ static int (*drv_irq_callbacks[MAX_CPU])(int);
 
 
 
-#if 0
-#pragma mark CORE CPU
-#endif
 
 /*************************************
  *
@@ -163,10 +160,6 @@ void cpuint_reset(void)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark LINE STATES
-#endif
 
 
 /*************************************
@@ -326,10 +319,6 @@ void cpunum_set_input_line_and_vector(int cpunum, int line, int state, int vecto
 
 
 
-#if 0
-#pragma mark -
-#pragma mark INTERRUPT HANDLING
-#endif
 
 /*************************************
  *

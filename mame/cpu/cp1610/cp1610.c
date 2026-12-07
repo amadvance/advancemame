@@ -108,18 +108,6 @@ static UINT8 cp1610_win_layout[] = {
 	}							\
   }
 
-#if 0
-	if ((n&0x7fff)+(m&0x7fff) > 0x7fff)	\
-	{							\
-		if (!(cp1610.flags & C))\
-			cp1610.flags |= OV;	\
-	}							\
-	else						\
-	{							\
-		if (cp1610.flags & C)	\
-			cp1610.flags |= OV;	\
-	}
-#endif
 
 /***********************************
  *	illegal opcodes
@@ -2180,16 +2168,6 @@ int cp1610_execute(int cycles)
 
         opcode = cp1610_readop(cp1610.r[7]);
         cp1610.r[7]++;
-#if 0
-		logerror("PC:0x%04x, opcode = 0x%03x, ",cp1610.r[7]-1,opcode);
-		logerror("R0:0x%04x, ",cp1610.r[0]);
-		logerror("R1:0x%04x, ",cp1610.r[1]);
-		logerror("R2:0x%04x, ",cp1610.r[2]);
-		logerror("R3:0x%04x, ",cp1610.r[3]);
-		logerror("R4:0x%04x, ",cp1610.r[4]);
-		logerror("R5:0x%04x, ",cp1610.r[5]);
-		logerror("R6:0x%04x\n",cp1610.r[6]);
-#endif
 
 		switch( opcode )
         {

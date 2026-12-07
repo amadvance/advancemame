@@ -67,16 +67,6 @@ static WRITE8_HANDLER( z80_bankswitch_w )
 	memory_set_bank(2, data & 7);
 }
 
-#if 0
-static int nmi_enabled;
-
-static void sound_nmi_callback( int param )
-{
-	cpunum_set_input_line(1, INPUT_LINE_NMI, ( nmi_enabled ) ? CLEAR_LINE : ASSERT_LINE );
-
-	nmi_enabled = 0;
-}
-#endif
 
 static void nmi_callback(int param)
 {

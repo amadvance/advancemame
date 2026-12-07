@@ -121,16 +121,6 @@ logerror("CPU #0 PC %06x: read input %06x\n",activecpu_get_pc(),offset);
 static WRITE32_HANDLER( gunbustr_input_w )
 {
 
-#if 0
-{
-char t[64];
-static UINT32 mem[2];
-COMBINE_DATA(&mem[offset]);
-
-sprintf(t,"%08x %08x",mem[0],mem[1]);
-ui_popup(t);
-}
-#endif
 
 	switch (offset)
 	{

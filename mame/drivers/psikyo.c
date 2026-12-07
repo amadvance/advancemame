@@ -762,14 +762,6 @@ INPUT_PORTS_START( sngkace )
 
     ************************************************/
 
-#if 0 // See Patch in MACHINE_RESET, only text not logo
-	PORT_DIPNAME( 0x00ff, 0x00ff, "Country" )
-	PORT_DIPSETTING(      0x00ff, DEF_STR( Japan ) )
-	PORT_DIPSETTING(      0x00ef, "USA & Canada" )
-	PORT_DIPSETTING(      0x00df, "Korea" )
-	PORT_DIPSETTING(      0x00bf, "Hong Kong" )
-	PORT_DIPSETTING(      0x007f, "Taiwan" )
-#endif
 	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )	// unused?
 	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
 	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
@@ -1926,17 +1918,6 @@ DRIVER_INIT( sngkace )
 	psikyo_switch_banks(1, 1); // They share REGION_GFX2 to save memory on other boards
 
 	/* Enable other regions */
-#if 0
-	if (!strcmp(Machine->gamedrv->name,"sngkace"))
-	{
-		unsigned char *ROM	=	memory_region(REGION_CPU1);
-		ROM[0x995] = 0x4e;
-		ROM[0x994] = 0x71;
-		ROM[0x997] = 0x4e;
-		ROM[0x996] = 0x71;
-
-	}
-#endif
 }
 
 

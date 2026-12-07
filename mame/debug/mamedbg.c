@@ -1783,21 +1783,6 @@ static const char *name_rdmem( unsigned base )
 			{
 				unsigned offset = base - map->start;
 
-#if 0
-/* Won't work since the MemoryWrite doesn't support ->base anymore */
-				if( map->description )
-					sprintf(dst, "%s+%04X", map->description, lshift(offset) );
-				else
-				if( map->base && *map->base == videoram )
-					sprintf(dst, "video+%04X", lshift(offset) );
-				else
-				if( map->base && *map->base == colorram )
-					sprintf(dst, "color+%04X", lshift(offset) );
-				else
-				if( map->base && *map->base == spriteram )
-					sprintf(dst, "sprite+%04X", lshift(offset) );
-				else
-#endif
 				switch( (FPTR)map->read.handler )
 				{
 				case (FPTR)MRA8_RAM:
@@ -1911,23 +1896,6 @@ static const char *name_wrmem( unsigned base )
 			if( (!IS_AMENTRY_MATCH_MASK(map) && base >= map->start && base <= map->end ) ||
 				(IS_AMENTRY_MATCH_MASK(map) && (base & map->end) == map->start))
 			{
-#if 0
-/* Won't work since the MemoryRead doesn't support ->description anymore */
-				if( map->description )
-					sprintf(dst, "%s+%04X", map->description, lshift(base - map->start) );
-				else
-#endif
-#if 0
-				if( map->base && *map->base == videoram )
-					sprintf(dst, "video+%04X", lshift(base - map->start) );
-				else
-				if( map->base && *map->base == colorram )
-					sprintf(dst, "color+%04X", lshift(base - map->start) );
-				else
-				if( map->base && *map->base == spriteram )
-					sprintf(dst, "sprite+%04X", lshift(base - map->start) );
-				else
-#endif
 				switch( (FPTR)map->write.handler )
 				{
 				case (FPTR)MWA8_RAM:
@@ -3119,15 +3087,6 @@ static void edit_mem( int which )
 		break;
 
 	case KEYCODE_I: /* internal memory */
-#if 0
-		if( cputype_get_interface(cputype)->internal_read )
-		{
-			DBGMEM[which].internal ^= 1;
-			/* Reset cursor coordinates and sizes of the edit info */
-			memset( DBGMEM[which].edit, 0, sizeof(DBGMEM[which].edit) );
-			update_window = 1;
-		}
-#endif
 		break;
 
 	case KEYCODE_ENTER:

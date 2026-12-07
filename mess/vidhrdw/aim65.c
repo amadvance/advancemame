@@ -84,14 +84,6 @@ VIDEO_START( aim65 )
     videoram_size = 6 * 2 + 24;
     videoram = (UINT8*)auto_malloc (videoram_size);
 
-#if 0
-	{
-		char backdrop_name[200];
-	    /* try to load a backdrop for the machine */
-		sprintf(backdrop_name, "%s.png", Machine->gamedrv->name);
-		backdrop_load(backdrop_name, 2);
-	}
-#endif
     
 	return video_start_generic();
 }
@@ -183,35 +175,6 @@ static const struct {
 	{570,0}
 };
 
-#if 0
-static const char* single_led=
-" 111\r"
-"11111\r"
-"11111\r"
-"11111\r"
-" 111"
-;
-
-static void aim65_draw_led(mame_bitmap *bitmap,INT16 color, int x, int y)
-{
-	int j, xi=0;
-	for (j=0; single_led[j]; j++) {
-		switch (single_led[j]) {
-		case '1': 
-			plot_pixel(bitmap, x+xi, y, color);
-			xi++;
-			break;
-		case ' ': 
-			xi++;
-			break;
-		case '\r':
-			xi=0;
-			y++;
-			break;				
-		};
-	}
-}
-#endif
 
 VIDEO_UPDATE( aim65 )
 {
@@ -229,11 +192,5 @@ VIDEO_UPDATE( aim65 )
 		}
 	}
 
-#if 0
-	aim65_draw_led(bitmap, Machine->pens[1], 
-				 sym1_led_pos[6].x, sym1_led_pos[6].y);
-	aim65_draw_led(bitmap, Machine->pens[1], 
-				 sym1_led_pos[7].x, sym1_led_pos[7].y);
-#endif
 }
 

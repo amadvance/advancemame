@@ -2285,14 +2285,6 @@ static DRIVER_INIT( pulsar )
 	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x02, 0x02, 0, 0, pulsar_sh_port2_w);
 }
 
-#if 0
-static DRIVER_INIT( alphaho )
-{
-	/* install sample trigger */
-	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x01, 0x01, 0, 0, invinco_sh_port2_w);
-	memory_install_write8_handler(0, ADDRESS_SPACE_IO, 0x02, 0x02, 0, 0, invinco_sh_port2_w);
-}
-#endif
 
 GAME( 1977, depthch,  0,        depthch,  depthch,  depthch,   ROT0,   "Gremlin", "Depthcharge", 0 )
 GAME( 1977, depthv1,  depthch,  depthch,  depthch,  depthch,   ROT0,   "Gremlin", "Depthcharge (older)", 0 )

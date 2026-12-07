@@ -856,21 +856,6 @@ static WRITE8_HANDLER( tshoot_lamp_w )
 	/* set the gun lamp */
 	set_led_status(1,data & 0x08);
 
-#if 0
-	/* gun coil */
-	if (data & 0x10)
-		printf("[gun coil] ");
-	else
-		printf("           ");
-
-	/* feather coil */
-	if (data & 0x20)
-		printf("[feather coil] ");
-	else
-		printf("               ");
-
-	printf("\n");
-#endif
 }
 
 

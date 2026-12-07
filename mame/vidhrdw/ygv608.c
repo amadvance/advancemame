@@ -60,9 +60,6 @@ static void SetPostShortcuts( int reg );
 
 #ifdef MAME_DEBUG
 static void ShowYGV608Registers( void );
-#if 0
-static void dump_block( char *name, unsigned char *block, int len );
-#endif
 #endif
 
 /* interrupt generated every 1ms second */
@@ -1242,9 +1239,6 @@ WRITE16_HANDLER( ygv608_w )
 		case 0x04: /* P#4 - register data port */
 		{
 			UINT8 regNum = (ygv608.ports.s.p5) & p5_rn;
-#if 0
-			logerror( "R#%d = $%02X\n", regNum, data );
-#endif
 			SetPreShortcuts (regNum, data);
 			ygv608.regs.b[regNum] = data;
 			SetPostShortcuts (regNum);
@@ -1319,56 +1313,6 @@ void HandleYGV608Reset( void )
 
 void HandleRomTransfers( void )
 {
-#if 0
-  static unsigned char *sdt = (unsigned char *)ygv608.scroll_data_table;
-  static unsigned char *sat = (unsigned char *)ygv608.sprite_attribute_table.b;
-
-  /* fudge copy from sprite data for now... */
-  unsigned char *RAM = Machine->memory_region[0];
-  int i;
-
-  int src = ( ( (int)ygv608.regs.s.tb13 << 8 ) +
-	      (int)ygv608.regs.s.tb5 ) << 5;
-  int bytes = (int)ygv608.regs.s.tn4 << 4;
-
-    logerror( "Transferring data from rom...\n" );
-
-  /* pattern name table */
-  if( ygv608.ports.s.tn ) {
-  }
-
-  /* scroll table */
-  if( ygv608.ports.s.tl ) {
-
-    int dest = (int)ygv608.regs.s.sca;
-    if( ygv608.regs.s.p2_b_a )
-      dest += 0x100;
-
-    /* fudge a transfer for now... */
-    for( i=0; i<bytes; i++ ) {
-      sdt[(dest+i)%512] = RAM[src+(i^0x01)];
-
-    }
-
-    /* flag as finished */
-    ygv608.ports.s.tl = 0;
-  }
-
-  /* sprite attribute table */
-  if( ygv608.ports.s.ts ) {
-
-    int dest = (int)ygv608.regs.s.saa;
-
-    /* fudge a transfer for now... */
-    for( i=0; i<bytes; i++ ) {
-      sat[(dest+i)%256] = RAM[src+(i^0x01)];
-
-    }
-
-    /* flag as finished */
-    ygv608.ports.s.ts = 0;
-  }
-#endif
 }
 
 void nvsram( offs_t offset, UINT16 data )
@@ -1460,9 +1404,6 @@ void SetPostShortcuts( int reg )
 		break;
 
 		case 6:
-#if 0
-			logerror( "SBA = $%08X\n", (int)ygv608.regs.s.sba << 13 );
-#endif
 			break;
 
 		case 7:

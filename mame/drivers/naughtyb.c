@@ -149,29 +149,6 @@ READ8_HANDLER( popflame_protection_r ) /* Not used by bootleg/hack */
 	count = (count + 1) % 4;
 	return values[count];
 
-#if 0
-	if ( activecpu_get_pc() == (0x26F2 + 0x03) )
-	{
-		popflame_prot_count = 0;
-		return 0x01;
-	} /* Must not carry when rotated left */
-
-	if ( activecpu_get_pc() == (0x26F9 + 0x03) )
-		return 0x80; /* Must carry when rotated left */
-
-	if ( activecpu_get_pc() == (0x270F + 0x03) )
-	{
-		switch( popflame_prot_count++ )
-		{
-			case 0: return 0x78; /* x111 1xxx, matches 0x0F at $2690, stored in $400A */
-			case 1: return 0x68; /* x110 1xxx, matches 0x0D at $2691, stored in $400B */
-			case 2: return 0x48; /* x100 1xxx, matches 0x09 at $2692, stored in $400C */
-			case 3: return 0x38; /* x011 1xxx, matches 0x07 at $2693, stored in $400D */
-		}
-	}
-	logerror("CPU #0 PC %06x: unmapped protection read\n", activecpu_get_pc());
-	return 0x00;
-#endif
 }
 
 

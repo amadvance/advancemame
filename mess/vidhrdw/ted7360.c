@@ -727,11 +727,6 @@ WRITE8_HANDLER ( ted7360_port_w )
 	case 0xa:
 		old = data;
 		ted7360[offset] = data | 0xa0;
-#if 0
-		ted7360[9] = (ted7360[9] & 0xa1) | (ted7360[9] & data & 0x5e);
-		if (ted7360[9] & 0x80)
-			ted7360_clear_interrupt (0);
-#endif
 		if ((data ^ old) & 1)
 		{
 /*    DBG_LOG(1,"set rasterline hi",(errorlog,"soll:%d\n",RASTERLINE)); */

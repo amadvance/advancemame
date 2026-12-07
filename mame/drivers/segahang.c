@@ -117,16 +117,6 @@ static MACHINE_RESET( hangon )
 	ppi_write_offset = 0;
 }
 
-#if 0
-static INTERRUPT_GEN( hangon_irq )
-{
-	/* according to the schematics, IRQ2 is generated every 16 scanlines */
-	if (cpu_getiloops() != 0)
-		cpunum_set_input_line(0, 2, HOLD_LINE);
-	else
-		cpunum_set_input_line(0, 4, HOLD_LINE);
-}
-#endif
 
 
 /*************************************

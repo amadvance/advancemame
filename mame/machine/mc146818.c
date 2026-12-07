@@ -337,10 +337,6 @@ READ8_HANDLER(mc146818_port_r)
 			data = mc146818->data[mc146818->index  % MC146818_DATA_SIZE];
 			if (timer_get_time()-mc146818->last_refresh<TIME_IN_SEC(1.0/32768.0f))
 				data |= 0x80;
-#if 0
-			/* for pc1512 bios realtime clock test */
-			mc146818->data[mc146818->index % MC146818_DATA_SIZE] ^= 0x80; /* 0x80 update in progress */
-#endif
 			break;
 
 		case 0xd:

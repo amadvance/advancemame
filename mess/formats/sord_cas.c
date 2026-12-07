@@ -88,13 +88,6 @@ static casserr_t sordm5_tap_load( cassette_image *cassette)
 			// read byte
 			byte = cassette_image_read_uint8( cassette, image_pos + i);
 			// calc/check checksum
-			#if 0
-			if (i == block_size)
-			{
-				if (byte != (crc & 0xFF)) return CASSETTE_ERROR_INVALIDIMAGE;
-			}
-			if (i > 2) crc += byte;
-			#endif
 			// process byte
 			for (j=0;j<10;j++)
 			{

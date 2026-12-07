@@ -487,9 +487,6 @@ static void intvkbd_cassette_getinfo(const device_class *devclass, UINT32 state,
 
 SYSTEM_CONFIG_START(intvkbd)
 	CONFIG_DEVICE(intvkbd_cartslot_getinfo)
-#if 0
-	CONFIG_DEVICE(intvkbd_cassette_getinfo)
-#endif
 SYSTEM_CONFIG_END
 
 /***************************************************************************

@@ -129,22 +129,6 @@ logerror("Votrax: intonation %d, phoneme %02x %s\n",data >> 6,data & 0x3f,Phonem
 
 	if ((data & 0x3f) == 0x3f)
 	{
-#if 0
-		if (pos > 1)
-		{
-			int i;
-			char buf[200];
-
-			buf[0] = 0;
-			for (i = 0;i < pos-1;i++)
-			{
-				if (queue[i] == 0x03 || queue[i] == 0x3e) strcat(buf," ");
-				else strcat(buf,PhonemeTable[queue[i]]);
-			}
-
-			ui_popup(buf);
-		}
-#endif
 
 		pos = 0;
 	}

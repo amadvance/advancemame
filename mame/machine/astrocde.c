@@ -106,19 +106,7 @@ READ8_HANDLER( wow_protected_ram_r )
 /* protection is disabled by strapping of X33 */
 WRITE8_HANDLER( wow_protected_ram_w )
 {
-#if 0
-	if (offset < 0x400)
-	{
-		if (ram_write_enable)
-#endif
 			wow_protected_ram[offset] = data;
-#if 0
-	}
-	else
-	{
-		wow_protected_ram[offset] = data;
-	}
-#endif
 	ram_write_enable = 0;
 }
 

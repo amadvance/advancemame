@@ -191,32 +191,6 @@ int offs;
 	//copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
 }
 
-#if 0
-
-static UINT8 *cpu_sharedram;
-static UINT8 cpu_sharedram_control_val = 0;
-
-//to do:
-// add separate sharedram/r/w() for both CPUs and use control value to verify access
-
-static WRITE8_HANDLER ( cpu_sharedram_sub_w )
-{
-	if (cpu_sharedram_control_val!=0) logerror("sub CPU access to shared RAM when access set for main cpu\n");
-	cpu_sharedram[offset] = data;
-}
-
-static WRITE8_HANDLER ( cpu_sharedram_main_w )
-{
-	if (cpu_sharedram_control_val!=1) logerror("main CPU access to shared RAM when access set for sub cpu\n");
-	cpu_sharedram[offset] = data;
-}
-
-static READ8_HANDLER ( cpu_sharedram_r )
-{
-	return cpu_sharedram[offset];
-}
-
-#endif
 
 static WRITE8_HANDLER ( cpu_shared_ctrl_sub_w )
 {

@@ -13,12 +13,6 @@
 **********************************************************************************************/
 
 /* Some logging defines */
-#if 0
-#define REPORT_SLAVE_MODE_CHANGE
-#define REPORT_SLAVE_MODE_READ_ITSELF
-#define REPORT_MAIN_MODE_READ_SLAVE
-#define REPORT_DATA_FLOW
-#endif
 
 
 

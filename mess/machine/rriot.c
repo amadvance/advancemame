@@ -15,11 +15,7 @@
 #include "driver.h"
 #include "includes/rriot.h"
 
-#if 0
-#define LOG(a) logerror(a)
-#else
 #define LOG(a) ((void) 0)
-#endif
 
 /*
   riot 6530
@@ -275,9 +271,6 @@ static int rriot_b_r(int chip)
 
 static void rriot_a_w(int chip, int data)
 {
-#if 0
-	rriot[chip].port_a.in = data;
-#endif
 }
 
 static void rriot_b_w(int chip, int data)

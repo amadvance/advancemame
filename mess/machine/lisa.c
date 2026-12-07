@@ -249,18 +249,6 @@ static void lisa_field_interrupts(void)
 
 static void set_parity_error_pending(int value)
 {
-#if 0
-	/* does not work well due to bugs in 68k cores */
-	parity_error_pending = value;
-	if (parity_error_pending)
-	{
-		cpunum_set_input_line_and_vector(0, M68K_IRQ_7, ASSERT_LINE, M68K_INT_ACK_AUTOVECTOR);
-	}
-	else
-	{
-		cpunum_set_input_line(0, M68K_IRQ_7, CLEAR_LINE);
-	}
-#else
 	/* work-around... */
 	if ((! parity_error_pending) && value)
 	{
@@ -272,7 +260,6 @@ static void set_parity_error_pending(int value)
 		parity_error_pending = FALSE;
 		lisa_field_interrupts();
 	}
-#endif
 }
 
 INLINE void set_VTIR(int value)
@@ -355,9 +342,6 @@ INLINE void COPS_send_data_if_possible(void)
 /* send data (queue it into the FIFO if needed) */
 static void COPS_queue_data(UINT8 *data, int len)
 {
-#if 0
-	if (fifo_size + len <= 8)
-#else
 	/* trash old data */
 	while (fifo_size > 8 - len)
 	{
@@ -366,7 +350,6 @@ static void COPS_queue_data(UINT8 *data, int len)
 		fifo_head = (fifo_head+1) & 0x7;
 		fifo_size--;
 	}
-#endif
 
 	{
 		/*logerror("Adding %d bytes of data to FIFO\n", len);*/
@@ -421,13 +404,6 @@ static void scan_keyboard( void )
 						{	/* key down */
 							keycode |= 0x80;
 						}
-#if 0
-						if (keycode == NMIcode)
-						{	/* generate NMI interrupt */
-							cpunum_set_input_line(0, M68K_IRQ_7, PULSE_LINE);
-							cpunum_set_input_line_vector(0, M68K_IRQ_7, M68K_INT_ACK_AUTOVECTOR);
-						}
-#endif
 						COPS_queue_data(& keycode, 1);
 					}
 				}
@@ -487,16 +463,12 @@ static void handle_mouse(int unused)
 		}
 		else
 		{
-#if 0
-			if (fifo_size <= 5)
-#else
 			/* trash old data */
 			while (fifo_size > 5)
 			{
 				fifo_head = (fifo_head+1) & 0x7;
 				fifo_size--;
 			}
-#endif
 
 			{
 				/*logerror("Adding 3 bytes of mouse data to FIFO\n");*/
@@ -627,16 +599,6 @@ static void read_COPS_command(int unused)
 			clock_regs.clock_mode = immediate & 0x3;
 			break;
 
-#if 0
-		/* LED commands - not implemented in production LISAs */
-		case 0x3:	/* write 4 keyboard LEDs */
-			keyboard_leds = (keyboard_leds & 0x0f) | (immediate << 4);
-			break;
-
-		case 0x4:	/* write next 4 keyboard LEDs */
-			keyboard_leds = (keyboard_leds & 0xf0) | immediate;
-			break;
-#endif
 
 		case 0x5:	/* set high nibble of NMI character to nnnn */
 			NMIcode = (NMIcode & 0x0f) | (immediate << 4);
@@ -1060,20 +1022,6 @@ NVRAM_HANDLER(lisa)
 	}
 
 
-#if 0
-	UINT32 temp32;
-	SINT8 temp8;
-	temp32 = (clock_regs.alarm << 12) | (clock_regs.years << 8) | (clock_regs.days1 << 4)
-	        | clock_regs.days2;
-
-	temp32 = (clock_regs.days3 << 28) | (clock_regs.hours1 << 24) | (clock_regs.hours2 << 20)
-	        | (clock_regs.minutes1 << 16) | (clock_regs.minutes2 << 12)
-	        | (clock_regs.seconds1 << 8) | (clock_regs.seconds2 << 4) | clock_regs.tenths;
-
-	temp8 = clock_mode;			/* clock mode */
-
-	temp8 = clock_regs.clock_write_ptr;	/* clock byte to be written next (-1 if clock write disabled) */
-#endif
 }
 
 /*void init_lisa1(void)
@@ -1587,38 +1535,8 @@ READ16_HANDLER ( lisa_r )
 				/* problem : due to collisions with video, timings of the LISA CPU
 				are slightly different from timings of a bare 68k */
 				/* so we use a kludge... */
-#if 0
-				/* theory - probably partially wrong, anyway */
-				int time_in_frame = cpu_getcurrentcycles();
-				int videoROM_address;
-
-				videoROM_address = (time_in_frame / 4) & 0x7f;
-
-				if ((time_in_frame >= 70000) || (time_in_frame <= 74000))	/* these values are approximative */
-				{	/* if VSyncing, read ROM 2nd half ? */
-					videoROM_address |= 0x80;
-				}
-#else
 				/* kludge */
 				/* this code assumes the program always tries to read consecutive bytes */
-#if 0
-				int time_in_frame = cpu_getcurrentcycles();
-				static int videoROM_address = 0;
-
-				videoROM_address = (videoROM_address + 1) & 0x7f;
-				/* the BOOT ROM only reads 56 bits, so there must be some wrap-around for
-				videoROM_address <= 56 */
-				/* pixel clock 20MHz, memory access rate 1.25MHz, horizontal clock 22.7kHz
-				according to Apple, which must stand for 1.25MHz/55 = 22727kHz, vertical
-				clock approximately 60Hz, which means there are about 380 lines, including VBlank */
-				if (videoROM_address == 55)
-					videoROM_address = 0;
-
-				if ((time_in_frame >= 70000) && (time_in_frame <= 74000))	/* these values are approximative */
-				{	/* if VSyncing, read ROM 2nd half ? */
-					videoROM_address |= 0x80;
-				}
-#else
 				int time_in_frame = cpu_getscanline();
 				static int videoROM_address = 0;
 
@@ -1652,9 +1570,7 @@ READ16_HANDLER ( lisa_r )
 						videoROM_address |= 0x80;
 					}
 				}
-#endif
 
-#endif
 
 				answer = videoROM_ptr[videoROM_address] << 8;
 

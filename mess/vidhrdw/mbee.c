@@ -265,36 +265,6 @@ static void m6545_update_strobe(int param)
     switch( crt.idx )
 	{
 /* These are write only on a Rockwell 6545 */
-#if 0
-    case 0:
-		return crt.horizontal_total;
-	case 1:
-		return crt.horizontal_displayed;
-	case 2:
-		return crt.horizontal_sync_pos;
-	case 3:
-		return crt.horizontal_length;
-	case 4:
-		return crt.vertical_total;
-	case 5:
-		return crt.vertical_adjust;
-	case 6:
-		return crt.vertical_displayed;
-	case 7:
-		return crt.vertical_sync_pos;
-	case 8:
-		return crt.crt_mode;
-	case 9:
-		return crt.scan_lines;
-	case 10:
-		return crt.cursor_top;
-	case 11:
-		return crt.cursor_bottom;
-	case 12:
-		return crt.screen_address_hi;
-	case 13:
-		return crt.screen_address_lo;
-#endif
     case 14:
 		data = crt.cursor_address_hi;
 		break;

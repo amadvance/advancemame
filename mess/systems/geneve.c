@@ -429,12 +429,6 @@ INPUT_PORTS_START(geneve)
 
 	PORT_START	/* IN10 */
 	PORT_BIT ( 0xffff, 0x0000, IPT_UNUSED )
-#if 0
-	AT_KEYB_HELPER( 0x0001, "Print Screen", KEYCODE_PRTSCR		) /* Print Screen alternate		77	f7 */
-	AT_KEYB_HELPER( 0x2000, "Left Win",		CODE_NONE			) /* Left Win					7d	fd */
-	AT_KEYB_HELPER( 0x4000, "Right Win",	CODE_NONE			) /* Right Win					7e	fe */
-	AT_KEYB_HELPER( 0x8000, "Menu",			CODE_NONE			) /* Menu						7f	ff */
-#endif
 
 INPUT_PORTS_END
 

@@ -533,62 +533,8 @@ void cbmb_frame_interrupt (int param)
 		value |= 1;
 	cbmb_keyline[11] = value;
 
-#if 0
-	value = 0xff;
-	if (JOYSTICK1||JOYSTICK1_2BUTTON) {
-		if (JOYSTICK_1_BUTTON)
-			value &= ~0x10;
-		if (JOYSTICK_1_RIGHT)
-			value &= ~8;
-		if (JOYSTICK_1_LEFT)
-			value &= ~4;
-		if (JOYSTICK_1_DOWN)
-			value &= ~2;
-		if (JOYSTICK_1_UP)
-			value &= ~1;
-	} else if (PADDLES12) {
-		if (PADDLE2_BUTTON)
-			value &= ~8;
-		if (PADDLE1_BUTTON)
-			value &= ~4;
-	} else if (MOUSE1) {
-		if (JOYSTICK_1_BUTTON)
-			value &= ~0x10;
-		if (JOYSTICK_1_BUTTON2)
-			value &= ~1;
-	}
-	cbmb_keyline[8] = value;
-
-	value2 = 0xff;
-	if (JOYSTICK2||JOYSTICK2_2BUTTON) {
-		if (JOYSTICK_2_BUTTON)
-			value2 &= ~0x10;
-		if (JOYSTICK_2_RIGHT)
-			value2 &= ~8;
-		if (JOYSTICK_2_LEFT)
-			value2 &= ~4;
-		if (JOYSTICK_2_DOWN)
-			value2 &= ~2;
-		if (JOYSTICK_2_UP)
-			value2 &= ~1;
-	} else if (PADDLES34) {
-		if (PADDLE4_BUTTON)
-			value2 &= ~8;
-		if (PADDLE3_BUTTON)
-			value2 &= ~4;
-	} else if (MOUSE2) {
-		if (JOYSTICK_2_BUTTON)
-			value2 &= ~0x10;
-		if (JOYSTICK_2_BUTTON2)
-			value2 &= ~1;
-	}
-	cbmb_keyline[9] = value2;
-#endif
 
 	vic2_frame_interrupt ();
 
 	set_led_status (1 /*KB_CAPSLOCK_FLAG */ , KEY_SHIFTLOCK ? 1 : 0);
-#if 0
-	set_led_status (0 /*KB_NUMLOCK_FLAG */ , JOYSTICK_SWAP ? 1 : 0);
-#endif
 }

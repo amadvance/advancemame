@@ -872,23 +872,6 @@ INLINE UINT16 SATURATE_ACCUM(int accum, int slice, UINT16 negative, UINT16 posit
 		W_VREG_S(VDREG, 7, vres[7]);			\
 	} while(0)
 
-#if 0
-static float float_round(float input)
-{
-    INT32 integer = (INT32)input;
-    float fraction = input - (float)integer;
-    float output = 0.0f;
-    if( fraction >= 0.5f )
-    {
-        output = (float)( integer + 1 );
-    }
-    else
-    {
-        output = (float)integer;
-    }
-    return output;
-}
-#endif
 
 static void handle_vector_ops(UINT32 op)
 {

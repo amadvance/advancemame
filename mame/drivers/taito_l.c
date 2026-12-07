@@ -518,12 +518,6 @@ static READ8_HANDLER( mcu_control_r )
 	return 0x1;
 }
 
-#if 0
-static WRITE8_HANDLER( sound_w )
-{
-	logerror("Sound_w %02x (%04x)\n", data, activecpu_get_pc());
-}
-#endif
 
 static READ8_HANDLER( shared_r )
 {
@@ -908,13 +902,6 @@ static ADDRESS_MAP_START( kurikint_2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
 	AM_RANGE(0xe000, 0xe7ff) AM_READ(shared_r)
 	AM_RANGE(0xe800, 0xe800) AM_READ(YM2203_status_port_0_r)
-#if 0
-	AM_RANGE(0xd000, 0xd000) AM_READ(input_port_0_r)
-	AM_RANGE(0xd001, 0xd001) AM_READ(input_port_1_r)
-	AM_RANGE(0xd002, 0xd002) AM_READ(input_port_2_r)
-	AM_RANGE(0xd003, 0xd003) AM_READ(input_port_3_r)
-	AM_RANGE(0xd007, 0xd007) AM_READ(input_port_4_r)
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( kurikint_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -923,9 +910,6 @@ static ADDRESS_MAP_START( kurikint_2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(shared_w)
 	AM_RANGE(0xe800, 0xe800) AM_WRITE(YM2203_control_port_0_w)
 	AM_RANGE(0xe801, 0xe801) AM_WRITE(YM2203_write_port_0_w)
-#if 0
-	AM_RANGE(0xc000, 0xc000) AM_WRITE(rombank2switch_w)
-#endif
 ADDRESS_MAP_END
 
 

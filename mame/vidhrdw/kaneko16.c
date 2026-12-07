@@ -773,14 +773,6 @@ void kaneko16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int p
 											cliprect,
 											primask );
 #ifdef MAME_DEBUG
-#if 0
-if (code_pressed(KEYCODE_Z))
-{	/* Display some info on each sprite */
-	char buf[10];
-	sprintf(buf, "%X",s->priority);
-	ui_draw_text(buf, s->x, s->y);
-}
-#endif
 #endif
 	}
 }
@@ -1077,19 +1069,6 @@ if ( code_pressed(KEYCODE_Z) ||
 	if (code_pressed(KEYCODE_A))	msk |= val << 16;	// for sprites
 	if (msk != 0) layers_ctrl &= msk;
 
-#if 0
-	ui_popup(
-		"%04X %04X %04X %04X %04X %04X %04X %04X - %04X %04X %04X %04X %04X %04X %04X %04X",
-		kaneko16_layers_0_regs[0x0],kaneko16_layers_0_regs[0x1],
-		kaneko16_layers_0_regs[0x2],kaneko16_layers_0_regs[0x3],
-		kaneko16_layers_0_regs[0x4],kaneko16_layers_0_regs[0x5],
-		kaneko16_layers_0_regs[0x6],kaneko16_layers_0_regs[0x7],
-
-		kaneko16_layers_0_regs[0x8],kaneko16_layers_0_regs[0x9],
-		kaneko16_layers_0_regs[0xa],kaneko16_layers_0_regs[0xb],
-		kaneko16_layers_0_regs[0xc],kaneko16_layers_0_regs[0xd],
-		kaneko16_layers_0_regs[0xe],kaneko16_layers_0_regs[0xf]	);
-#endif
 }
 #endif
 

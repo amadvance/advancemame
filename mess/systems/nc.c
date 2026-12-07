@@ -675,18 +675,6 @@ static WRITE8_HANDLER(nc_irq_status_w)
 
 
 /* writing to status will clear int, will this re-start the key-scan? */
-#if 0
-        if (
-                /* clearing keyboard int? */
-                ((data & (1<<3))!=0) &&
-                /* keyboard int request? */
-                ((nc_irq_status & (1<<3))!=0)
-           )
-        {
-			/* set timer to occur again */
-			timer_reset(nc_keyboard_timer, TIME_IN_MSEC(10));
-        }
-#endif
         nc_irq_status &=~data;
 
         nc_update_interrupts();
@@ -1233,16 +1221,6 @@ INPUT_PORTS_END
 /* NC150 hardware */
 /* to be completed! */
 
-#if 0
-void nc150_init_machine(void)
-{
-        nc_membank_internal_ram_mask = 7;
-
-        nc_membank_card_ram_mask = 0x03f;
-
-        nc_common_init_machine();
-}
-#endif
 
 
 
@@ -1341,14 +1319,6 @@ static struct msm8251_interface nc200_uart_interface=
 
 static void nc200_fdc_interrupt(int state)
 {
-#if 0
-    nc_irq_latch &=~(1<<5);
-
-    if (state)
-    {
-            nc_irq_latch |=(1<<5);
-    }
-#endif
     nc_irq_status &=~(1<<5);
 
     if (state)

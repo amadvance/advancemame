@@ -70,11 +70,7 @@
 
 #define ARM7_DEBUG_CORE 0
 
-#if 0
-#define LOG(x) printf x
-#else
 #define LOG(x) logerror x
-#endif
 
 #define VERBOSELOG(x) verboselog x
 

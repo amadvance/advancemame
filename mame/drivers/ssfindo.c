@@ -540,9 +540,6 @@ static READ32_HANDLER(PS7500_IO_r)
 		break;
 
 		case IOLINES: //TODO: eeprom  24c01
-#if 0
-		printf("IOLINESR %i @%x\n",offset,activecpu_get_pc());
-#endif
 
 		if(flashType==1)
 			return 0;
@@ -614,9 +611,6 @@ static WRITE32_HANDLER(PS7500_IO_w)
 				flashN=data&1;
 			}
 
-#if 0
-				logerror("IOLINESW %i = %x  @%x\n",offset,data,activecpu_get_pc());
-#endif
 			break;
 
 		case IRQRQA:
@@ -691,9 +685,6 @@ static WRITE32_HANDLER(io_w)
 	UINT32 temp = 0;
 	COMBINE_DATA(&temp);
 
-#if 0
-	logerror("[io_w] = %x @%x [latch=%x]\n",data,activecpu_get_pc(),adrLatch);
-#endif
 
 	if(adrLatch==1)
 		flashAdr=(temp>>16)&0xff;
@@ -707,9 +698,6 @@ static WRITE32_HANDLER(io_w)
 
 static WRITE32_HANDLER(debug_w)
 {
-#if 0
-	printf("%c",data&0xff); //debug texts - malloc (ie "64 KBytes allocated, elapsed : 378 KBytes, free : 2231 KBytes")
-#endif
 }
 
 static READ32_HANDLER(ff4_r)

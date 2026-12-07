@@ -576,25 +576,6 @@ static int palette_alloc(void)
 	}
 #endif
 
-#if 0 //* for reference, do not remove
-	/* allocate the shadow lookup table for 16bpp modes */
-	palette_shadow_table = NULL;
-	if (colormode == PALETTIZED_16BIT)
-	{
-		/* we allocate a full 65536 entries table, to prevent memory corruption
-         * bugs should the tilemap contains pens >= total_colors
-         */
-		palette_shadow_table = auto_malloc(65536 * sizeof(palette_shadow_table[0]));
-
-		/* map entries up to the total_colors so they point to the next block of colors */
-		for (i = 0; i < 65536; i++)
-		{
-			palette_shadow_table[i] = i;
-			if ((Machine->drv->video_attributes & VIDEO_HAS_SHADOWS) && i < Machine->drv->total_colors)
-				palette_shadow_table[i] += Machine->drv->total_colors;
-		}
-	}
-#else
 	{
 		UINT16 *table_ptr16;
 		UINT32 *table_ptr32;
@@ -653,7 +634,6 @@ static int palette_alloc(void)
 		}
 		palette_shadow_table = (UINT16*)shadow_table_base[0];
 	}
-#endif
 
 	return 0;
 }

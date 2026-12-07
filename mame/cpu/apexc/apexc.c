@@ -397,17 +397,7 @@ static UINT32 word_read(int address, int special)
 	}
 
 	/* read 32 bits */
-#if 0
-	/* note that the APEXC reads LSBits first */
-	result = 0;
-	for (i=0; i<31; i++)
-	{
-		/*if (mask & (1 << i))*/
-			result |= bit_read((address << 5) | i) << i;
-	}
-#else
 	result = apexc_readmem(address);
-#endif
 
 	/* read takes one memory cycle */
 	DELAY(1);
@@ -425,16 +415,7 @@ static void word_write(int address, UINT32 data, UINT32 mask)
 	DELAY(((address /*& 0x1f*/) - apexc.current_word) & 0x1f);
 
 	/* write 32 bits according to mask */
-#if 0
-	/* note that the APEXC reads LSBits first */
-	for (i=0; i<31; i++)
-	{
-		if (mask & (1 << i))
-			bit_write((address << 5) | i, (data >> i) & 1);
-	}
-#else
 	apexc_writemem_masked(address, data, mask);
-#endif
 
 	/* write takes one memory cycle (2, actually, but the 2nd cycle is taken into
 	account in execute) */

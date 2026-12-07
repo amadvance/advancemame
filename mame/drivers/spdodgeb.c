@@ -100,72 +100,6 @@ static void spd_adpcm_int(int chip)
 static int mcu63701_command;
 static int inputs[4];
 
-#if 0	// default - more sensitive (state change and timing measured on real board?)
-static void mcu63705_update_inputs(void)
-{
-	static int running[2],jumped[2];
-	int buttons[2];
-	int p,j;
-
-	/* update running state */
-	for (p = 0;p <= 1;p++)
-	{
-		static int prev[2][2],countup[2][2],countdown[2][2];
-		int curr[2][2];
-
-		curr[p][0] = readinputport(2+p) & 0x01;
-		curr[p][1] = readinputport(2+p) & 0x02;
-
-		for (j = 0;j <= 1;j++)
-		{
-			if (curr[p][j] == 0)
-			{
-				if (prev[p][j] != 0)
-					countup[p][j] = 0;
-				if (curr[p][j^1])
-					countup[p][j] = 100;
-				countup[p][j]++;
-				running[p] &= ~(1 << j);
-			}
-			else
-			{
-				if (prev[p][j] == 0)
-				{
-					if (countup[p][j] < 10 && countdown[p][j] < 5)
-						running[p] |= 1 << j;
-					countdown[p][j] = 0;
-				}
-				countdown[p][j]++;
-			}
-		}
-
-		prev[p][0] = curr[p][0];
-		prev[p][1] = curr[p][1];
-	}
-
-	/* update jumping and buttons state */
-	for (p = 0;p <= 1;p++)
-	{
-		static int prev[2];
-		int curr[2];
-
-		curr[p] = readinputport(2+p) & 0x30;
-
-		if (jumped[p]) buttons[p] = 0;	/* jump only momentarily flips the buttons */
-		else buttons[p] = curr[p];
-
-		if (buttons[p] == 0x30) jumped[p] = 1;
-		if (curr[p] == 0x00) jumped[p] = 0;
-
-		prev[p] = curr[p];
-	}
-
-	inputs[0] = readinputport(2) & 0xcf;
-	inputs[1] = readinputport(3) & 0x0f;
-	inputs[2] = running[0] | buttons[0];
-	inputs[3] = running[1] | buttons[1];
-}
-#else	// alternate - less sensitive
 static void mcu63705_update_inputs(void)
 {
 #define DBLTAP_TOLERANCE 5
@@ -225,7 +159,6 @@ static void mcu63705_update_inputs(void)
 #undef A
 #undef D
 }
-#endif
 
 static READ8_HANDLER( mcu63701_r )
 {

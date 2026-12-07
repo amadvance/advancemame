@@ -57,14 +57,6 @@ static void get_fg_tile_info(int tile_index)
 			0)
 }
 
-#if 0
-static void dirty_tilemaps(void)	// will be used for save states
-{
-	tilemap_mark_all_tiles_dirty(gcpinbal_tilemap[0]);
-	tilemap_mark_all_tiles_dirty(gcpinbal_tilemap[1]);
-	tilemap_mark_all_tiles_dirty(gcpinbal_tilemap[2]);
-}
-#endif
 
 int gcpinbal_core_vh_start (void)
 {
@@ -264,14 +256,6 @@ static void gcpinbal_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 			}
 		}
 	}
-#if 0
-	if (rotate)
-	{
-		char buf[80];
-		sprintf(buf,"sprite rotate offs %04x ?",rotate);
-		ui_popup(buf);
-	}
-#endif
 }
 
 
@@ -354,13 +338,6 @@ VIDEO_UPDATE( gcpinbal )
 
 	gcpinbal_draw_sprites(bitmap,cliprect,16);
 
-#if 0
-	{
-//      char buf[80];
-		sprintf(buf,"bg0_gfx: %04x bg1_gfx: %04x ",bg0_gfxset,bg1_gfxset);
-		ui_popup(buf);
-	}
-#endif
 
 }
 

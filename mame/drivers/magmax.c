@@ -71,13 +71,6 @@ static void scanline_callback(int scanline)
 static MACHINE_RESET( magmax )
 {
 	timer_set(cpu_getscanlinetime( 64 ), 64, scanline_callback );
-#if 0
-	{
-		int i;
-		for (i=0; i<9; i++)
-			logerror("SOUND Chan#%i name=%s\n", i, mixer_get_name(i) );
-	}
-#endif
 }
 
 

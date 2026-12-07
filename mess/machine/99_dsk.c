@@ -56,17 +56,12 @@ static UINT64 ti99_translate_offset(floppy_image *floppy, const struct basicdsk_
 {
 	UINT64 reply;
 
-#if 0
-	/* old MESS format */
-	reply = ((track*geom->heads) + head)*geom->sectors + sector;
-#else
 	/* V9T9 format */
 	if (head & 1)
 		/* on side 1, tracks are stored in the reverse order */
 		reply = ((head*geom->tracks) + (geom->tracks-1 - track))*geom->sectors + sector;
 	else
 		reply = ((head*geom->tracks) + track)*geom->sectors + sector;
-#endif
 
 	return reply;
 }

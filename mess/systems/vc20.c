@@ -167,15 +167,7 @@ when problems start with -log and look into error.log file
 
 static ADDRESS_MAP_START( vc20_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_BASE(&vc20_memory)
-#if 0
-	AM_RANGE(0x0400, 0x0fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing; I think read 0xff! */
-#endif
 	AM_RANGE(0x1000, 0x1fff) AM_RAM
-#if 0
-	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-#endif
 	AM_RANGE(0x8000, 0x8fff) AM_ROM
 	AM_RANGE(0x9000, 0x900f) AM_READWRITE( vic6560_port_r, vic6560_port_w )
 	AM_RANGE(0x9010, 0x910f) AM_NOP
@@ -184,23 +176,12 @@ static ADDRESS_MAP_START( vc20_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x9130, 0x93ff) AM_NOP
 	AM_RANGE(0x9400, 0x97ff) AM_READWRITE(MRA8_RAM, vc20_write_9400) AM_BASE(&vc20_memory_9400)	/*color ram 4 bit */
 	AM_RANGE(0x9800, 0x9fff) AM_NOP
-#if 0
-	AM_RANGE(0xa000, 0xbfff) AM_ROM		   /* or nothing */
-#endif
 	AM_RANGE(0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( vc20i_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_BASE(&vc20_memory)
-#if 0
-	AM_RANGE(0x0400, 0x0fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing; I think read 0xff! */
-#endif
 	AM_RANGE(0x1000, 0x1fff) AM_RAM
-#if 0
-	AM_RANGE(0x2000, 0x3fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-	AM_RANGE(0x4000, 0x5fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-	AM_RANGE(0x6000, 0x7fff) AM_READ(MRA8_RAM)	/* ram, rom or nothing */
-#endif
 	AM_RANGE(0x8000, 0x8fff) AM_ROM
 	AM_RANGE(0x9000, 0x900f) AM_READWRITE( vic6560_port_r, vic6560_port_w )
 	AM_RANGE(0x9010, 0x910f) AM_NOP
@@ -625,26 +606,6 @@ static PALETTE_INIT( vc20 )
 /*	memcpy(sys_colortable,colortable,sizeof(colortable)); */
 }
 
-#if 0
-	/* chargen */
-	ROM_LOAD ("901460.03", 0x8000, 0x1000, CRC(83e032a6))
-	/* basic */
-	ROM_LOAD ("901486.01", 0xc000, 0x2000, CRC(db4c43c1))
-	/* kernel ntsc-m of vic1001? */
-	ROM_LOAD ("901486.02", 0xe000, 0x2000, CRC(336900d7))
-	/* kernel ntsc */
-	ROM_LOAD ("901486.06", 0xe000, 0x2000, CRC(e5e7c174))
-	/* kernel pal */
-	ROM_LOAD ("901486.07", 0xe000, 0x2000, CRC(4be07cb4))
-
-	/* patched pal system for swedish/finish keyboard and chars */
-	/* but in rom? (maybe patched means in this case nec version) */
-	ROM_LOAD ("nec22101.207", 0x8000, 0x1000, CRC(d808551d))
-	ROM_LOAD ("nec22081.206", 0xe000, 0x2000, CRC(b2a60662))
-
-	/* ieee488 cartridge */
-	ROM_LOAD ("325329-04.bin", 0xb000, 0x800, CRC(d37b6335))
-#endif
 
 ROM_START (vic20)
 	ROM_REGION (0x10000, REGION_CPU1,0)

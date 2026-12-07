@@ -414,17 +414,6 @@ static MACHINE_RESET( mpu4_vid )
 	vid_data_from_norm    = 0;
 	norm_data_from_vid    = 0;
 
-	#if 0
-// init rom bank ////////////////////////////////////////////////////////
-
-		{
-			UINT8 *rom = memory_region(REGION_CPU1);
-
-			memory_configure_bank(1, 0, 8, &rom[0x10000], 0x10000);
-
-			memory_set_bank(1,data&0x03);//not correct
-		}
-	#endif
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -436,12 +425,6 @@ static void cpu0_irq(int state)
 
 
 ///////////////////////////////////////////////////////////////////////////
-#if 0
-static WRITE8_HANDLER( bankswitch_w )
-{
-	memory_set_bank(1,data & 0x03);//?
-}
-#endif
 
 // IC2 6840 PTM handler ///////////////////////////////////////////////////////
 
@@ -1637,86 +1620,6 @@ WRITE16_HANDLER( ef9369_address_w )
 }
 
 /* 6840 emulation, see cchasm.c? */
-#if 0
-READ16_HANDLER( mpu4_vid_6840_r )
-{
-	return 0xffff;
-}
-
-WRITE16_HANDLER( mpu4_vid_6840_w )
-{
-	logerror("WData %d WOffset %d", data, offset);
-}
-
-
-/* 6850 emulation */
-
-UINT8 mpu4_vid_6850_status_register;
-UINT8 mpu4_vid_6850_received_data;
-UINT8 mpu4_vid_6850_send_data;
-
-/*
-Status Register (R/O)
-
-hex  bit
-0x01 0 - RDRF (Receive Data Register Full)
-0x02 1 - TDRE (Transmit Data Register Empty)
-0x04 2 - DCD  (Data Carrier Detect)
-0x08 3 - CTS  (Clear To Send)
-0x10 4 - FE   (Framing Error)
-0x20 5 - OVRN (Receiver Overrun)
-0x40 6 - PE   (Parity Error)
-0x80 7 - IRQ  (Interrupt Request)
-
-Control Register (W/O)
-
-hex  bit
-0x01 0 - CR0  (Counter Divide Select 1)
-0x02 1 - CR1  (Counter Divide Select 2)
-0x04 2 - CR2  (Word Select 1)
-0x08 3 - CR3  (Word Select 2)
-0x10 4 - CR4  (Word Select 3)
-0x20 5 - CR5  (Transmit Control 1)
-0x40 6 - CR6  (Transmit Control 2)
-0x80 7 - CR7  (Receive Interrupt Enable)
-
-*/
-
-READ16_HANDLER( mpu4_vid_6850_r )
-{
-//  data &=0x00ff;
-	switch (offset)
-	{
-		case 0: return mpu4_vid_6850_status_register;
-		case 1: return mpu4_vid_6850_received_data;
-	}
-
-	return 0xffff;
-}
-
-void mpu4_vid_6850_control_register_w (UINT8 data)
-{
-
-}
-
-void mpu4_vid_6850_data_w (UINT8 data)
-{
-	mpu4_vid_6850_send_data = data;
-}
-
-
-WRITE16_HANDLER ( mpu4_vid_6850_w )
-{
-	data &=0x00ff;
-
-	switch (offset)
-	{
-		case 0: mpu4_vid_6850_control_register_w(data);break;
-		case 1: mpu4_vid_6850_data_w(data);break;
-	}
-	printf("6850 write to %02x = %02x\n",offset,data);
-}
-#endif
 
 
 static ADDRESS_MAP_START( mpu4_vid_map, ADDRESS_SPACE_PROGRAM, 16 )

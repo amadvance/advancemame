@@ -1466,19 +1466,6 @@ static void mark_tile_priority(int controller)
 		bg_tile_priority[controller][(bgvideoram16[controller][offs] & 0x0f00) >> 8] = 1;
 	}
 
-#if 0
-	{
-		static int bg[2]={0,0},fg[2]={0,0},top[2]={0,0};
-		bg[controller]=0;fg[controller]=0;top[controller]=0;
-		for (priority = 0; priority < 16; priority++)
-		{
-			if (bg_tile_priority[controller][priority]) bg[controller]++;
-			if (fg_tile_priority[controller][priority]) fg[controller]++;
-			if (top_tile_priority[controller][priority]) top[controller]++;
-		}
-		ui_popup("b=%2d:%2d f=%2d:%2d t=%2d:%2d",bg[0],bg[1],fg[0],fg[1],top[0],top[1]);
-	}
-#endif
 }
 
 

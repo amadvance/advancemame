@@ -80,47 +80,6 @@ void nb1413m3_timer_callback(int param)
 #endif
 	}
 
-#if 0
-	// nbmj1413m3_nmi_clock_w ?w??
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8688    Z80:5.00MHz (20000000/4)
-	// 7    144-145         mjsikaku, mjsikakb, otonano, mjcamera
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8891    Z80:5.00MHz (20000000/4)
-	// 7    144-145         msjiken, telmahjn, mjcamerb, mmcamera
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8688    Z80:5.00MHz (20000000/4)
-	// 6    130-131         kaguya, kaguya2, idhimitu
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8891    Z80:5.00MHz (20000000/4)
-	// 6    130-131         hanamomo, gionbana, mgion, abunai, mjfocus, mjfocusm, peepshow, scandal, scandalm, mgmen89,
-	//                      mjnanpas, mjnanpaa, mjnanpau, bananadr, mladyhtr, chinmoku, club90s, club90sa, lovehous,
-	//                      maiko, mmaiko, hanaoji, pairsten
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8991    Z80:5MHz (25000000/5)
-	// 6    130-131         galkoku, hyouban, galkaika, tokyogal, tokimbsj, mcontest, uchuuai
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8688    Z80:5.00MHz (20000000/4)
-	// 6     81- 82         crystalg(DAC?????x??),  crystal2(DAC?????x??)
-	// 6    130-131         bijokkoy(?A?j????), bijokkog(?A?j????)
-
-	// ----------------------------------------------------------------------------------------------------------------
-	//                      nbmj8688    Z80:5.00MHz (20000000/4)
-	// 4    108-109         bijokkoy(?A?j????), bijokkog(?A?j????)
-
-	// ----------------------------------------------------------------------------------------------------------------
-
-	// nbmj1413m3_nmi_clock_w ???w??
-	//*5    130-131?        hyhoo, hyhoo2   5.00MHz (????????DAC???????x???????????c)
-	//*5    130-131?        taiwanmb        5.00MHz (???@??????????DAC???????x?s??)
-	//*5    128-129?        omotesnd        5.00MHz
-	//*2    100-101?        pastelg         2.496MHz (19968000/8) ???
-#endif
 }
 
 DRIVER_INIT( nb1413m3 )
@@ -200,22 +159,6 @@ WRITE8_HANDLER( nb1413m3_nmi_clock_w )
 
 INTERRUPT_GEN( nb1413m3_interrupt )
 {
-#if 0
-	if (!cpu_getiloops())
-	{
-//      nb1413m3_busyflag = 1;
-//      nb1413m3_busyctr = 0;
-		cpunum_set_input_line(0, 0, HOLD_LINE);
-	}
-	if (nb1413m3_nmi_enable)
-	{
-		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
-	}
-
-	#if NB1413M3_CHEAT
-	#include "nbmjchet.inc"
-	#endif
-#else
 //  nb1413m3_busyflag = 1;
 //  nb1413m3_busyctr = 0;
 	cpunum_set_input_line(0, 0, HOLD_LINE);
@@ -228,7 +171,6 @@ INTERRUPT_GEN( nb1413m3_interrupt )
 	#if NB1413M3_CHEAT
 	#include "nbmjchet.inc"
 	#endif
-#endif
 }
 
 NVRAM_HANDLER( nb1413m3 )

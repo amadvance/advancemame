@@ -43,13 +43,6 @@ WRITE16_HANDLER( f3_es5505_bank_w )
 {
 	unsigned int max_banks_this_game=(memory_region_length(REGION_SOUND1)/0x200000)-1;
 
-#if 0
-{
-	static char count[10];
-	count[data&7]++;
-	ui_popup("%x %x %x %x %x %x %x %x (%d)",count[0]&0xf,count[1]&0xf,count[2]&0xf,count[3]&0xf,count[4]&0xf,count[5]&0xf,count[6]&0xf,count[7]&0xf, max_banks_this_game);
-}
-#endif
 
 	/* mask out unused bits */
 	data &= max_banks_this_game;

@@ -294,16 +294,6 @@ static void psikyosh_drawbglayerscroll( int layer, mame_bitmap *bitmap, const re
 	if((bank>=0x0c) && (bank<=0x1f)) /* shouldn't happen, 20 banks of 0x800 bytes */
 	{
 /* Looks better with blending and one scroll value than with 1D linescroll and no zoom */
-#if 0
-		int bg_scrollx[256], bg_scrolly[512];
-		fillbitmap(zoom_bitmap, get_black_pen(), NULL);
-		for (offs=0; offs<(0x400/4); offs++) /* 224 values for each */
-		{
-			bg_scrollx[offs] = (psikyosh_bgram[(scrollbank*0x800)/4 + offs - 0x4000/4] & 0x000001ff) >> 0;
-			bg_scrolly[2*offs] = (psikyosh_bgram[(scrollbank*0x800)/4 + offs - 0x4000/4] & 0x03ff0000) >> 16;
-			bg_scrolly[2*offs+1] = (psikyosh_bgram[(scrollbank*0x800)/4 + offs - 0x4000/4] & 0x03ff0000) >> 16;
-		}
-#endif
 
 		offs=0;
 		for ( sy=0; sy<size; sy++)
@@ -340,14 +330,6 @@ static void psikyosh_drawbackground( mame_bitmap *bitmap, const rectangle *clipr
 {
 	int i;
 
-#if 0
-#ifdef MAME_DEBUG
-	ui_popup	("Pri %d=%02x-%s %d=%02x-%s %d=%02x-%s",
-		0, BG_TYPE(0), BG_LAYER_ENABLE(0)?"y":"n",
- 		1, BG_TYPE(1), BG_LAYER_ENABLE(1)?"y":"n",
-		2, BG_TYPE(2), BG_LAYER_ENABLE(2)?"y":"n");
-#endif
-#endif
 
 	/* 1st-3rd layers */
 	for(i=0; i<3; i++)
@@ -1025,26 +1007,6 @@ static void psikyosh_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 				psikyosh_drawgfxzoom(bitmap,gfx,tnum,colr,flpx,flpy,xpos,ypos,cliprect,trans,0,
 									(UINT32)zoom_table[BYTE_XOR_BE(zoomx)], (UINT32)zoom_table[BYTE_XOR_BE(zoomy)], wide, high, listcntr);
 
-#if 0
-#ifdef MAME_DEBUG
-				if (code_pressed(KEYCODE_Z))	/* Display some info on each sprite */
-				{
-					char buf[10];
-					int x, y;
-
-					sprintf(buf, "%X",xdim/16); /* Display Zoom in 16.16 */
-					if (Machine->gamedrv->flags & ORIENTATION_SWAP_XY) {
-						x = ypos;
-						y = Machine->visible_area.max_x - xpos; /* ORIENTATION_FLIP_Y */
-					}
-					else {
-						x = xpos;
-						y = ypos;
-					}
-					ui_draw_text(buf, x, y);
-				}
-#endif
-#endif
 			}
 			/* end drawing */
 		}

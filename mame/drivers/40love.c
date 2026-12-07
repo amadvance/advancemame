@@ -287,12 +287,6 @@ static WRITE8_HANDLER( nmi_enable_w )
 
 
 
-#if 0
-static WRITE8_HANDLER( fortyl_coin_counter_w )
-{
-	coin_counter_w(offset,data);
-}
-#endif
 
 
 static READ8_HANDLER( fortyl_mcu_r )
@@ -342,12 +336,6 @@ static WRITE8_HANDLER( pix2_w )
 	pix2[1] = data;
 }
 
-#if 0
-static READ8_HANDLER( pix1_r )
-{
-	return pix1;
-}
-#endif
 
 static READ8_HANDLER( pix2_r )
 {
@@ -376,17 +364,6 @@ static DRIVER_INIT( 40love )
 	UINT8 *ROM = memory_region(REGION_CPU1);
 	memory_configure_bank(1, 0, 2, &ROM[0x10000], 0x2000);
 
-	#if 0
-		/* character ROM hack
-            to show a white line on the opponent side */
-
-		UINT8 *ROM = memory_region(REGION_GFX2);
-		int adr = 0x10 * 0x022b;
-		ROM[adr+0x000a] = 0x00;
-		ROM[adr+0x000b] = 0x00;
-		ROM[adr+0x400a] = 0x00;
-		ROM[adr+0x400b] = 0x00;
-	#endif
 
 	fortyl_pix_color[0] = 0x000;
 	fortyl_pix_color[1] = 0x1e3;

@@ -94,7 +94,4 @@ WRITE8_HANDLER( invinco_sh_port2_w )
 		PLAY( SND_SHIPHIT, 0 );
 	}
 
-#if 0
-	logerror("Went LO: %02X  %04X\n", bitsGoneLow, activecpu_get_pc());
-#endif
 }

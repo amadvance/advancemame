@@ -199,30 +199,4 @@ VIDEO_UPDATE( wiping )
 	}
 
 
-#if 0
-{
-	int i,j;
-	extern unsigned char *wiping_soundregs;
-
-	for (i = 0;i < 8;i++)
-	{
-		for (j = 0;j < 8;j++)
-		{
-			char buf[40];
-			sprintf(buf,"%01x",wiping_soundregs[i*8+j]&0xf);
-			ui_draw_text(buf,j*10,i*8);
-		}
-	}
-
-	for (i = 0;i < 8;i++)
-	{
-		for (j = 0;j < 8;j++)
-		{
-			char buf[40];
-			sprintf(buf,"%01x",wiping_soundregs[0x2000+i*8+j]>>4);
-			ui_draw_text(buf,j*10,80+i*8);
-		}
-	}
-}
-#endif
 }

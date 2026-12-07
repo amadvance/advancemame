@@ -283,23 +283,6 @@ static WRITE32_HANDLER( hpc_w )
 
 	case 0x0094:	// SCSI0 control flags
 		nHPC_SCSI0DMACtrl = data;
-		#if 0
-		if (data & 0x80)
-		{
-			UINT32 next;
-
-			printf("DMA activated for SCSI0\n");
-			printf("Descriptor block:\n");
-			printf("CTL: %08x BUFPTR: %08x DESCPTR %08x\n",
-				program_read_dword(nHPC_SCSI0Descriptor), program_read_dword(nHPC_SCSI0Descriptor+4),
-				program_read_dword(nHPC_SCSI0Descriptor+8));
-
-			next = program_read_dword(nHPC_SCSI0Descriptor+8);
-			printf("CTL: %08x BUFPTR: %08x DESCPTR %08x\n",
-				program_read_dword(next), program_read_dword(next+4),
-				program_read_dword(next+8));
-		}
-		#endif
 		break;
 
 	case 0x00ac:
@@ -564,19 +547,6 @@ static void scsi_irq(int state)
 {
 }
 
-#if 0
-static SCSIConfigTable dev_table =
-{
-        1,                                      /* 1 SCSI device */
-        { { SCSI_ID_6, 0, SCSI_DEVICE_CDROM } } /* SCSI ID 6, using CHD 0, and it's a CD-ROM */
-};
-
-static struct WD33C93interface scsi_intf =
-{
-	&dev_table,		/* SCSI device table */
-	&scsi_irq,		/* command completion IRQ */
-};
-#endif
 
 static DRIVER_INIT( ip204415 )
 {

@@ -502,14 +502,6 @@ if (((spriteram16[i + 4]!=0xf800) && (spriteram16[i + 4]!=0xfff6))
 		}
 
 	}
-#if 0
-	if (rotate)
-	{
-		char buf[80];
-		sprintf(buf,"sprite rotate offs %04x ?",rotate);
-		ui_popup(buf);
-	}
-#endif
 }
 
 
@@ -780,27 +772,7 @@ VIDEO_UPDATE( wgp )
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[1],0,0);
 	TC0100SCN_tilemap_draw(bitmap,cliprect,0,layer[2],0,0);
 
-#if 0
-	{
-		char buf[80];
-		sprintf(buf,"wgp_piv_ctrl_reg: %04x y zoom: %04x %04x %04x",wgp_piv_ctrl_reg,
-						wgp_piv_zoom[0],wgp_piv_zoom[1],wgp_piv_zoom[2]);
-		ui_popup(buf);
-	}
-#endif
 
 /* Enable this to watch the rotation control words */
-#if 0
-	{
-		char buf[80];
-		int i;
-
-		for (i = 0; i < 8; i += 1)
-		{
-			sprintf (buf, "%02x: %04x", i, wgp_rotate_ctrl[i]);
-			ui_draw_text (buf, 0, i*8);
-		}
-	}
-#endif
 }
 

@@ -243,49 +243,9 @@ INPUT_PORTS_START( pce )
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
     PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
-#if 0
-    PORT_START  /* Fake dipswitches for system config */
-    PORT_DIPNAME( 0x01, 0x01, "Console type")
-    PORT_DIPSETTING(    0x00, "Turbo-Grafx 16")
-    PORT_DIPSETTING(    0x01, "PC-Engine")
-
-    PORT_DIPNAME( 0x01, 0x01, "Joystick type")
-    PORT_DIPSETTING(    0x00, "2 Button")
-    PORT_DIPSETTING(    0x01, "6 Button")
-#endif
 INPUT_PORTS_END
 
 
-#if 0
-static gfx_layout pce_bg_layout =
-{
-        8, 8,
-        2048,
-        4,
-        {0x00*8, 0x01*8, 0x10*8, 0x11*8 },
-        {0, 1, 2, 3, 4, 5, 6, 7 },
-        { 0*8, 2*8, 4*8, 6*8, 8*8, 10*8, 12*8, 14*8 },
-        32*8,
-};
-
-static gfx_layout pce_obj_layout =
-{
-        16, 16,
-        512,
-        4,
-        {0x00*8, 0x20*8, 0x40*8, 0x60*8},
-        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
-        { 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16, 8*16, 9*16, 10*16, 11*16, 12*16, 13*16, 14*16, 15*16 },
-        128*8,
-};
-
-static gfx_decode pce_gfxdecodeinfo[] =
-{
-   { 1, 0x0000, &pce_bg_layout, 0, 0x10 },
-   { 1, 0x0000, &pce_obj_layout, 0x100, 0x10 },
-	{-1}
-};
-#endif
 
 
 static MACHINE_DRIVER_START( pce )

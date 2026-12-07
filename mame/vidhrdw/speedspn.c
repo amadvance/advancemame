@@ -101,14 +101,6 @@ VIDEO_UPDATE(speedspn)
 		return;
 	}
 
-#if 0
-	{
-		FILE* f;
-		f = fopen("vidram.bin","wb");
-		fwrite(speedspn_vidram, 1, 0x1000 * 2, f);
-		fclose(f);
-	}
-#endif
 	tilemap_set_scrollx(speedspn_tilemap,0, 0x100); // verify
 	tilemap_draw(bitmap,cliprect,speedspn_tilemap,0,0);
 	speedspn_drawsprites(bitmap,cliprect);

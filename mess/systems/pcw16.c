@@ -1228,14 +1228,6 @@ static void pcw16_com_refresh_connected(int serial_port_id)
 {
 	switch (serial_port_id)
 	{
-#if 0
-		case 0:
-		{
-			/* PC mouse on this port */
-			pc_mouse_poll(0);
-		}
-		break;
-#endif
 		case 1:
 		{
 			int new_inputs;

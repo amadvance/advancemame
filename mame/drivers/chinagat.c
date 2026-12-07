@@ -101,9 +101,6 @@ static int saiyugb1_i8748_P2;
 static int saiyugb1_pcm_shift;
 static int saiyugb1_pcm_nibble;
 static int saiyugb1_mcu_command;
-#if 0
-static int saiyugb1_m5205_clk;
-#endif
 
 
 
@@ -154,24 +151,12 @@ static WRITE8_HANDLER( chinagat_cpu_sound_cmd_w )
 
 static READ8_HANDLER( saiyugb1_mcu_command_r )
 {
-#if 0
-	if (saiyugb1_mcu_command == 0x78)
-	{
-		cpunum_suspend(3, SUSPEND_REASON_HALT, 1);	/* Suspend (speed up) */
-	}
-#endif
 	return saiyugb1_mcu_command;
 }
 
 static WRITE8_HANDLER( saiyugb1_mcu_command_w )
 {
 	saiyugb1_mcu_command = data;
-#if 0
-	if (data != 0x78)
-	{
-		cpunum_resume(3, SUSPEND_REASON_HALT);	/* Wake up */
-	}
-#endif
 }
 
 static WRITE8_HANDLER( saiyugb1_adpcm_rom_addr_w )
@@ -235,18 +220,6 @@ static WRITE8_HANDLER( saiyugb1_m5205_clk_w )
 
 	/* Actually, T0 output clk mode is not supported by the i8048 core */
 
-#if 0
-	saiyugb1_m5205_clk++;
-	if (saiyugb1_m5205_clk == 8)
-	}
-		MSM5205_vclk_w (0, 1);		/* ??? */
-		saiyugb1_m5205_clk = 0;
-	}
-	else
-	}
-		MSM5205_vclk_w (0, 0);		/* ??? */
-	}
-#endif
 }
 
 static READ8_HANDLER( saiyugb1_m5205_irq_r )

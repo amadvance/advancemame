@@ -2115,14 +2115,6 @@ static DRIVER_INIT( winrun )
 
 static DRIVER_INIT( aircombt )
 {
-#if 0
-	/* replace first four tests of aircombj to reveal special "hidden" tests */
-	UINT16 *pMem = (UINT16 *)memory_region( REGION_CPU1 );
-	pMem[0x2a32/2] = 0x90;
-	pMem[0x2a34/2] = 0x94;
-	pMem[0x2a36/2] = 0x88;
-	pMem[0x2a38/2] = 0x8c;
-#endif
 
 	namcos21_init( NAMCOS21_AIRCOMBAT );
 }

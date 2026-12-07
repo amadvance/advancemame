@@ -162,31 +162,11 @@ static int find_first_bit(int value)
 	if (! value)
 		return -1;
 
-#if 0
-	if (! (value & 0x00FF))
-	{
-		value >> 8;
-		bit = 8;
-	}
-	if (! (value & 0x000F))
-	{
-		value >> 4;
-		bit += 4;
-	}
-	if (! (value & 0x0003))
-	{
-		value >> 2;
-		bit += 2;
-	}
-	if (! (value & 0x0001))
-		bit++;
-#else
 	while (! (value & 1))
 	{
 		value >>= 1;	/* try next bit */
 		bit++;
 	}
-#endif
 
 	return bit;
 }

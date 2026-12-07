@@ -1247,23 +1247,6 @@ have to test.
 
 static void v9938_interrupt_start_vblank (void)
 	{
-#if 0
-	if (code_pressed (KEYCODE_D) )
-		{
-		FILE *fp;
-		int i;
-
-		fp = fopen ("vram.dmp", "wb");
-		if (fp)
-			{
-			fwrite (vdp.vram, 0x10000, 1, fp);
-			fclose (fp);
-			ui_popup("saved");
-			}
-
-		for (i=0;i<24;i++) printf ("R#%d = %02x\n", i, vdp.contReg[i]);
-		}
-#endif
 
 	/* at every frame, vdp switches fields */
 	vdp.statReg[2] = (vdp.statReg[2] & 0xfd) | (~vdp.statReg[2] & 2);

@@ -209,63 +209,6 @@ static void PREFIX86(_rotate_shift_Word)(unsigned ModRM, unsigned count)
 
 		switch (ModRM & 0x38)
 		{
-#if 0
-		case 0x00:	/* ROL ew,1 */
-			tmp2 = (tmp << 1) + CF;
-			SetCFW(tmp2);
-			I.OverVal = !(!(tmp & 0x4000)) != CF;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-		case 0x08:	/* ROR ew,1 */
-			I.CarryVal = tmp & 0x01;
-			tmp2 = (tmp >> 1) + ((unsigned)CF << 15);
-			I.OverVal = !(!(tmp & 0x8000)) != CF;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-		case 0x10:	/* RCL ew,1 */
-			tmp2 = (tmp << 1) + CF;
-			SetCFW(tmp2);
-			I.OverVal = (tmp ^ (tmp << 1)) & 0x8000;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-		case 0x18:	/* RCR ew,1 */
-			tmp2 = (tmp >> 1) + ((unsigned)CF << 15);
-			I.OverVal = !(!(tmp & 0x8000)) != CF;
-			I.CarryVal = tmp & 0x01;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-		case 0x20:	/* SHL ew,1 */
-		case 0x30:
-			tmp <<= 1;
-
-            SetCFW(tmp);
-			SetOFW_Add(tmp,tmp2,tmp2);
-			I.AuxVal = 1;
-			SetSZPF_Word(tmp);
-
-			PutbackRMWord(ModRM,tmp);
-			break;
-		case 0x28:	/* SHR ew,1 */
-			I.CarryVal = tmp & 0x01;
-			I.OverVal = tmp & 0x8000;
-
-			tmp2 = tmp >> 1;
-
-			SetSZPF_Word(tmp2);
-			I.AuxVal = 1;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-			case 0x38:	/* SAR ew,1 */
-			I.CarryVal = tmp & 0x01;
-			I.OverVal = 0;
-
-			tmp2 = (tmp >> 1) | (tmp & 0x8000);
-
-			SetSZPF_Word(tmp2);
-			I.AuxVal = 1;
-			PutbackRMWord(ModRM,tmp2);
-			break;
-#else
 		case 0x00:	/* ROL ew,1 */
 			I.CarryVal = src & 0x8000;
 			dst=(src<<1)+CF;
@@ -315,7 +258,6 @@ static void PREFIX86(_rotate_shift_Word)(unsigned ModRM, unsigned count)
 			I.AuxVal = 1;
 			SetSZPF_Word(dst);
 			break;
-#endif
 		}
 	}
 	else

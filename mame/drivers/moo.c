@@ -230,34 +230,6 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 }
 
 
-#if 0 // (for reference; do not remove)
-
-/* the interface with the 053247 is weird. The chip can address only 0x1000 bytes */
-/* of RAM, but they put 0x10000 there. The CPU can access them all. */
-static READ16_HANDLER( K053247_scattered_word_r )
-{
-	if (offset & 0x0078)
-		return spriteram16[offset];
-	else
-	{
-		offset = (offset & 0x0007) | ((offset & 0x7f80) >> 4);
-		return K053247_word_r(offset,mem_mask);
-	}
-}
-
-static WRITE16_HANDLER( K053247_scattered_word_w )
-{
-	if (offset & 0x0078)
-		COMBINE_DATA(spriteram16+offset);
-	else
-	{
-		offset = (offset & 0x0007) | ((offset & 0x7f80) >> 4);
-
-		K053247_word_w(offset,data,mem_mask);
-	}
-}
-
-#endif
 
 
 static READ16_HANDLER( player1_r ) 	// players 1 and 3

@@ -687,13 +687,6 @@ static void update_scanline( int num )
 			chips[num].refresh_data |= ( chips[num].refresh_latch & 0x041f );
 		}
 
-#if 0	/* hmm... this only goes if we implement the osd_skip_this_frame functionality */
-
-		/* check for sprite 0 hit */
-		if ( ( scanline == spriteram[0] + 7 ) && ( ppu_regs[PPU_CONTROL1] & PPU_CONTROL1_SPRITES ) )
-			ppu_regs[PPU_STATUS] |= PPU_STATUS_SPRITE0_HIT;
-
-#endif
 
 		/* Render this scanline if appropriate */
 		if ( ppu_regs[PPU_CONTROL1] & ( PPU_CONTROL1_BACKGROUND | PPU_CONTROL1_SPRITES ) )

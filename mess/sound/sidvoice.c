@@ -163,13 +163,6 @@ static void sidMode00(sidOperator* pVoice)  {
 	waveAdvance(pVoice);
 }
 
-#if 0
-/* not used */
-static void sidModeReal00(sidOperator* pVoice)  {
-	pVoice->output = 0;
-	waveAdvance(pVoice);
-}
-#endif
 
 static void sidMode10(sidOperator* pVoice)  {
   pVoice->output = triangle;
