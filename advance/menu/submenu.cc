@@ -815,7 +815,8 @@ void run_calib(config_state& rs)
 				} else if (elapsed < 120) {
 					os << "Going to unpair all gamepads in " << 120 - elapsed << " seconds" ;
 				} else {
-					system(command.c_str());
+					if (system(command.c_str()) != 0)
+						log_std(("ERROR:menu: autocalib reset command '%s' failed\n", command.c_str()));
 					start = target_clock();
 				}
 			} else {

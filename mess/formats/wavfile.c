@@ -239,7 +239,8 @@ void wavfile_testload(const char* fname)
 		cassette_get_sample(cassette, 0, i / (double)freq, 0.0, &cassamp);
 
 		fseek(f, offset + i * 2, SEEK_SET);
-		fread(&wavsamp, 1, 2, f);
+		if (fread(&wavsamp, 1, 2, f) != 2)
+			break;
 		assert(cassamp == (((UINT32)wavsamp) << 16));
 	}
 

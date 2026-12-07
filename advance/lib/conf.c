@@ -95,7 +95,7 @@ static char* glob_subst(const char* format, char* own_s)
 	if (strcmp(format, "%s") == 0) {
 		return own_s;
 	} else {
-		char* token = strstr(format, "%s");
+		const char* token = strstr(format, "%s");
 		/* assume no more than one %s token */
 		if (token) {
 			unsigned l = strlen(format) + strlen(own_s) - 1;

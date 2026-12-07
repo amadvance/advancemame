@@ -558,7 +558,7 @@ static int c16_rom_id(mess_image* img, mame_file* romfile)
 	int retval = 0;
 	char magic[] = { 0x43, 0x42, 0x4d }, buffer[sizeof(magic)];
 	const char* name = image_filename(img);
-	char* cp;
+	const char* cp;
 
 	logerror("c16_rom_id %s\n", name);
 	retval = 0;

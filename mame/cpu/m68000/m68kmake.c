@@ -1187,7 +1187,7 @@ int main(int argc, char** argv)
 {
 	/* File stuff */
 	char output_path[M68K_MAX_DIR] = "";
-	char filename[M68K_MAX_PATH];
+	char filename[M68K_MAX_DIR + 16]; /* output_path followed by one of the FILENAME_* names */
 	/* Section identifier */
 	char section_id[MAX_LINE_LENGTH + 1];
 	/* Inserts */
