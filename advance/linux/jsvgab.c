@@ -137,9 +137,9 @@ unsigned joystickb_svgalib_stick_axe_digital_get(unsigned joystick, unsigned sti
 	r = joystickb_adjust_analog(r, -128, 127);
 
 	if (d)
-		return r < -JOYSTICK_DRIVER_BASE / 8; /* -1/8 of the partial range */
+		return r < -JOYSTICK_DRIVER_BASE / 4; /* -1/4 of the partial range */
 	else
-		return r > JOYSTICK_DRIVER_BASE / 8; /* +1/8 of the partial range */
+		return r > JOYSTICK_DRIVER_BASE / 4; /* +1/4 of the partial range */
 }
 
 int joystickb_svgalib_stick_axe_analog_get(unsigned joystick, unsigned stick, unsigned axe)

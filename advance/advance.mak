@@ -27,7 +27,8 @@ MAME_INSTALL_DATAFILES = $(srcdir)/support/event.dat \
 	$(srcdir)/support/hiscore.dat \
 	$(srcdir)/support/cheat.dat \
 	$(srcdir)/support/genre.ini \
-	$(srcdir)/support/category.ini
+	$(srcdir)/support/category.ini \
+	$(srcdir)/support/gamecontrollerdb.txt
 # Freely available roms: http://www.mame.net/roms/
 MAME_INSTALL_ROMFILES = $(srcdir)/support/free/rom/gridlee.zip \
 	$(srcdir)/support/free/rom/polyplay.zip \
@@ -66,6 +67,7 @@ MESS_INSTALL_SNAPFILES_TI99_4A = \
 	$(srcdir)/support/free/snap/ti99_4a/vidgam2.zip
 MENU_INSTALL_BINFILES = $(MENUOBJ)/advmenu$(EXE)
 MENU_INSTALL_MANFILES = $(DOCOBJ)/advmenu.1
+MENU_INSTALL_DATAFILES = $(srcdir)/support/gamecontrollerdb.txt
 CFG_INSTALL_BINFILES = $(CFGOBJ)/advcfg$(EXE)
 CFG_INSTALL_MANFILES = $(DOCOBJ)/advcfg.1
 V_INSTALL_BINFILES = $(VOBJ)/advv$(EXE)
@@ -107,6 +109,7 @@ ifneq ($(wildcard $(srcdir)/advance/menu.mak),)
 OBJ_DIRS += $(MENUOBJ)
 INSTALL_BINFILES += $(MENU_INSTALL_BINFILES)
 INSTALL_MANFILES += $(MENU_INSTALL_MANFILES)
+INSTALL_DATAFILES += $(MENU_INSTALL_DATAFILES)
 endif
 ifeq ($(CONF_LIB_DIRECT),yes)
 ifneq ($(wildcard $(srcdir)/advance/cfg.mak),)
@@ -402,7 +405,7 @@ install-dirs:
 
 install-data: $(INSTALL_DATAFILES) $(INSTALL_ROMFILES) $(INSTALL_IMAGEFILES_TI99_4A) $(INSTALL_SAMPLEFILES) $(INSTALL_SNAPFILES) $(INSTALL_SNAPFILES_TI99_4A)
 ifdef INSTALL_DATAFILES
-	@for i in $(INSTALL_DATAFILES); do \
+	@for i in $(sort $(INSTALL_DATAFILES)); do \
 		echo "$(INSTALL_DATA) $$i $(DESTDIR)$(pkgdir)"; \
 		$(INSTALL_DATA) $$i $(DESTDIR)$(pkgdir); \
 	done
@@ -440,7 +443,7 @@ endif
 
 uninstall-data:
 ifdef INSTALL_DATAFILES
-	@for i in $(notdir $(INSTALL_DATAFILES)); do \
+	@for i in $(sort $(notdir $(INSTALL_DATAFILES))); do \
 		rm -f $(DESTDIR)$(pkgdir)/$$i; \
 	done
 endif

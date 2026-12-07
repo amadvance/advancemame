@@ -67,7 +67,15 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Added the `joystick_pedal[]` specification in the `input_map` option to use
 		as pedals the axes resting at their minimum, like the gamepad triggers.
 		The gas and brake pedals are assigned automatically to the joystick
-		axes reported as triggers, at present only with the Linux `event` driver.
+		axes reported as triggers.
+	) Extended the `sdl` joystick driver to the same level of the Linux `event`
+		driver, recognizing gamepads, hats, trackballs and analog triggers,
+		and reporting the controls with the same names to share the
+		configuration between the two drivers.
+	) Added the `device_joystick_mapping` option to recognize the gamepads with
+		the SDL gamecontrollerdb.txt mapping database, now distributed and
+		installed. It's used by both the Linux `event` and the `sdl` joystick
+		drivers, reporting the same controls for the same gamepad.
 	) Removed the obsolete `svgawin` video driver for Windows, together with
 		the `svgawin.sys` kernel driver and the `videow`, `vbew` and `svgavdd`
 		utilities. They worked only in 32 bit Windows NT/2000/XP with the video

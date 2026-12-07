@@ -130,6 +130,14 @@ extern struct joystickb_state_struct joystickb_state;
  */
 int joystickb_adjust_analog(int value, int min, int max);
 
+/**
+ * Get the gamepad mapping database selected with the `device_joystick_mapping` option.
+ * The file is in the SDL gamecontrollerdb.txt format. It's searched first in the
+ * home directory and then in the data directory.
+ * \return The path of the file, or 0 if it's disabled or missing.
+ */
+const char* joystickb_mapping_get(void);
+
 void joystickb_reg(adv_conf* config_context, adv_bool auto_detect);
 void joystickb_reg_driver(adv_conf* config_context, joystickb_driver* driver);
 adv_error joystickb_load(adv_conf* config_context);
