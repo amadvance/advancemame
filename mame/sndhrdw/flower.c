@@ -27,7 +27,6 @@ typedef struct {
 } fl_sound_channel;
 
 static fl_sound_channel channel_list[MAX_VOICES];
-static fl_sound_channel* last_channel;
 
 static const UINT8* sample_rom;
 static const UINT8* volume_rom;
@@ -69,7 +68,7 @@ static void flower_sound_update(void* param, stream_sample_t** inputs, stream_sa
 
 	memset(mixer_buffer, 0, samples * sizeof(short));
 
-	for (voice = channel_list; voice < last_channel; voice++) {
+	for (voice = channel_list; voice < channel_list + MAX_VOICES; voice++) {
 		int ch_volume = voice->volume;
 		int ch_frequency = voice->frequency;
 
@@ -120,9 +119,7 @@ void* flower_sh_start(int clock, const struct CustomSound_interface* config)
 	if (make_mixer_table(MAX_VOICES, defgain))
 		return NULL;
 
-	last_channel = channel_list + MAX_VOICES;
-
-	for (voice = channel_list; voice < last_channel; voice++) {
+	for (voice = channel_list; voice < channel_list + MAX_VOICES; voice++) {
 		memset(voice, 0, sizeof(*voice));
 		voice->channel_number = voice - channel_list;
 	}
@@ -134,7 +131,7 @@ void flower_sound_reset(void)
 {
 	fl_sound_channel* voice;
 
-	for (voice = channel_list; voice < last_channel; voice++) {
+	for (voice = channel_list; voice < channel_list + MAX_VOICES; voice++) {
 		voice->start_address = 0;
 		voice->position = 0;
 		voice->volume = 0;

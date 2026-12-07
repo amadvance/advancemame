@@ -742,8 +742,8 @@ static void write_data(void)
 			dma_address = (dma_address + 2) & 0x1ffffe;
 		}
 		/* fill with 0s if we did not reach sector end */
-		for (; i < hdc.d[dsk_sel].bytes_per_sector; i += 2)
-			buffer[i] = buffer[i + 1] = 0;
+		if (i < hdc.d[dsk_sel].bytes_per_sector)
+			memset(buffer + i, 0, hdc.d[dsk_sel].bytes_per_sector - i);
 
 		bytes_written = write_sector(dsk_sel, lba, buffer, hdc.d[dsk_sel].bytes_per_sector);
 

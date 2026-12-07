@@ -551,7 +551,8 @@ void osd_change_directory(const char* dir)
 {
 	log_std(("osd: osd_change_directory(dir:%s)\n", dir));
 
-	chdir(dir);
+	if (chdir(dir) != 0)
+		log_std(("ERROR:osd: chdir(%s) failed, errno %d (%s)\n", dir, errno, strerror(errno)));
 }
 
 static char FILEIO_CWD_BUFFER[FILE_MAXPATH];
@@ -562,7 +563,9 @@ const char* osd_get_cwd(void)
 
 	log_std(("osd: osd_get_cdw()\n"));
 
-	getcwd(cwd_buffer, sizeof(cwd_buffer));
+	/* on failure the buffer content is undefined, so start from an empty path */
+	if (getcwd(cwd_buffer, sizeof(cwd_buffer)) == 0)
+		cwd_buffer[0] = 0;
 
 	if (!cwd_buffer[0] || cwd_buffer[strlen(cwd_buffer) - 1] != file_dir_slash())
 		snprintf(FILEIO_CWD_BUFFER, sizeof(FILEIO_CWD_BUFFER), "%s%c", cwd_buffer, file_dir_slash());
