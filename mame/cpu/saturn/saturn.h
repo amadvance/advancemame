@@ -33,10 +33,6 @@ HP38G             09/??/95              1LT8             Yorke
 
 #include "cpuintrf.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define SATURN_INT_NONE	0
 #define SATURN_INT_IRQ	1
 #define SATURN_INT_NMI	2
@@ -52,10 +48,6 @@ typedef struct {
 } SATURN_CONFIG;
 
 void saturn_get_info(UINT32 state, union cpuinfo *info);
-
-#ifdef __cplusplus
-	}
-#endif
 
 #endif
 

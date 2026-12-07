@@ -5,10 +5,6 @@
 
 #include "devices/flopdrv.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define D88_NUM_TRACK 164
 
 typedef struct {
@@ -43,7 +39,3 @@ DEVICE_LOAD(d88image_floppy);
 
 /* check write protect */
 void d88image_get_write_protect(int id);
-
-#ifdef __cplusplus
-}
-#endif

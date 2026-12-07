@@ -17,10 +17,6 @@ a7 acts as interrupt input
 state of this interrupt input can be read as bit 6 in interrupt status
 */
  
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define MAX_RIOTS   4
 
 typedef struct {
@@ -68,9 +64,5 @@ WRITE8_HANDLER( riot_0_b_w );
 WRITE8_HANDLER( riot_1_b_w );
 WRITE8_HANDLER( riot_2_b_w );
 WRITE8_HANDLER( riot_3_b_w );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

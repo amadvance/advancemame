@@ -10,10 +10,6 @@
 
 ***************************************************************************/
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* call to init videodriver */
 extern void vdc8563_init (int ram16konly);
 
@@ -31,9 +27,5 @@ extern WRITE8_HANDLER ( vdc8563_port_w );
 extern  READ8_HANDLER ( vdc8563_port_r );
 
 extern void vdc8563_state (void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

@@ -53,10 +53,6 @@ pc 8bit
 
 #include "cpuintrf.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 
 typedef struct {
 	UINT8 (*in)(void);
@@ -80,9 +76,5 @@ extern void lh5801_set_irq_line(int irqline, int state);
 extern void lh5801_set_irq_callback(int (*callback)(int irqline));
 extern const char *lh5801_info(void *context, int regnum);
 extern unsigned lh5801_dasm(char *buffer, unsigned pc);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif
