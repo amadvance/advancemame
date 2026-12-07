@@ -9,10 +9,6 @@
 #include "devices/cartslot.h"
 #include "devices/snapquik.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* must be defined until some driver init problems are solved */
 #define NEW_GAMEDRIVER
 
@@ -97,9 +93,5 @@ extern CBM_ROM cbm_rom[0x20];
  * 0x0018 0 0
  * 0x001a lsb 16bit address
  * 0x001c data */
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

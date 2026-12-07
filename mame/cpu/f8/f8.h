@@ -14,10 +14,6 @@
 
 #include "cpuintrf.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 enum {
 	F8_PC0=1, F8_PC1, F8_DC0, F8_DC1, F8_W, F8_A, F8_IS,
         F8_J, F8_HU, F8_HL, F8_KU, F8_KL, F8_QU, F8_QL,
@@ -35,10 +31,6 @@ enum {
 #define F8_INT_INTR  1
 
 void f8_get_info(UINT32 state, union cpuinfo *info);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* _F8_H */
 

@@ -21,10 +21,6 @@
 #include "fileio.h"
 #include "libchdr/chd.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 
 /***************************************************************************
     TYPE DEFINITIONS
@@ -88,9 +84,5 @@ chd_write_file *chd_lookup_writable(chd_file *chd);
 /* standard core_file_callbacks backed by mame_file */
 extern const core_file_callbacks mame_core_file_callbacks;
 extern const core_file_callbacks mame_core_file_callbacks_no_close;
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* __CHDWRITE_H__ */

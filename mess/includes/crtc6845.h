@@ -17,10 +17,6 @@
 
 #include "mame.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /***************************************************************************
 
 	Constants
@@ -127,9 +123,5 @@ WRITE8_HANDLER ( crtc6845_0_port_w );
 #define CRTC6845_CURSOR_POS ((REG(0xe)<<8)|REG(0xf))
 #define CRTC6845_CURSOR_TOP	(REG(0xa)&0x1f)
 #define CRTC6845_CURSOR_BOTTOM REG(0xb)
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* CRTC6845_H */

@@ -25,10 +25,6 @@
 
 #include "cpuintrf.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef struct {
     bool (*reset)(void);
     bool (*brk)(void);
@@ -50,9 +46,5 @@ void sc61860_2ms_tick(int param);
 UINT8 *sc61860_internal_ram(void);
 
 void sc61860_get_info(UINT32 state, union cpuinfo *info);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

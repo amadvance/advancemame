@@ -11,10 +11,6 @@
 #ifndef MSCOMMON_H
 #define MSCOMMON_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include "driver.h"
 
 /***************************************************************************
@@ -67,9 +63,5 @@ void draw_led(mame_bitmap *bitmap, const char *led, int valueorcolor, int x, int
 extern const char *radius_2_led;
 
 /**************************************************************************/
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif /* MSCOMMON_H */

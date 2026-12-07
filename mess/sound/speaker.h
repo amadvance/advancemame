@@ -10,10 +10,6 @@
 #ifndef SPEAKER_H
 #define SPEAKER_H
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 struct Speaker_interface
 {
 	int num_level; 	/* optional: number of levels (if not two) */
@@ -21,10 +17,6 @@ struct Speaker_interface
 };
 
 void speaker_level_w (int which, int new_level);
-
-#ifdef __cplusplus
-}
-#endif
 
 
 #endif

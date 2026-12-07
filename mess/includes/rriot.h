@@ -88,10 +88,6 @@ separate irq output
 some significant differences, so unique component
 */
  
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #define MAX_RRIOTS   4
 
 typedef struct {
@@ -139,9 +135,5 @@ WRITE8_HANDLER( rriot_0_b_w );
 WRITE8_HANDLER( rriot_1_b_w );
 WRITE8_HANDLER( rriot_2_b_w );
 WRITE8_HANDLER( rriot_3_b_w );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif

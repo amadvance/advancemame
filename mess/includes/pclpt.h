@@ -6,10 +6,6 @@
 #include "driver.h"
 #include "includes/centroni.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 typedef enum { 
 	LPT_UNIDIRECTIONAL
 //	, LPT_BIDIRECTIONAL
@@ -44,10 +40,6 @@ READ32_HANDLER ( pc32_parallelport2_r );
 WRITE32_HANDLER( pc32_parallelport0_w );
 WRITE32_HANDLER( pc32_parallelport1_w );
 WRITE32_HANDLER( pc32_parallelport2_w );
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif
 
