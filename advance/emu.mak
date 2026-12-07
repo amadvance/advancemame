@@ -1004,6 +1004,7 @@ EMU_SUPPORT_SRC += \
 	$(srcdir)/support/cheat.dat  \
 	$(srcdir)/support/category.ini \
 	$(srcdir)/support/genre.ini \
+	$(srcdir)/support/gamecontrollerdb.txt \
 	$(srcdir)/support/advmess.1 \
 	$(srcdir)/support/advmessv.bat \
 	$(srcdir)/support/advmessc.bat \
@@ -1170,7 +1171,8 @@ EMU_ROOT_BIN += \
 	$(DOCOBJ)/advj.1 \
 	$(DOCOBJ)/advm.1
 EMU_ROOT_BIN += \
-	$(srcdir)/support/advmess.1
+	$(srcdir)/support/advmess.1 \
+	$(srcdir)/support/gamecontrollerdb.txt
 endif
 ifeq ($(CONF_SYSTEM),dos)
 EMU_ROOT_BIN += \
@@ -1187,6 +1189,8 @@ EMU_ROOT_BIN += \
 	$(srcdir)/support/advmenuc.bat
 endif
 ifeq ($(CONF_SYSTEM),windows)
+EMU_ROOT_BIN += \
+	$(srcdir)/support/gamecontrollerdb.txt
 ifeq ($(CONF_LIB_DIRECT),yes)
 EMU_ROOT_BIN += \
 	$(VOBJ)/advv$(EXE) \

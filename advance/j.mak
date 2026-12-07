@@ -27,7 +27,7 @@ JOBJS += \
 
 ifeq ($(CONF_SYSTEM),unix)
 JCFLAGS += \
-	-DADV_DATADIR=\"$(datadir)\" \
+	-DADV_DATADIR=\"$(datadir)/advance\" \
 	-DADV_SYSCONFDIR=\"$(sysconfdir)\" \
 	-I$(srcdir)/advance/linux
 JOBJDIRS += \

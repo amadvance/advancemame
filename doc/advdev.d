@@ -1030,6 +1030,41 @@ Input Drivers Configuration
 	for instructions on how to build the lpt interface. See also
 	the Allegro library source distribution.
 
+    device_joystick_mapping
+	Selects the gamepad mapping database used by the Linux `event`
+	and by the `sdl` joystick drivers to recognize the gamepads.
+	The database is in the SDL `gamecontrollerdb.txt` format, the
+	same of the SDL_GameControllerDB project, and the mappings are
+	selected with the GUID of the device as SDL does.
+
+	A gamepad present in the database is reported with the same
+	controls by both drivers: the `stick` control with the `x`, `y`,
+	`rx`, `ry` axes of the sticks and the `z`, `rz` axes of the analog
+	triggers, the `hat` control with the `x`, `y` axes of the dpad,
+	and the buttons `a`, `b`, `x`, `y`, `tl`, `tr`, `select`, `start`,
+	`mode`, `thumbl`, `thumbr`, `tl2` and `tr2`. The `a`, `b`, `x`, `y`
+	buttons are positional, `a` is the bottom one and `b` the right one.
+	The buttons not used by the mapping are reported as `button1`,
+	`button2`, ... numbered as SDL does.
+
+	The file is searched first in the home directory and then in the data
+	directory, where the database distributed is installed. A
+	file in the home directory with the same name replaces the
+	distributed one, and can be used to fix or add a gamepad. The
+	GUID and the mapping used for each device are printed in the log.
+
+	The database is used together with the internal database of each
+	driver, the SDL one for the `sdl` driver, and the one derived from
+	the libretro joypad autoconfig for the `event` driver. The mappings
+	of the database have the precedence, and the internal database is
+	used only for the devices not present in it.
+
+	:device_joystick_mapping none | FILE
+
+	Options:
+		none - Don't use a mapping database.
+		FILE - Mapping database to load (default gamecontrollerdb.txt).
+
     device_mouse
 	Selects the mouse driver.
 
