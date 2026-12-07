@@ -433,7 +433,6 @@ int ad2083_speech_rom_read_bit(void)
 	speech_rom_address %= memory_region_length(REGION_SOUND1);
 
 	bit = (ROM[speech_rom_address] >> speech_rom_bit) & 1;
-//  bit = (ROM[speech_rom_address] >> (speech_rom_bit ^ 7)) & 1;
 
 	speech_rom_bit++;
 	if(speech_rom_bit == 8)

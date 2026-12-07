@@ -131,9 +131,6 @@ VIDEO_START( avigo )
 
     /* allocate video memory */
     avigo_video_memory = auto_malloc(((AVIGO_SCREEN_WIDTH>>3)*AVIGO_SCREEN_HEIGHT));
-/*	
-	backdrop_refresh(avigo_backdrop);
-*/
 	Machine->gfx[0] = stylus_pointer = allocgfx(&pointerlayout);
 	decodegfx(stylus_pointer, pointermask, 0, 1);
 	stylus_pointer->colortable = stylus_color_table;
@@ -160,8 +157,6 @@ static unsigned char avigo_palette[AVIGO_NUM_COLOURS * 3] =
 /* Initialise the palette */
 PALETTE_INIT( avigo )
 {
-/*	char *backdrop_name;
-    int used = 2; */
 	palette_set_colors(0, avigo_palette, sizeof(avigo_palette) / 3);
     memcpy(colortable, avigo_colour_table, sizeof (avigo_colour_table));
 

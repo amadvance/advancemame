@@ -662,7 +662,6 @@ static void cage_irq_handler(int reason)
 
 static void ioasic_input_empty(int state)
 {
-//  logerror("ioasic_input_empty(%d)\n", state);
 	if (state)
 		ioasic.sound_irq_state |= 0x0080;
 	else
@@ -673,7 +672,6 @@ static void ioasic_input_empty(int state)
 
 static void ioasic_output_full(int state)
 {
-//  logerror("ioasic_output_full(%d)\n", state);
 	if (state)
 		ioasic.sound_irq_state |= 0x0040;
 	else

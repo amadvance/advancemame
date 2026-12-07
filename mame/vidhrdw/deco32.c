@@ -133,7 +133,6 @@ static void updateAceRam(void)
 	UINT8 fadepsr=deco32_ace_ram[0x23];
 	UINT8 fadepsg=deco32_ace_ram[0x24];
 	UINT8 fadepsb=deco32_ace_ram[0x25];
-//  UINT8 mode=deco32_ace_ram[0x26];
 
 	deco32_ace_ram_dirty=0;
 
@@ -414,7 +413,7 @@ static void nslasher_drawsprites(mame_bitmap *bitmap, const UINT32 *spritedata, 
 	// Draw sprites back to front saving priority & alpha data per pixel for later mixing
 	for (offs = 0; offs<0x400; offs+=4)
 	{
-		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult; /*,pri=0,spri=0;*/
+		int x,y,sprite,colour,multi,fx,fy,inc,flash,mult;
 		int trans;
 
 		sprite = spritedata[offs+1] & 0xffff;
@@ -1151,7 +1150,6 @@ static void combined_tilemap_draw(mame_bitmap *bitmap)
 	const UINT16 width_mask=0x3ff;
 	const UINT16 height_mask=0x1ff;
 	const UINT16 y_src=deco32_pf34_control[2];
-//  const UINT32 *rows=deco32_pf3_rowscroll;
 
 	const UINT16 *bitmap0_y;
 	const UINT16 *bitmap1_y;
@@ -1188,7 +1186,6 @@ static void deco32_setup_scroll(tilemap *pf_tilemap, UINT16 height, UINT8 contro
 	/* Colscroll - not fully supported yet! */
 	if (control1&0x20 && coldata) {
 		sy+=coldata[0];
-		//ui_popup("%08x",coldata[0]);
 	}
 
 	/* Rowscroll enable */
@@ -1503,10 +1500,6 @@ static void mixDualAlphaSprites(mame_bitmap *bitmap, const gfx_element *gfx0, co
 					alpha_set_level(0x80);
 
 					/* Alpha values are tied to ACE ram... */
-					//int alpha=((deco32_ace_ram[0x0 + (((priColAlphaPal1&0xf0)>>4)/2)]) * 8)-1;
-					//if (alpha<0)
-					//  alpha=0;
-					//alpha_set_level(255-alpha);
 
 					/* I don't really understand how object ACE ram is really hooked up,
                         the only obvious place in Night Slashers is the stagecoach in level 2 */

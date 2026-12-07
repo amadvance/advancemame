@@ -1892,7 +1892,6 @@ static DRIVER_INIT( slapfigh )
 {
 	slapfigh_prot_pos = 0;
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe803, 0xe803, 0, 0, slapfigh_mcu_r );
-//  memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe803, 0xe803, 0, 0, getstar_mcu_w  );
 }
 
 static DRIVER_INIT( slapfight )

@@ -346,8 +346,6 @@ static void mbmj8688_gfxdraw(int gfxtype)
 	}
 
 	gfxaddr = (mjsikaku_gfxrom << 17) + (blitter_src_addr << 1);
-//ui_popup("ADDR:%08X DX:%03d DY:%03d SX:%03d SY:%03d", gfxaddr, startx, starty, sizex, sizey);
-//if (blitter_direction_x|blitter_direction_y) ui_popup("ADDR:%08X FX:%01d FY:%01d", gfxaddr, blitter_direction_x, blitter_direction_y);
 
 	for (y = starty, ctry = sizey; ctry >= 0; y += skipy, ctry--)
 	{

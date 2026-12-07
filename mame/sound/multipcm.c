@@ -345,7 +345,6 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 		case 0:	      	// data / status
 			if ((cptr->curvoice > 27) || (cptr->curvoice < 0))
 			{
-				//logerror("MPCM: unknown write to voice > 28\n");
 				return;
 			}
 
@@ -428,7 +427,6 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 					}
 					else
 					{
-//                      logerror("MPCM: key off chip %d voice %d\n", chip, vnum);
 						vptr->active = 0;
 						vptr->relcount = 0;
 						if ((vptr->loop) && (vptr->pSamp))
@@ -445,11 +443,9 @@ static void MultiPCM_reg_w(int chip, int offset, UINT8 data)
 
 				case 6: // ??? LFO? reverb?
 				case 7:
-//                  logerror("write %x to reg %d, voice %d\n", data, cptr->curreg, vnum);
 					break;
 
 				default:
-//                  logerror("write %x to reg %d, voice %d\n", data, cptr->curreg, vnum);
 					break;
 			}
 			break;
@@ -479,7 +475,6 @@ static UINT8 MultiPCM_reg_r(int chip, int offset)
 		break;
 
 	default:
-		//logerror("read from unknown MPCM register %ld\n", offset);
 		break;
 	}
 

@@ -315,9 +315,6 @@ INLINE void div_ab(void)
 	if( R_B == 0 ) {
 		//Overflow flag is set!
 		SET_OV(1);
-		//Really the values are undefined according to the manual, but we'll just leave them as is..
-		//SFR_W(ACC,0xff);
-		//SFR_W(B,0xff);
 	}
 	else {
 		int a = (int)R_ACC/R_B;

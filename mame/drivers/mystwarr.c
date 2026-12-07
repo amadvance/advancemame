@@ -131,7 +131,6 @@ static READ16_HANDLER( mweeprom_r )
 		return res;
 	}
 
-//  logerror("msb access to eeprom port\n");
 
 	return 0;
 }
@@ -151,7 +150,6 @@ static READ16_HANDLER( vseeprom_r )
 		return res;
 	}
 
-//  logerror("msb access to eeprom port\n");
 
 	return 0;
 }
@@ -166,7 +164,6 @@ static WRITE16_HANDLER( mweeprom_w )
 		return;
 	}
 
-//  logerror("unknown LSB write %x to eeprom\n", data);
 
 }
 
@@ -310,7 +307,6 @@ static WRITE16_HANDLER( irq_ack_w )
 	{
 		mw_irq_control = data&0xff;
 
-//      if ((data &0xf0) != 0xd0) logerror("Unknown write to IRQ reg: %x\n", data);
 
 	}
 }
@@ -378,7 +374,6 @@ static WRITE16_HANDLER( K053247_scattered_word_w )
 {
 	if (offset & 0x0078)
 	{
-//      printf("spr write %x to %x (PC=%x)\n", data, offset, activecpu_get_pc());
 		COMBINE_DATA(spriteram16+offset);
 	}
 	else
@@ -592,11 +587,9 @@ static WRITE16_HANDLER( mccontrol_w )
 
 		K053246_set_OBJCHA_line((data&0x04) ? ASSERT_LINE : CLEAR_LINE);
 
-//      if (data & 0xf8) logerror("Unk write %x to mccontrol\n", data);
 
 	}
 
-//  else logerror("write %x to LSB of mccontrol\n", data);
 
 }
 

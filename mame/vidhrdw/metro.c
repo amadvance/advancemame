@@ -772,11 +772,9 @@ void metro_tilemap_draw	(mame_bitmap *bitmap, const rectangle *cliprect, tilemap
 	int x,y,i;
 
 	/* sub tile placement */
-//  sx      =   sx - (wx & ~7) + (wx & 7);
 	sx		=	sx - wx;
 	sx		=	( (sx & 0x7fff) - (sx & 0x8000) ) % ((WIN_NX-1)*8);
 
-//  sy      =   sy - (wy & ~7) + (wy & 7);
 	sy		=	sy - wy;
 	sy		=	( (sy & 0x7fff) - (sy & 0x8000) ) % ((WIN_NY-1)*8);
 

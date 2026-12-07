@@ -78,14 +78,6 @@ static void exelv_hblank_interrupt(void)
 	tms3556_interrupt();
 }
 
-/*static DEVICE_LOAD(exelv_cart)
-{
-	return INIT_PASS;
-}
-
-static void device_unload_exelv_cart(mess_image *image)
-{
-}*/
 
 /*
 	I/O CPU protocol (WIP):
@@ -186,7 +178,6 @@ static void io_reset(void)
 	/* reset I/O state */
 	io_state = IOS_INIT;
 	io_command_ack = 1;
-	//io_hsk = 0;
 	/* clear mailbox */
 	mailbox_out = 0x00;
 }

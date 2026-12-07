@@ -162,7 +162,6 @@ static void scanline_callback(int scanline)
 	update_main_irqs();
 
 	/* come back at the next appropriate scanline */
-	//timer_set(cpu_getscanlinetime(scanline), scanline, scanline_callback);
 	timer_adjust(interrupt_timer,cpu_getscanlinetime(scanline), scanline, 0);
 
 #if TWEAK_IRQ2_SCANLINE

@@ -720,7 +720,6 @@ static void ALPHA8201_reset (void)
 #if HANDLE_HALT_LINE
 	R.halt = 0;
 #endif
-/*  memset(R.RAM, 0, sizeof(R.RAM)); */
 }
 
 /****************************************************************************
@@ -768,7 +767,6 @@ static int alpha8xxx_execute(const s_opcode *op_map,int cycles)
 			{
 				/* EVEN , get PC low */
 				R.pc.b.l = M_RDMEM(pcptr);
-//printf("ALPHA8201 load PCL ENTRY=%02X PCL=%02X\n",pcptr, R.pc.b.l);
 				ALPHA8201_ICount -= C1;
 				M_WRMEM(0x001,pcptr+1);
 				continue;
@@ -860,7 +858,6 @@ static void set_irq_line(int irqline, int state)
 	if(irqline == INPUT_LINE_HALT)
 	{
 		R.halt = (state==ASSERT_LINE) ? 1 : 0;
-/* printf("ALPHA8201 HALT %d\n",R.halt); */
 		change_pc(PC);
 	}
 #endif

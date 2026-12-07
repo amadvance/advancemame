@@ -141,15 +141,12 @@ static WRITE16_HANDLER( pirates_out_w )
 		/* bit 7 used (function unknown) */
 	}
 
-//  logerror("%06x: out_w %04x\n",activecpu_get_pc(),data);
 }
 
 static READ16_HANDLER( pirates_in1_r )
 {
-//  static int prot = 0xa3;
 	int bit;
 
-//  logerror("%06x: IN1_r\n",activecpu_get_pc());
 
 		bit = 1;
 

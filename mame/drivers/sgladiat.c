@@ -78,7 +78,6 @@ static READ8_HANDLER( sgladiat_soundlatch_r )
 
 static READ8_HANDLER( sgladiat_sound_nmi_ack_r )
 {
-//  cpunum_set_input_line(2, INPUT_LINE_NMI, CLEAR_LINE);
 	return 0;
 }
 

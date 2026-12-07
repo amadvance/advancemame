@@ -646,15 +646,6 @@ static void update_fastram_regions(UINT32 select)
 
 INLINE void generate_exception(int exception, int backup)
 {
-/*
-    useful for catching exceptions:
-
-    if (exception != 0)
-    {
-        fprintf(stderr, "Exception: PC=%08X, PPC=%08X\n", mips3.pc, mips3.ppc);
-        DEBUGGER_BREAK;
-    }
-*/
 
 	/* back up if necessary */
 	if (backup)

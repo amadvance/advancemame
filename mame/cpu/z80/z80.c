@@ -839,7 +839,7 @@ INLINE UINT32 ARG16(void)
 	POP( pc );													\
 	change_pc(PCD);												\
 /* according to http://www.msxnet.org/tech/z80-documented.pdf */\
-/*  IFF1 = IFF2;    */											\
+											\
 	if (Z80.daisy)												\
 		z80daisy_call_reti_device(Z80.daisy);					\
 }

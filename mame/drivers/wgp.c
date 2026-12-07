@@ -410,12 +410,6 @@ static WRITE16_HANDLER( cpua_ctrl_w )	/* assumes Z80 sandwiched between 68Ks */
 
 /* 68000 A */
 
-/*
-void wgp_interrupt4(int x)
-{
-    cpunum_set_input_line(0,4,HOLD_LINE);
-}
-*/
 
 void wgp_interrupt6(int x)
 {
@@ -476,7 +470,6 @@ static WRITE16_HANDLER( rotate_port_w )
 	{
 		case 0x00:
 		{
-//logerror("CPU #0 PC %06x: warning - port %04x write %04x\n",activecpu_get_pc(),port_sel,data);
 
 			wgp_rotate_ctrl[port_sel] = data;
 			return;
@@ -1476,7 +1469,6 @@ ROM_END
 DRIVER_INIT( wgp )
 {
 
-//  taitosnd_setz80_soundcpu( 2 );
 	cpua_ctrl = 0xff;
 }
 

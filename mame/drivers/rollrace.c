@@ -33,7 +33,6 @@ READ8_HANDLER( ra_fake_d800_r )
 
 WRITE8_HANDLER( ra_fake_d800_w )
 {
-/*  logerror("d900: %02X\n",data);*/
 }
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )

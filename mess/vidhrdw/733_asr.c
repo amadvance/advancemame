@@ -49,9 +49,6 @@ static const rectangle asr_scroll_clear_window =
 
 struct
 {
-	/*UINT8 OutQueue[ASROutQueueSize];
-	int OutQueueHead;
-	int OutQueueLen;*/
 
 	UINT8 recv_buf;
 	UINT8 xmit_buf;
@@ -214,7 +211,6 @@ static void asr_field_interrupt(int unit)
 
 void asr733_reset(int unit)
 {
-	/*asr[unit].OutQueueLen = 0;*/
 
 	asr[unit].status = AS_dsr_mask | AS_wrq_mask;
 	asr[unit].mode = 0;

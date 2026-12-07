@@ -318,22 +318,6 @@ static void einstein_scan_keyboard(void)
 static void einstein_update_interrupts(void)
 {
 	/* NPW 21-Jul-2005 - Not sure how to update this for MAME 0.98u2 */
-/*
-	if (einstein_int & einstein_int_mask & EINSTEIN_KEY_INT)
-		cpunum_set_input_line(0, Z80_INT_REQ, PULSE_LINE);
-	else
-		cpunum_set_input_line(0, Z80_INT_IEO, PULSE_LINE);
-
-	if (einstein_int & einstein_int_mask & EINSTEIN_ADC_INT)
-		cpunum_set_input_line(0, Z80_INT_REQ, PULSE_LINE);
-	else
-		cpunum_set_input_line(0, Z80_INT_IEO, PULSE_LINE);
-
-	if (einstein_int & einstein_int_mask & EINSTEIN_FIRE_INT)
-		cpunum_set_input_line(0, Z80_INT_REQ, PULSE_LINE);
-	else
-		cpunum_set_input_line(0, Z80_INT_IEO, PULSE_LINE);
-*/
 }
 
 static void	einstein_keyboard_timer_callback(int dummy)
@@ -494,7 +478,6 @@ static struct z80_irq_daisy_chain einstein_daisy_chain[] =
 
 static  READ8_HANDLER(einstein_vdp_r)
 {
-	/*logerror("vdp r: %04x\n",offset); */
 
 	if (offset & 0x01)
 	{
@@ -506,7 +489,6 @@ static  READ8_HANDLER(einstein_vdp_r)
 
 static WRITE8_HANDLER(einstein_vdp_w)
 {
-	/* logerror("vdp w: %04x %02x\n",offset,data); */
 
 	if (offset & 0x01)
 	{
@@ -645,7 +627,6 @@ static WRITE8_HANDLER(einstein_serial_w)
 {
 	int reg = offset & 0x01;
 
-	/* logerror("serial w: %04x %02x\n",offset,data); */
 
 	if ((reg)==0)
 	{
@@ -661,7 +642,6 @@ static  READ8_HANDLER(einstein_serial_r)
 {
 	int reg = offset & 0x01;
 
-	/* logerror("serial r: %04x\n",offset); */
 
 	if ((reg)==0)
 	{
@@ -700,7 +680,6 @@ static WRITE8_HANDLER(einstein_psg_w)
 {
 	int reg = offset & 0x03;
 
-	/*logerror("psg w: %04x %02x\n",offset,data); */
 
 	switch (reg)
 	{
@@ -1510,7 +1489,6 @@ static WRITE8_HANDLER(einstein_port_a_write)
 {
 	einstein_keyboard_line = data;
 
-//	logerror("line: %02x\n",einstein_keyboard_line);
 
 	/* re-scan the keyboard */
 	einstein_scan_keyboard();
@@ -1520,7 +1498,6 @@ static  READ8_HANDLER(einstein_port_b_read)
 {
 	einstein_scan_keyboard();
 
-//	logerror("key: %02x\n",einstein_keyboard_data);
 
 	return einstein_keyboard_data;	
 }

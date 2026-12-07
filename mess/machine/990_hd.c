@@ -53,13 +53,6 @@ INLINE UINT32 get_UINT32BE(UINT32BE word)
 	return (word.bytes[0] << 24) | (word.bytes[1] << 16) | (word.bytes[2] << 8) | word.bytes[3];
 }
 
-/*INLINE void set_UINT32BE(UINT32BE *word, UINT32 data)
-{
-	word->bytes[0] = (data >> 24) & 0xff;
-	word->bytes[1] = (data >> 16) & 0xff;
-	word->bytes[2] = (data >> 8) & 0xff;
-	word->bytes[3] = data & 0xff;
-}*/
 
 /* disk image header */
 typedef struct disk_image_header
@@ -191,10 +184,6 @@ DEVICE_INIT( ti990_hd )
 	return device_init_mess_hd(image);
 }
 
-/*DEVICE_EXIT( ti990_hd )
-{
-	d->img = NULL;
-}*/
 
 /*
 	Initialize hard disk unit and open a hard disk image

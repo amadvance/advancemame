@@ -298,7 +298,6 @@ static void int_control_w(int offset, UINT8 data)
 {
 	int duration;
 
-//  logerror("%06X:int_control_w(%X) = %02X\n", activecpu_get_pc(), offset, data);
 	switch (offset)
 	{
 		case 0:
@@ -513,8 +512,6 @@ static void common_io_chip_w(int which, offs_t offset, UINT16 data, UINT16 mem_m
 				EEPROM_set_cs_line((data & 0x20) ? CLEAR_LINE : ASSERT_LINE);
 				EEPROM_set_clock_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
 			}
-/*            coin_lockout_w(1 + 2*which, data & 0x08);
-            coin_lockout_w(0 + 2*which, data & 0x04);*/
 			coin_counter_w(1 + 2*which, data & 0x02);
 			coin_counter_w(0 + 2*which, data & 0x01);
 			break;
@@ -796,7 +793,6 @@ static WRITE16_HANDLER( sonic_custom_io_w )
 
 static WRITE16_HANDLER( random_number_16_w )
 {
-//  printf("%06X:random_seed_w(%04X) = %04X & %04X\n", activecpu_get_pc(), offset*2, data, mem_mask  ^ 0xffff);
 }
 
 static READ16_HANDLER( random_number_16_r )
@@ -806,7 +802,6 @@ static READ16_HANDLER( random_number_16_r )
 
 static WRITE32_HANDLER( random_number_32_w )
 {
-//  printf("%06X:random_seed_w(%04X) = %04X & %04X\n", activecpu_get_pc(), offset*2, data, mem_mask  ^ 0xffff);
 }
 
 static READ32_HANDLER( random_number_32_r )

@@ -219,8 +219,6 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 					break;
 				}
 			}
-//          UINT32 v=(ENVVOL(i))>>8;
-//          sample=(sample*v)>>16;
 			lsample+=(sample*LVOL)>>8;
 			rsample+=(sample*RVOL)>>8;
 		}

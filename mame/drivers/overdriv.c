@@ -128,7 +128,6 @@ static READ16_HANDLER( eeprom_r )
 {
 	int res;
 
-//logerror("%06x eeprom_r\n",activecpu_get_pc());
 	/* bit 6 is EEPROM data */
 	res = (EEPROM_read_bit() << 6) | input_port_0_word_r(0,0);
 
@@ -137,7 +136,6 @@ static READ16_HANDLER( eeprom_r )
 
 static WRITE16_HANDLER( eeprom_w )
 {
-//logerror("%06x: write %04x to eeprom_w\n",activecpu_get_pc(),data);
 	if (ACCESSING_LSB)
 	{
 		/* bit 0 is data */
@@ -184,7 +182,6 @@ static WRITE16_HANDLER( cpuA_ctrl_w )
 		coin_counter_w(0,data & 0x10);
 		coin_counter_w(1,data & 0x20);
 
-//logerror("%06x: write %04x to cpuA_ctrl_w\n",activecpu_get_pc(),data);
 	}
 }
 

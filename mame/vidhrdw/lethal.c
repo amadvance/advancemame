@@ -35,7 +35,6 @@ static void lethalen_sprite_callback(int *code, int *color, int *priority_mask)
 	else if (pri==0x30) *priority_mask = 0xf0|0xcc|0xaa; // mask sprites (always in a bad colour, used to do special effects i think
 	else
 	{
-		//ui_popup("unknown pri %04x\n",pri);
 		*priority_mask = 0;
 	}
 
@@ -46,7 +45,6 @@ static void lethalen_tile_callback(int layer, int *code, int *color)
 {
 	/* where are the flip bits? lethal enforcers needs them on reload and p2 start screen */
 	/* they don't seem to be anywhere in the ram we're looking at... */
-//  tile_info.flags = TILE_FLIPYX(1);;
 
 
 	*color = layer_colorbase[layer] + ((*color & 0x3c)<<2);

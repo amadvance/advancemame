@@ -689,7 +689,6 @@ static int readkey(void)
 		if (code_pressed_memory(KEYCODE_F2)) k = KEYCODE_F2;
 		if (code_pressed_memory(KEYCODE_F3)) k = KEYCODE_F3;
 		if (code_pressed_memory(KEYCODE_F4)) k = KEYCODE_F4;
-/*      if (code_pressed_memory(KEYCODE_F5)) k = KEYCODE_F5; */
 		if (code_pressed_memory(KEYCODE_F6)) k = KEYCODE_F6;
 		if (code_pressed_memory(KEYCODE_F7)) k = KEYCODE_F7;
 		if (code_pressed_memory(KEYCODE_F8)) k = KEYCODE_F8;
@@ -698,7 +697,6 @@ static int readkey(void)
 		if (code_pressed_memory(KEYCODE_F11)) k = KEYCODE_F11;
 		if (code_pressed_memory(KEYCODE_F12)) k = KEYCODE_F12;
 		if (code_pressed_memory(KEYCODE_ESC)) k = KEYCODE_ESC;
-/*      if (code_pressed_memory_repeat(KEYCODE_TILDE,dbg_key_repeat)) k = KEYCODE_TILDE; */
 		if (code_pressed_memory_repeat(KEYCODE_MINUS,dbg_key_repeat)) k = KEYCODE_MINUS;
 		if (code_pressed_memory_repeat(KEYCODE_EQUALS,dbg_key_repeat)) k = KEYCODE_EQUALS;
 		if (code_pressed_memory_repeat(KEYCODE_BACKSPACE,dbg_key_repeat)) k = KEYCODE_BACKSPACE;
@@ -728,16 +726,6 @@ static int readkey(void)
 		if (code_pressed_memory_repeat(KEYCODE_ASTERISK,dbg_key_repeat)) k = KEYCODE_ASTERISK;
 		if (code_pressed_memory_repeat(KEYCODE_MINUS_PAD,dbg_key_repeat)) k = KEYCODE_MINUS_PAD;
 		if (code_pressed_memory_repeat(KEYCODE_PLUS_PAD,dbg_key_repeat)) k = KEYCODE_PLUS_PAD;
-/*      if (code_pressed_memory_repeat(KEYCODE_DEL_PAD,dbg_key_repeat)) k = KEYCODE_DEL_PAD; */
-/*      if (code_pressed_memory_repeat(KEYCODE_ENTER_PAD,dbg_key_repeat)) k = KEYCODE_ENTER_PAD; */
-/*      if (code_pressed_memory(KEYCODE_PRTSCR)) k = KEYCODE_PRTSCR; */
-/*      if (code_pressed_memory(KEYCODE_PAUSE)) k = KEYCODE_PAUSE; */
-/*      if (code_pressed_memory(KEYCODE_SCRLOCK)) k = KEYCODE_SCRLOCK; */
-/*      if (code_pressed_memory(KEYCODE_NUMLOCK)) k = KEYCODE_NUMLOCK; */
-/*      if (code_pressed_memory(KEYCODE_CAPSLOCK)) k = KEYCODE_CAPSLOCK; */
-/*      if (code_pressed(KEYCODE_LWIN)) k = KEYCODE_LWIN; */
-/*      if (code_pressed(KEYCODE_RWIN)) k = KEYCODE_RWIN; */
-/*      if (code_pressed(KEYCODE_MENU)) k = KEYCODE_MENU; */
 
 		if (k == CODE_NONE)
 			debugger_idle = 1;
@@ -3359,8 +3347,6 @@ static void cmd_help( void )
 		dst += sprintf( dst, "Code align unit: %d byte(s)", (int)IALIGN ) + 1;
 		dst += sprintf( dst, "This CPU is    : %s endian", (ENDIAN == CPU_IS_LE) ? "little" : "big") + 1;
 		dst += sprintf( dst, "Source file    : %s", activecpu_core_file() ) + 1;
-//      dst += sprintf( dst, "Internal read  : %s", cputype_get_interface(cputype)->internal_read ? "yes" : "no" ) + 1;
-//      dst += sprintf( dst, "Internal write : %s", cputype_get_interface(cputype)->internal_write ? "yes" : "no" ) + 1;
 		dst += sprintf( dst, "Program / Data : %s", (cputype_databus_width(cputype, ADDRESS_SPACE_DATA) > 0) ? "yes" : "no" ) + 1;
 		dst += sprintf( dst, "%s", activecpu_core_credits() ) + 1;
 		break;

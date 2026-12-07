@@ -464,7 +464,6 @@ void m107_screenrefresh(mame_bitmap *bitmap,const rectangle *cliprect)
 WRITE8_HANDLER( m107_spritebuffer_w )
 {
 	if (offset==0) {
-//      logerror("%04x: buffered spriteram\n",activecpu_get_pc());
 		memcpy(m107_spriteram,spriteram,0x1000);
 	} else
 		m107_sprite_display = !(data & 0x10);

@@ -103,7 +103,6 @@ WRITE8_HANDLER( m92_spritecontrol_w )
         */
 		timer_set (TIME_IN_NSEC(37 * 0x400), 0, spritebuffer_callback);
 	}
-//  logerror("%04x: m92_spritecontrol_w %08x %08x\n",activecpu_get_pc(),offset,data);
 }
 
 WRITE8_HANDLER( m92_videocontrol_w )
@@ -127,7 +126,6 @@ WRITE8_HANDLER( m92_videocontrol_w )
 		if ((data & 0x2) == 0x2 && m92_game_kludge!=3) m92_palette_bank = 1;
 		else                     m92_palette_bank = 0;
 	}
-//  logerror("%04x: m92_videocontrol_w %d = %02x\n",activecpu_get_pc(),offset,data);
 }
 
 READ8_HANDLER( m92_paletteram_r )

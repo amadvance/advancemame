@@ -282,12 +282,6 @@ READ32_HANDLER( mc_r )
 		verboselog( 0, "DMA Zoom Count Read: %08x (%08x)\n", nMC_DMAZoomByteCnt, mem_mask );
 		return nMC_DMAZoomByteCnt;
 		break;
-//	case 0x2040:
-//	case 0x2044:
-//		verboselog( 2, "DMA Start Write: %08x (%08x)\n", data, mem_mask );
-		// Start DMA
-//		nMC_DMARunning = 1;
-//		break;
 	case 0x2048:
 	case 0x204c:
 		verboselog( 0, "VDMA Running Read: %08x (%08x)\n", nMC_DMARunning, mem_mask );

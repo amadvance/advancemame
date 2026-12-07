@@ -154,9 +154,6 @@ int	nascom1_init_cartridge(int id, mame_file *file)
 {
 	int		done;
 	char	fileaddr[5];
-	/* int	filebyt1, filebyt2, filebyt3, filebyt4;
-	int	filebyt5, filebyt6, filebyt7, filebyt8;
-	int	addr; */
 
 	return (1);
 
@@ -174,7 +171,6 @@ int	nascom1_init_cartridge(int id, mame_file *file)
 			}
 			else
 			{
-				/* vsscanf (fileaddr, "%4X", &addr); */
 			    /* printf ("%04X: %02X %02X %02X %02X %02X %02X %02X %02X\n",
 							  addr, filebyt1, filebyt2, filebyt3, filebyt4,
 									filebyt5, filebyt6, filebyt7, filebyt8); */

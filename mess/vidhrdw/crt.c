@@ -172,7 +172,6 @@ void video_update_crt(mame_bitmap *bitmap)
 				}
 
 				/* draw pixel on screen */
-				//plot_pixel(bitmap, x, y+crt_window_offset_y, Machine->pens[node->intensity]);
 				line[x] = Machine->pens[node->intensity];
 
 				if (node->intensity != 0)

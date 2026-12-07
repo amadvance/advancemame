@@ -134,7 +134,6 @@ static void get_tile_info_0a( int tile_index )
 	UINT8 code;
 	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f)*2;
 	code	=	clshroad_vram_0[ tile_index * 2 + 0x40 ];
-//  color   =   clshroad_vram_0[ tile_index * 2 + 0x41 ];
 	SET_TILE_INFO(
 			1,
 			code,
@@ -147,7 +146,6 @@ static void get_tile_info_0b( int tile_index )
 	UINT8 code;
 	tile_index = (tile_index & 0x1f) + (tile_index & ~0x1f)*2;
 	code	=	clshroad_vram_0[ tile_index * 2 + 0x00 ];
-//  color   =   clshroad_vram_0[ tile_index * 2 + 0x01 ];
 	SET_TILE_INFO(
 			1,
 			code,
@@ -365,7 +363,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 VIDEO_UPDATE( clshroad )
 {
 	int scrollx  = clshroad_vregs[ 0 ] + (clshroad_vregs[ 1 ] << 8);
-//  int priority = clshroad_vregs[ 2 ];
 
 	/* Only horizontal scrolling (these 2 layers use the same value) */
 	tilemap_set_scrollx(tilemap_0a, 0, scrollx);

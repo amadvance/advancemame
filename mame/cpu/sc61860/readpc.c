@@ -75,7 +75,6 @@ int main(int argc, char *argv[])
 			outb(0,PORT_BASE);
 		}
 		buffer[j]=v;
-//		printf("%.2x\n",v);
 	}
 	asm { sti }
 	fwrite(buffer,2,0x4000,out);

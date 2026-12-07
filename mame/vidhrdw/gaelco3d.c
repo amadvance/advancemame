@@ -434,7 +434,6 @@ void gaelco3d_render(void)
 
 WRITE32_HANDLER( gaelco3d_render_w )
 {
-//logerror("%06X:gaelco3d_render_w(%d,%08X)\n", activecpu_get_pc(), offset, data);
 
 	polydata_buffer[polydata_count++] = data;
 	if (polydata_count >= MAX_POLYDATA)

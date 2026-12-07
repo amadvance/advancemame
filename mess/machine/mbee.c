@@ -93,11 +93,9 @@ static void mbee_fdc_callback(int param)
 	switch( param )
 	{
 	case WD179X_IRQ_CLR:
-//		cpunum_set_input_line(0,0,CLEAR_LINE);
 		fdc_status &= ~0x40;
         break;
 	case WD179X_IRQ_SET:
-//		cpunum_set_input_line(0,0,HOLD_LINE);
 		fdc_status |= 0x40;
         break;
 	case WD179X_DRQ_CLR:

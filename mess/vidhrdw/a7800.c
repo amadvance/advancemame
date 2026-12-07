@@ -155,7 +155,6 @@ static void maria_draw_scanline(void)
 
 	 	mode = maria_rm | maria_write_mode;
 
-		/*logerror("%x DL: ADR=%x  width=%x  hpos=%x  pal=%x  mode=%x  ind=%x\n",maria_scanline,graph_adr,width,hpos,pal,mode,ind );*/
 
 		for (x=0; x<width; x++) // 20030621 ericball get graphic data first, then switch (mode)
 		{
@@ -353,7 +352,6 @@ void a7800_interrupt(void)
 
 	if( frame_scanline == 1 )
 	{
-		/*logerror( "frame beg\n" );*/
 	}
 
 	if( maria_wsync )
@@ -376,11 +374,8 @@ void a7800_interrupt(void)
 			maria_offset = READ_MEM(maria_dll) & 0x0f;
 			maria_holey = (READ_MEM(maria_dll) & 0x60) >> 5;
 			maria_dli = READ_MEM(maria_dll) & 0x80;
-			/*	logerror("DLL=%x\n",maria_dll); */
-			/*	logerror("DLL: DL = %x  dllctrl = %x\n",maria_dl,ROM[maria_dll]); */
 		}
 
-		/*logerror( "vblank end on line %d\n", frame_scanline );*/
 	}
 
 	/*	moved start of vblank up (to prevent dma/dli happen on line -4)
@@ -409,7 +404,6 @@ void a7800_interrupt(void)
 		*/
 
 		maria_dodma = 0;
-		/*logerror( "vblank on line %d\n\n", frame_scanline );*/
 	}
 
 
@@ -434,7 +428,6 @@ void a7800_interrupt(void)
 
 	if( maria_dli )
 	{
-		/*logerror( "dli on line %d [%02X] [%02X] [%02X]\n", frame_scanline, ROM[0x7E], ROM[0x7C], ROM[0x7D] );*/
 	}
 
 	if( maria_dli )
@@ -568,7 +561,6 @@ WRITE8_HANDLER( a7800_MARIA_w )
 			break;
 
 		case 0x1C:
-			/*logerror("MARIA CTRL=%x\n",data);*/
 			maria_color_kill = data & 0x80;
 			if ((data & 0x60) == 0x40)
 				maria_dmaon = 1;

@@ -481,7 +481,6 @@ static void pc_hdc_command(int n)
 		case CMD_RECALIBRATE:
 			get_drive(n);
 			get_chsn(n);
-/*			test_ready(n); */
             break;
 
 		case CMD_FORMATDRV:

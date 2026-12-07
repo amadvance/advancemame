@@ -273,7 +273,6 @@ INLINE void RM16( UINT32 Addr, PAIR *p )
 	CLEAR_PAIR(p);
     p->b.h = RM(Addr);
     ++Addr;
-//  if( ++Addr > AMASK ) Addr = 0;
 	p->b.l = RM(Addr);
 }
 
@@ -281,7 +280,6 @@ INLINE void WM16( UINT32 Addr, PAIR *p )
 {
 	WM( Addr, p->b.h );
     ++Addr;
-//  if( ++Addr > AMASK ) Addr = 0;
 	WM( Addr, p->b.l );
 }
 

@@ -642,9 +642,6 @@ static zip_file* cache_openzip(int pathtype, int pathindex, const char* zipfile)
 			/* found */
 			unsigned j;
 
-/*
-            logerror("Zip cache HIT  for %s\n", zipfile);
-*/
 
 			/* reset the zip directory */
 			rewindzip( zip_cache_map[i] );
@@ -664,9 +661,6 @@ static zip_file* cache_openzip(int pathtype, int pathindex, const char* zipfile)
 	}
 	/* not found */
 
-/*
-    logerror("Zip cache FAIL for %s\n", zipfile);
-*/
 
 	/* open the zip */
 	zip = openzip( pathtype, pathindex, zipfile );

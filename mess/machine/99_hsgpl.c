@@ -311,7 +311,6 @@ READ16_HANDLER ( ti99_hsgpl_gpl_r )
 	int reply;
 
 
-	//activecpu_adjust_icount(-4);
 
 	port = hsgpl.cur_port = (offset & 0x1FE) >> 1;
 
@@ -423,7 +422,6 @@ WRITE16_HANDLER ( ti99_hsgpl_gpl_w )
 	int port;
 
 
-	//activecpu_adjust_icount(-4);
 
 	port = hsgpl.cur_port = (offset & 0x1FE) >> 1;
 
@@ -628,8 +626,6 @@ WRITE16_HANDLER ( ti99_hsgpl_rom6_w )
 		case 15:
 			/* feeprom is normally written to using GPL ports, and I don't know
 			writing through >6000 page is enabled */
-			/*at29c040a_w(feeprom_rom6, 1 + 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port, data);
-			at29c040a_w(feeprom_rom6, 2*offset + 0x2000*hsgpl.cur_bank + 0x8000*port, data >> 8);*/
 			break;
 
 		case 32:

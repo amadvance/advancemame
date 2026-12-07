@@ -193,7 +193,6 @@ static void mpc105_pci_write(int function, int offset, UINT32 data, UINT32 mem_m
 			break;
 
 		case 0xA8:	/* processor interface configuration 1 */
-			//fatalerror("mpc105_pci_write(): Unexpected PCI write 0x%02X <-- 0x%08X\n", offset, data);
 			break;
 	}
 }

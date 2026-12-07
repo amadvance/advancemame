@@ -540,9 +540,6 @@ WRITE16_HANDLER( megasys1_vregs_D_w )
 		case 0x2008/2+1 :	megasys1_scrolly[1] = new_data;	break;
 		case 0x2008/2+2 :	megasys1_set_vreg_flag(1, new_data);		break;
 
-//      case 0x2100/2+0 :   megasys1_scrollx[2] = new_data; break;
-//      case 0x2100/2+1 :   megasys1_scrolly[2] = new_data; break;
-//      case 0x2100/2+2 :   megasys1_set_vreg_flag(2, new_data);        break;
 
 		case 0x2108/2   :	megasys1_sprite_bank	=	new_data;		break;
 		case 0x2200/2   :	megasys1_sprite_flag	=	new_data;		break;
@@ -866,7 +863,7 @@ PALETTE_INIT( megasys1 )
 
 				}
 			}
-			else	// layer0 = 3;
+			else
 			{
 				if (layer1 == 3)
 				{

@@ -272,7 +272,6 @@ INLINE UINT32 AslWithFlags(UINT32 Val, UINT8 By)
 
 INST(INVALIDOP)
 {
-	//assert(false);
 }
 
 INST(LDB)
@@ -1450,23 +1449,17 @@ INST(SWI)
 
 INST(HALT)
 {
-//  UINT32 Imm=EXTRACT(Opcode,0,3);
 
-//  DEBUGMESSAGE("HALT\t0x%x",Imm);
 }
 
 INST(MVTC)
 {
-//  UINT32 Imm=EXTRACT(Opcode,0,3);
 
-//  DEBUGMESSAGE("MVTC\t%%R0,%%CR%d",Imm);
 }
 
 INST(MVFC)
 {
-//  UINT32 Imm=EXTRACT(Opcode,0,3);
 
-//  DEBUGMESSAGE("MVFC\t%%CR0%d,%%R0",Imm);
 }
 
 
@@ -1707,8 +1700,6 @@ static _OP DecodeOp(UINT16 Opcode)
 									return LSR;
 								case 2:
 									return ASL;
-								//case 3:
-								//  return LSL;
 							}
 							break;
 						case 4:

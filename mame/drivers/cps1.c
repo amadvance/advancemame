@@ -106,7 +106,6 @@ static WRITE16_HANDLER( cps1_sound_command_w )
 
 WRITE16_HANDLER( cps1_coinctrl_w )
 {
-//  ui_popup("coinctrl %04x",data);
 
 	if (ACCESSING_MSB)
 	{
@@ -133,13 +132,6 @@ WRITE16_HANDLER( cpsq_coinctrl2_w )
 		coin_lockout_w(2,~data & 0x02);
 		coin_counter_w(3,data & 0x04);
 		coin_lockout_w(3,~data & 0x08);
-/*
-    {
-       char baf[40];
-       sprintf(baf,"0xf1c004=%04x", data);
-       ui_popup(baf);
-       }
-*/
     }
 }
 

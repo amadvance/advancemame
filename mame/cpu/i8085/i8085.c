@@ -78,7 +78,6 @@
  *
  *****************************************************************************/
 
-/*int survival_prot = 0; */
 
 #define VERBOSE 0
 
@@ -380,9 +379,6 @@ INLINE void execute_one(int opcode)
 				i8085_ICount -= 7;		/* SIM  */
 				if ((I.IM ^ I.AF.b.h) & 0x80)
 					if (I.sod_callback) (*I.sod_callback)(I.AF.b.h >> 7);
-//AT
-				//I.IM &= (IM_SID + IM_IEN + IM_TRAP);
-				//I.IM |= (I.AF.b.h & ~(IM_SID + IM_SOD + IM_IEN + IM_TRAP));
 
 				// overwrite RST5.5-7.5 interrupt masks only when bit 0x08 of the accumulator is set
 				if (I.AF.b.h & 0x08)
@@ -1185,21 +1181,18 @@ static void Interrupt(void)
 		if( I.ISRV == IM_RST55 )
 		{
 			LOG(("Interrupt get RST5.5 vector\n"));
-			//I.IRQ1 = (I.irq_callback)(1);
 			I.irq_state[I8085_RST55_LINE] = CLEAR_LINE; //AT: processing RST5.5, reset interrupt line
 		}
 
 		if( I.ISRV == IM_RST65	)
 		{
 			LOG(("Interrupt get RST6.5 vector\n"));
-			//I.IRQ1 = (I.irq_callback)(2);
 			I.irq_state[I8085_RST65_LINE] = CLEAR_LINE; //AT: processing RST6.5, reset interrupt line
 		}
 
 		if( I.ISRV == IM_RST75 )
 		{
 			LOG(("Interrupt get RST7.5 vector\n"));
-			//I.IRQ1 = (I.irq_callback)(3);
 			I.irq_state[I8085_RST75_LINE] = CLEAR_LINE; //AT: processing RST7.5, reset interrupt line
 		}
 	}
@@ -1451,7 +1444,6 @@ static void i8085_set_INTR(int state)
 	if( state )
 	{
 		I.IREQ |= IM_INTR;				/* request INTR */
-		//I.INTR = state;
 		I.INTR = I8085_INTR; //AT: I.INTR is supposed to hold IRQ0 vector(0x38) (0xff in this implementation)
 		if( I.IM & IM_INTR ) return;	/* if masked, ignore it for now */
 		if( !I.ISRV )					/* if no higher priority IREQ is serviced */

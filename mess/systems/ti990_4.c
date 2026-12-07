@@ -73,9 +73,6 @@ static void ti990_4_line_interrupt(void)
 	ti990_line_interrupt();
 }
 
-/*static void idle_callback(int state)
-{
-}*/
 
 static WRITE8_HANDLER ( rset_callback )
 {
@@ -209,10 +206,6 @@ static ADDRESS_MAP_START(ti990_4_readcru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-/*static tms9900reset_param reset_params =
-{
-	idle_callback
-};*/
 
 static MACHINE_DRIVER_START(ti990_4)
 

@@ -293,7 +293,6 @@ MACHINE_RESET( gbc )
 	/* set the scanline refresh function */
 	refresh_scanline = gbc_refresh_scanline;
 
-	/*add_exit_callback(gb_machine_stop);*/
 }
 
 static void gb_machine_stop(void)
@@ -311,14 +310,6 @@ static void gb_machine_stop(void)
 
 	/* FIXME: We should release memory here, but this function is called upon reset
 	   and we don't reload the rom, so we're going to have to leak for now. */
-/*	for( I = 0; I < RAMBanks; I++ )
-	{
-		free( RAMMap[I] );
-	}
-	for( I = 0; I < ROMBanks; I++ )
-	{
-		free( ROMMap[I] );
-	}*/
 }
 
 WRITE8_HANDLER( gb_rom_bank_select_mbc1 )
@@ -464,15 +455,6 @@ WRITE8_HANDLER( gb_mem_mode_select_mbc3 )
 	}
 }
 
-/* READ8_HANDLER( gb_echoram_r )
-{
-	return program_read_byte_8( 0xc000 + offset );
-}
-
-WRITE8_HANDLER( gb_echoram_w )
-{
-	program_write_byte_8( 0xc000 + offset, data );
-}*/
 
 WRITE8_HANDLER ( gb_io_w )
 {
@@ -582,11 +564,6 @@ WRITE8_HANDLER ( sgb_io_w )
 				{
 					/* We should test for this case , but the code below won't
 					   work with the current setup */
-					/* if (sgb_bytecount == 16)
-					{
-						logerror("SGB: end of block is not zero!");
-						sgb_start = 0;
-					}*/
 					sgb_data[sgb_bytecount] >>= 1;
 					sgb_data[sgb_bytecount] |= 0x80;
 					sgb_bitcount++;
@@ -1719,7 +1696,6 @@ WRITE8_HANDLER ( gbc_video_w )
 			if( data & 0x1 )
 			{
 				data = (gb_vid_regs[offset] & 0x80)?0x00:0x80;
-/*				cpunum_set_clockscale( 0, (data & 0x80)?2.0:1.0 );*/
 #ifdef V_GENERAL
 				logerror( "Switched to %s mode.\n", (data & 0x80) ? "FAST":"NORMAL" );
 #endif /* V_GENERAL */

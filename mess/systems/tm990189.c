@@ -236,7 +236,6 @@ static void palette_init_tm990_189(unsigned short *colortable, const unsigned ch
 {
 	palette_set_colors(0, tm990_189_palette, tm990_189_palette_size);
 
-	/*memcpy(colortable, & tm990_189_colortable, sizeof(tm990_189_colortable));*/
 }
 
 static VIDEO_EOF( tm990_189 )

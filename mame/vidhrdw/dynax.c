@@ -844,7 +844,6 @@ VIDEO_START( neruton )
 {
 	if (video_start_hnoridur())	return 1;
 
-//  priority_table = priority_mjelctrn;
 	update_irq_func = neruton_update_irq;
 
 	return 0;
@@ -1221,7 +1220,6 @@ VIDEO_UPDATE( jantouki )
 	cliprect1.max_y = middle_y - 1;
 	cliprect2.min_y = middle_y;
 
-//  if (layers_ctrl & 0x01) jantouki_copylayer( bitmap, &cliprect2, 3, middle_y-16 );
 	if (layers_ctrl & 0x02)	jantouki_copylayer( bitmap, &cliprect2, 2, middle_y-16 );
 	if (layers_ctrl & 0x04)	jantouki_copylayer( bitmap, &cliprect2, 1, middle_y-16 );
 	if (layers_ctrl & 0x08)	jantouki_copylayer( bitmap, &cliprect2, 0, middle_y-16 );

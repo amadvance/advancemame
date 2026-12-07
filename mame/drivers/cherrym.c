@@ -11,8 +11,6 @@ Any fixes for this driver should be forwarded to AGEMAME at (http://www.mameworl
 #include "driver.h"
 #include "sound/ay8910.h"
 
-/*static UINT8 *nvram;
-static size_t nvram_size;*/
 
 /* vidhrdw */
 
@@ -96,7 +94,6 @@ VIDEO_START(cm)
 VIDEO_UPDATE(cm)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
-//  chrmstr_draw_sprites(bitmap, cliprect);
 }
 
 

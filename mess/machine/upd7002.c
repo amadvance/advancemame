@@ -115,7 +115,6 @@ static void uPD7002_conversioncomplete(int counter_value)
 WRITE8_HANDLER ( uPD7002_w )
 {
 
-	/* logerror("write to uPD7002 $%02X = $%02X\n",offset,data); */
 
 	switch(offset&0x03)
 	{

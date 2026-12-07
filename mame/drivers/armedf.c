@@ -225,9 +225,7 @@ static WRITE16_HANDLER( terraf_io_w )
 			terraf_text_videoram[i]=0x20;
 		}
 		tilemap_mark_all_tiles_dirty( armedf_tx_tilemap );
-		//logerror("vreg WIPE TX\n");
 	}
-	//logerror("VReg = %04x\n", armedf_vreg);
 }
 
 static WRITE16_HANDLER( sound_command_w )

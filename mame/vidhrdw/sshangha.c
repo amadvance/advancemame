@@ -51,7 +51,6 @@ WRITE16_HANDLER (sshangha_video_w)
 {
 	/* 0x4: Special video mode, other bits unknown */
 	sshangha_video_control=data;
-//  ui_popup("%04x",data);
 }
 
 /******************************************************************************/

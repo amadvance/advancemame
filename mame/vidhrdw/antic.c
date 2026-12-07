@@ -182,7 +182,6 @@ WRITE8_HANDLER ( atari_antic_w )
 		if( data == antic.w.pmbasl )
 			break;
 		LOG(("ANTIC 06 write PMBASL $%02X\n", data));
-		/* antic.w.pmbasl = data; */
 		break;
 	case  7:
 		if( data == antic.w.pmbash )
@@ -196,7 +195,6 @@ WRITE8_HANDLER ( atari_antic_w )
 		if( data == antic.w.chbasl )
 			break;
 		LOG(("ANTIC 08 write CHBASL $%02X\n", data));
-		/* antic.w.chbasl = data; */
 		break;
 	case  9:
 		if( data == antic.w.chbash )

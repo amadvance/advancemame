@@ -654,7 +654,6 @@ static void bsp(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -670,7 +669,6 @@ static void bmz(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -686,7 +684,6 @@ static void bgt(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -702,7 +699,6 @@ static void ble(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -718,7 +714,6 @@ static void bge(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -734,7 +729,6 @@ static void blt(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -750,7 +744,6 @@ static void bhi(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -766,7 +759,6 @@ static void bls(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -782,7 +774,6 @@ static void bcc(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -798,7 +789,6 @@ static void bcs(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -814,7 +804,6 @@ static void bpl(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -830,7 +819,6 @@ static void bmi(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -846,7 +834,6 @@ static void bne(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -862,7 +849,6 @@ static void beq(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -878,7 +864,6 @@ static void bvc(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -894,7 +879,6 @@ static void bvs(void)
 		fetch_instruction();
 		asap.pc = asap.nextpc;
 		asap.nextpc = ~0;
-		/*UPDATEPC();*/
 
 		execute_instruction();
 		asap_icount--;
@@ -911,7 +895,6 @@ static void bsr(void)
 	fetch_instruction();
 	asap.pc = asap.nextpc;
 	asap.nextpc = ~0;
-	/*UPDATEPC();*/
 
 	execute_instruction();
 	asap_icount--;
@@ -924,7 +907,6 @@ static void bsr_0(void)
 	fetch_instruction();
 	asap.pc = asap.nextpc;
 	asap.nextpc = ~0;
-	/*UPDATEPC();*/
 
 	execute_instruction();
 	asap_icount--;

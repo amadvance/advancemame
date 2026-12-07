@@ -90,8 +90,6 @@ static WRITE8_HANDLER( sound_w )
 	/* bit 7 goes directly to the sound amplifier */
 	DAC_data_w(0,((data & 0x80) >> 7) * 255);
 
-//  logerror("%04x: sound_w %02x\n",activecpu_get_pc(),data);
-//  ui_popup("%02x",data);
 }
 
 static WRITE8_HANDLER( banksel_1_1_w )

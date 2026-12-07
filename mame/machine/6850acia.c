@@ -101,8 +101,6 @@ void send_to_norm(int data)
 int get_vid_uart_status(void)
 {
 
-//  if ( vid_data_from_norm ) vid_uart_status |= 0x01;  // receive  buffer full
-//  if ( !norm_data_from_vid ) vid_uart_status |= 0x02; // transmit buffer empty
 
   #ifdef LOG_SERIAL
  logerror("Vid control status(%02X)\n",vid_uart_status);
@@ -116,8 +114,6 @@ int get_vid_uart_status(void)
 static int get_normal_uart_status(void)
 {
 
-//  if ( norm_data_from_vid  ) norm_uart_status |= 0x01; // receive  buffer full
-//  if ( !vid_data_from_norm) norm_uart_status |= 0x02;  // transmit buffer empty
 
  #ifdef LOG_SERIAL
  logerror("MPU4 control status(%02X)\n",norm_uart_status);
@@ -141,7 +137,6 @@ READ8_HANDLER( uart1data_r )
 {
 if (norm_uart_status & 0x01)
 {
-//  int data = read_from_vid();
 }
 uart1_status &= 0x7e; // Clear the IRQ and the RDR Full
 
@@ -250,7 +245,6 @@ READ8_HANDLER( uart2data_r )
 {
 if (norm_uart_status & 0x01)
 	{
-    //int data = read_from_vid();
 	}
 uart2_status &= 0x7e; // Clear the IRQ and the RDR Full
     return 0x06;
@@ -482,10 +476,6 @@ READ16_HANDLER( vidcard_uart_ctrl_r )
 
 WRITE16_HANDLER( vidcard_uart_ctrl_w )
 {
-//  vid_data_from_norm = 0; // data available for adder from sc2
-//  vid_normdata       = 0; // data
-//  norm_data_from_vid = 0; // data available for sc2 from adder
-//  norm_viddata         = 0;   // data
 
   if (ACCESSING_MSB)
   {

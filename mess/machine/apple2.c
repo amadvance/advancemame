@@ -1180,7 +1180,6 @@ static void apple2_mockingboard_reset(void *token)
 	   the proper stuff. Without this, it will choke and try to use the memory handler above, and
 	   fail miserably. That should really be fixed. I beg you -- if you are reading this comment,
 	   fix this :) */
-//	memcpy (apple2_slotrom(slot), &apple_rom[0x0000 + (slot * 0x100)], 0x100);
 }
 
 

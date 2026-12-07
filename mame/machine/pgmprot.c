@@ -137,7 +137,6 @@ READ16_HANDLER (PSTARS_r16)
 		realkey=PSTARSKEY>>8;
 		realkey|=PSTARSKEY;
 		d^=realkey;
-//      logerror("PSTARS A27 R  %6X\n",PSTARS_VAL);
 		return d;
 	}
 	else if(offset==1)
@@ -528,7 +527,6 @@ READ16_HANDLER (ASIC28_r16)
 {
 	unsigned int val=(ASIC28REGS[1]<<16)|(ASIC28REGS[0]);
 
-//logerror("Asic28 Read PC = %06x Command = %02x ??\n",activecpu_get_pc(), ASIC28REGS[1]);
 
 	switch(ASIC28REGS[1]&0xff)
 	{
@@ -605,9 +603,6 @@ READ16_HANDLER (ASIC28_r16)
 			{
 				int v2=ASIC28REGS[0]&0x0f;
 				int v1=(ASIC28REGS[0]&0x0f00)>>8;
-//              unsigned short tmp=E0REGS[v2];
-				//E0REGS[v2]=E0REGS[v1];
-				//E0REGS[v1]=tmp;
 				if(ASIC28REGS[0]==0x102)
 					E0REGS[1]=E0REGS[0];
 				else
@@ -621,7 +616,6 @@ READ16_HANDLER (ASIC28_r16)
 			val=BATABLE[ASIC28REGS[0]&0x3f];
 			if(ASIC28REGS[0]>0x2f)
 			{
-//              PutMessage("Unmapped BA com, report ElSemi",60);
 				ui_popup	("Unmapped BA com %02x, contact ElSemi / MameDev", ASIC28REGS[0]);
 			}
 			break;
@@ -656,7 +650,6 @@ READ16_HANDLER (ASIC28_r16)
 		case 0xd6:	//???? check it
 			{
 				int v2=ASIC28REGS[0]&0xf;
-//              int v1=(ASIC28REGS[0]&0xf0)>>4;
 				E0REGS[0]=E0REGS[v2];
 				//E0REGS[v2]=0;
 				val=0x880000;
@@ -759,7 +752,6 @@ WRITE16_HANDLER (ASIC28_w16)
 		realkey|=ASIC28KEY;
 		data^=realkey;
 		ASIC28REGS[1]=data;
-//      ErrorLogMessage("ASIC28 CMD %X  PARAM %X",ASIC28REGS[1],ASIC28REGS[0]);
 		logerror("ASIC28 CMD %04x  PARAM %04x\n",ASIC28REGS[1],ASIC28REGS[0]);
 
 		ASICPARAMS[ASIC28REGS[1]&0xff]=ASIC28REGS[0];

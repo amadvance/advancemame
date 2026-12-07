@@ -312,7 +312,7 @@ static void blink_pb_w(int offset, int data, int reg_index)
 	case 0x00:
 		{
 /**/            blink.pb[0] = addr_written;
-            blink.lores0 = ((addr_written & 0x01f)<<9) | ((addr_written & 0x01fe0)<<9);	// blink_pb_offset(-1, addr_written, 9);
+            blink.lores0 = ((addr_written & 0x01f)<<9) | ((addr_written & 0x01fe0)<<9);
             logerror("lores0 %08x\n",blink.lores0);
 		}
 		break;
@@ -320,7 +320,7 @@ static void blink_pb_w(int offset, int data, int reg_index)
 		case 0x01:
 		{
             blink.pb[1] = addr_written;
-            blink.lores1 = ((addr_written & 0x01f)<<12) | ((addr_written & 0x01fe0)<<12);	//blink_pb_offset(-1, addr_written, 12);
+            blink.lores1 = ((addr_written & 0x01f)<<12) | ((addr_written & 0x01fe0)<<12);
             logerror("lores1 %08x\n",blink.lores1);
 		}
 		break;
@@ -328,7 +328,7 @@ static void blink_pb_w(int offset, int data, int reg_index)
 		case 0x02:
 		{
             blink.pb[2] = addr_written;
-/**/            blink.hires0 = ((addr_written & 0x01f)<<13) | ((addr_written & 0x01fe0)<<13);	//blink_pb_offset(-1, addr_written, 13);
+/**/            blink.hires0 = ((addr_written & 0x01f)<<13) | ((addr_written & 0x01fe0)<<13);
             logerror("hires0 %08x\n", blink.hires0);
 		}
 		break;
@@ -337,7 +337,7 @@ static void blink_pb_w(int offset, int data, int reg_index)
 		case 0x03:
 		{
             blink.pb[3] = addr_written;
-            blink.hires1 = ((addr_written & 0x01f)<<11) | ((addr_written & 0x01fe0)<<11);	//blink_pb_offset(-1, addr_written, 11);
+            blink.hires1 = ((addr_written & 0x01f)<<11) | ((addr_written & 0x01fe0)<<11);
 
             logerror("hires1 %08x\n", blink.hires1);
 		}

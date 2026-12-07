@@ -40,9 +40,6 @@ static UINT32 imager_colors[6] = {VC_WHITE,VC_WHITE,VC_WHITE,VC_WHITE,VC_WHITE,V
 
 /* Starting points of the three colors */
 /* Values taken from J. Nelson's drawings*/
-//static const double narrow_escape_angles[3] = {0,0.15277778, 0.34444444};
-//static const double minestorm_3d_angles[3] = {0,0.16111111, 0.18888888};
-//static const double crazy_coaster_angles[3] = {0,0.15277778, 0.34444444};
 
 static const double minestorm_3d_angles[3] = {0,0.1692, 0.2086};
 static const double narrow_escape_angles[3] = {0,0.1631, 0.3305};

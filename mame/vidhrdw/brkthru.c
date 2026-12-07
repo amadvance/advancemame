@@ -291,6 +291,5 @@ VIDEO_UPDATE( brkthru )
 	/* fg layer */
 	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
 
-/*  show_register(bitmap,8,8,(unsigned long)flipscreen); */
 
 }

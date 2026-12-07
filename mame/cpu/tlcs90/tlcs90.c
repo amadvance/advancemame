@@ -1369,9 +1369,6 @@ static int t90_execute(int cycles)
 				Cyc();
 				break;
 
-//          case LDA:
-//              Cyc();
-//              break;
 
 			case LDI:
 #define _LDI											\
@@ -1418,12 +1415,6 @@ static int t90_execute(int cycles)
 				break;
 
 
-//          case CPD:
-//              Cyc();
-//              break;
-//          case CPDR:
-//              Cyc();
-//              break;
 			case CPI:
 				a8 = RM8(T90.hl.w.l);
 				b8 = T90.af.b.h - a8;
@@ -1517,9 +1508,6 @@ static int t90_execute(int cycles)
 				Cyc();
 				break;
 
-//          case HALT:
-//              Cyc();
-//              break;
 			case DI:
 				T90.after_EI = 0;
 				F &= ~IF;
@@ -1612,9 +1600,6 @@ static int t90_execute(int cycles)
 				Cyc();
 				break;
 
-//          case TSET:
-//              Cyc();
-//              break;
 			case BIT:
 				F = (F & (IF | CF)) | HF | SZ_BIT[ Read2_8() & (1 << Read1_8()) ];
 				Cyc();
@@ -2393,7 +2378,6 @@ void t90_timer_callback(int i)
 	if ( (T90.internal_registers[ T90_TRUN - T90_IOBASE ] & (1 << i)) == 0 )
 		return;
 
-//  logerror("CPU Timer %d fired! value = %d\n", i,(unsigned)T90.timer_value[i]);
 
 	T90.timer_value[i]++;
 
@@ -2403,7 +2387,6 @@ void t90_timer_callback(int i)
 
 	if ( T90.timer_value[i] == T90.internal_registers[ T90_TREG0+i - T90_IOBASE ] )
 	{
-//      logerror("CPU Timer %d match\n", i);
 
 		if (is16bit)
 		{
@@ -2441,7 +2424,6 @@ void t90_timer_callback(int i)
 
 	if ( T90.timer_value[i] == 0 )
 	{
-//      logerror("CPU Timer %d overflow\n", i);
 
 		switch (i)
 		{
@@ -2456,7 +2438,6 @@ void t90_timer_callback(int i)
 
 void t90_timer4_callback(int unused)
 {
-//  logerror("CPU Timer 4 fired! value = %d\n", (unsigned)T90.timer4_value);
 
 	T90.timer4_value++;
 
@@ -2464,12 +2445,10 @@ void t90_timer4_callback(int unused)
 
 	if ( T90.timer4_value == (T90.internal_registers[ T90_TREG4L - T90_IOBASE ] + (T90.internal_registers[ T90_TREG4H - T90_IOBASE ] << 8)) )
 	{
-//      logerror("CPU Timer 4 matches TREG4\n");
 		set_irq_line(INTT4, 1);
 	}
 	if ( T90.timer4_value == (T90.internal_registers[ T90_TREG5L - T90_IOBASE ] + (T90.internal_registers[ T90_TREG5H - T90_IOBASE ] << 8)) )
 	{
-//      logerror("CPU Timer 4 matches TREG5\n");
 		set_irq_line(INTT5, 1);
 		if (T90.internal_registers[ T90_T4MOD - T90_IOBASE ] & 0x04)
 			T90.timer4_value = 0;
@@ -2479,7 +2458,6 @@ void t90_timer4_callback(int unused)
 
 	if ( T90.timer4_value == 0 )
 	{
-//      logerror("CPU Timer 4 overflow\n");
 	}
 }
 
@@ -2625,7 +2603,6 @@ static void t90_init(int index, int clock, const void *config, int (*irqcallback
 {
 	int i, p;
 
-//  state_save_register_item("z80", index, Z80.prvpc.w.l);
 
 	for (i = 0; i < 256; i++)
 	{
@@ -2658,8 +2635,6 @@ static void t90_init(int index, int clock, const void *config, int (*irqcallback
 
 	// Reset registers to their initial values
 
-//  IX = IY = 0xffff;
-//  F = ZF;
 
 	// Timers
 

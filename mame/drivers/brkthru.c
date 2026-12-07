@@ -77,7 +77,6 @@ WRITE8_HANDLER( brkthru_1803_w )
 WRITE8_HANDLER( darwin_0803_w )
 {
 	/* bit 0 = NMI enable */
-	/*nmi_enable = ~data & 1;*/
 	logerror("0803 %02X\n",data);
         nmi_enable = data;
 	/* bit 1 = ? maybe IRQ acknowledge */

@@ -135,7 +135,6 @@ VIDEO_UPDATE( sym1 )
 
 	for (i=0; i<6; i++) {
 		sym1_draw_7segment(bitmap, sym1_led[i], sym1_led_pos[i].x, sym1_led_pos[i].y);
-//		sym1_draw_7segment(bitmap, sym1_led[i], sym1_led_pos[i].x-160, sym1_led_pos[i].y-120);
 		sym1_led[i]=0;
 	}
 

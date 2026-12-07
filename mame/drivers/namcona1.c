@@ -897,9 +897,6 @@ blit_setup( int format, int *bytes_per_row, int *pitch, int mode )
 			break;
 
 		default:
-//      case 0x00f1:
-//      case 0x00f9:
-//      case 0x00fd:
 			*bytes_per_row = (64 - (format>>2))*0x08;
 			*pitch = 0x200;
 			break;
@@ -940,10 +937,6 @@ blit_setup( int format, int *bytes_per_row, int *pitch, int mode )
 			break;
 
 		default:
-//      case 0x00f1:
-//      case 0x0781:
-//      case 0x07c1:
-//      case 0x07e1:
 			*bytes_per_row = (64 - (format>>5))*0x40;
 			*pitch = 0x1000;
 			break;
@@ -1091,7 +1084,6 @@ static READ16_HANDLER( mcu_mailbox_r )
 
 static WRITE16_HANDLER( mcu_mailbox_w_68k )
 {
-//  logerror("mailbox_w_68k: %x @ %x\n", data, offset);
 
 	if (offset == 4) cpunum_set_input_line(1, M37710_LINE_IRQ0, HOLD_LINE);
 

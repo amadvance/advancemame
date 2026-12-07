@@ -549,7 +549,6 @@ READ16_HANDLER( deco16_66_prot_r ) /* Mutant Fighter */
 			{
 				int ret=mutantf_port_0e_hack;
 				mutantf_port_0e_hack=0x800;
-				//logerror("Protection PC %06x: warning - read unknown memory address %04x\n",activecpu_get_pc(),offset<<1);
 				return ret;
 			}
 
@@ -557,7 +556,6 @@ READ16_HANDLER( deco16_66_prot_r ) /* Mutant Fighter */
 			{
 				int ret=mutantf_port_6a_hack;
 				mutantf_port_6a_hack=0x2866;
-				//logerror("Protection PC %06x: warning - read unknown memory address %04x\n",activecpu_get_pc(),offset<<1);
 				return ret;
 			}
 
@@ -565,20 +563,16 @@ READ16_HANDLER( deco16_66_prot_r ) /* Mutant Fighter */
 			{
 				int ret=mutantf_port_e8_hack;
 				mutantf_port_e8_hack=0x2401;
-				//logerror("Protection PC %06x: warning - read unknown memory address %04x\n",activecpu_get_pc(),offset<<1);
 				return ret;
 			}
 
 		case 0xaa: /* ??? */
-			//logerror("Protection PC %06x: warning - read unknown memory address %04x\n",activecpu_get_pc(),offset<<1);
 			return 0xc080;
 
 		case 0x42: /* Strange, but consistent */
-			//logerror("Protection PC %06x: warning - read unknown memory address %04x\n",activecpu_get_pc(),offset<<1);
 			return deco16_prot_ram[0x2c/2]^0x5302;
 
 		case 0x48: /* Correct for test data, but I wonder if the 0x1800 is from an address, not a constant */
-			//logerror("Protection PC %06x: warning - read unmapped memory address %04x\n",activecpu_get_pc(),offset<<1);
 			return (0x1800) & (~deco16_prot_ram[0x36/2]);
 
 		case 0x52:
@@ -799,11 +793,9 @@ WRITE16_HANDLER( deco16_104_rohga_prot_w )
 
 	offset=offset*2;
 
-	//logerror("CONTROL PC %06x: warning - write protection memory address %04x %04x\n",activecpu_get_pc(),offset,data);
 	if (offset==0xee || offset==0x42 || offset==0xa8)
 		return;
 
-//  logerror("CONTROL PC %06x: warning - write protection memory address %04x %04x\n",activecpu_get_pc(),offset,data);
 
 #if 1
 // 66 7c 7e 28 58 4a 9e
@@ -1081,7 +1073,7 @@ READ16_HANDLER( deco16_104_rohga_prot_r )
 			return ((((DECO_PORT(0x40)&0x00f0)<<8) | ((DECO_PORT(0x40)&0x000c)<<6) | ((DECO_PORT(0x40)&0x0003)<<10)) ^ deco16_xor);// & (~deco16_mask);
 
 		case 0x7e2/2:
-			return ((((DECO_PORT(0x96)&0xf000)<<0) | ((DECO_PORT(0x96)&0x00f0)<<4) | ((DECO_PORT(0x96)&0x000f)<<4))) ^ deco16_xor;// | ((DECO_PORT(0x96)&0x0001)<<7));// ^ deco16_xor);// & (~deco16_mask);
+			return ((((DECO_PORT(0x96)&0xf000)<<0) | ((DECO_PORT(0x96)&0x00f0)<<4) | ((DECO_PORT(0x96)&0x000f)<<4))) ^ deco16_xor;
 		case 0x18c/2:
 			return (((DECO_PORT(0x22)&0xfff0)>>4) | ((DECO_PORT(0x22)&0x000e)<<11) | ((DECO_PORT(0x22)&0x0001)<<15));// ^ deco16_xor);// & (~deco16_mask);
 		case 0x1fa/2:
@@ -1238,7 +1230,6 @@ static WRITE16_HANDLER( deco16_146_core_prot_w )
 
 static READ16_HANDLER( deco16_146_core_prot_r )
 {
-//  const UINT16* prot_ram=decoprot_buffer_ram;
 	UINT16 val;
 	const UINT16* prot_ram=decoprot_buffer_ram_selected ? decoprot_buffer_ram2 : decoprot_buffer_ram;
 
@@ -1307,9 +1298,6 @@ static READ16_HANDLER( deco16_146_core_prot_r )
 
 	/*********************************************************************************/
 
-//  case 0x582: return readinputport(0); /* IN0 */
-//  case 0x672: return readinputport(1); /* IN1 */
-//  case 0x04c: return EEPROM_read_bit();
 
 	case 0x468:
 		val=DECO_PORT(0x570);
@@ -1631,7 +1619,6 @@ static READ16_HANDLER( deco16_146_core_prot_r )
 		return val & (~deco16_mask);
 	}
 
-	//logerror("Protection PC %06x: warning - read fully unmapped protection address %04x\n", activecpu_get_pc(), offset);
 
 	return 0;
 }
@@ -1672,7 +1659,6 @@ READ32_HANDLER( deco16_146_fghthist_prot_r )
 	/* Handle 'one shots' - writing data to an address, then immediately reading it back */
 	if (decoprot_last_write==addr)
 	{
-		//logerror("Hit one shot for %04x (return %04x)\n", addr, decoprot_last_write_val);
 		decoprot_last_write=-1;
 		return (decoprot_last_write_val<<16)|0xffff;
 	}
@@ -1715,9 +1701,7 @@ READ32_HANDLER( deco16_146_fghthist_prot_r )
 		)
 	{
 		logerror("Protection PC %06x: warning - read unmapped protection address %04x (ret %04x)\n", activecpu_get_pc(), addr, val);
-		// ui_popup("Read protection port %04x", addr);
 	}
-	//  logerror("Protection PC %06x: warning - read unmapped protection address %04x (ret %04x)\n", activecpu_get_pc(), addr, val);
 
 	return (val<<16)|0xffff;
 }
@@ -1786,7 +1770,6 @@ READ16_HANDLER( deco16_104_pktgaldx_prot_r )
 WRITE16_HANDLER( deco16_104_pktgaldx_prot_w )
 {
 	COMBINE_DATA(&deco16_prot_ram[offset]);
-//  logerror("Protection PC %06x: warning - write unmapped memory address %04x %04x\n",activecpu_get_pc(),offset<<1,data);
 }
 
 /**********************************************************************************/

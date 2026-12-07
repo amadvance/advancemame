@@ -163,7 +163,6 @@ static int ppc403_execute(int cycles)
 
 	while( ppc_icount > 0 )
 	{
-//      UINT32 tblo = (UINT32)(ppc.tb);
 		UINT32 opcode;
 
 		CALL_MAME_DEBUG;
@@ -572,7 +571,6 @@ void ppc403_spu_w(UINT32 a, UINT8 d)
 				{
 					int i;
 					int ch = (ppc.spu.sprc >> 5) & 0x3;
-				//  printf("ppc: DMA from serial port on channel %d (DA: %08X)\n", ch, ppc.dma[ch].da);
 
 					if (spu_rx_dma_handler)
 					{
@@ -582,7 +580,6 @@ void ppc403_spu_w(UINT32 a, UINT8 d)
 
 						for (i=0; i < length; i++)
 						{
-							//program_write_byte_32be(ppc.dma[ch].da++, spu_rx_dma_ptr[i]);
 						}
 					}
 
@@ -797,7 +794,6 @@ static void ppc403_dma_exec(int ch)
 				break;
 
 			case 2:		/* software initiated mem-to-mem DMA */
-				//printf("ppc: DMA (%d, SW mem-to-mem): SA = %08X, DA = %08X, CT = %08X\n", ch, ppc.dma[ch].sa, ppc.dma[ch].da, ppc.dma[ch].ct);
 
 				switch(width)
 				{

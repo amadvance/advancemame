@@ -273,7 +273,6 @@ static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 
 					if (data==0x024)
 					{
-						//logerror("reading header!\n");
 						count+=oric_calculate_byte_size_in_samples(0x024);
 		
 						oric_cassette_state = ORIC_CASSETTE_READ_HEADER;
@@ -293,7 +292,6 @@ static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 
 				if (oric_data_count==oric_data_length)
 				{
-					//logerror("finished reading header!\n");
 					oric_cassette_state = ORIC_CASSETTE_READ_FILENAME;
 				}
 			}
@@ -415,7 +413,6 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 
 					if (data==0x024)
 					{
-						//logerror("reading header!\n");
 						p = oric_output_byte(p,data);
 						oric_cassette_state = ORIC_CASSETTE_READ_HEADER;
 						oric_data_count = 0;
@@ -433,7 +430,6 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 
 				if (oric_data_count==oric_data_length)
 				{
-					//logerror("finished reading header!\n");
 					oric_cassette_state = ORIC_CASSETTE_READ_FILENAME;
 				}
 			}

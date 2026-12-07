@@ -176,15 +176,6 @@ static void mitchell_decode(int swap_key1,int swap_key2,int addr_key,int xor_key
 		kabuki_decode(rom+i*0x4000,decrypt+i*0x4000,rom+i*0x4000,0x8000,0x4000, swap_key1,swap_key2,addr_key,xor_key);
 
 	memory_configure_bank_decrypted(1, 0, numbanks, decrypt, 0x4000);
-/*
-    {
-        FILE *f;
-        f = fopen("a","wb");
-        fwrite(rom,1,0x8000,f);
-        fwrite(rom+0x10000,1,0x40000,f);
-        fclose(f);
-    }
-*/
 }
 
 void mgakuen2_decode(void) { mitchell_decode(0x76543210,0x01234567,0xaa55,0xa5); }

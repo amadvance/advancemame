@@ -70,7 +70,6 @@ WRITE8_HANDLER( battlane_tileram_w )
 	if (battlane_tileram[offset] != data)
 	{
 	    battlane_tileram[offset] = data;
-		//tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 

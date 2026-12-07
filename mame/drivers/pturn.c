@@ -170,17 +170,6 @@ VIDEO_UPDATE(pturn)
 	tilemap_draw(bitmap,cliprect,pturn_fgmap,0,0);
 }
 
-/*
-READ8_HANDLER (pturn_protection_r)
-{
-    return 0x66;
-}
-
-READ8_HANDLER (pturn_protection2_r)
-{
-    return 0xfe;
-}
-*/
 
 static WRITE8_HANDLER( pturn_videoram_w )
 {
@@ -521,10 +510,6 @@ ROM_END
 
 static DRIVER_INIT(pturn)
 {
-	/*
-    memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0dd, 0xc0dd, 0, 0, pturn_protection_r);
-    memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc0db, 0xc0db, 0, 0, pturn_protection2_r);
-    */
 }
 
 GAME( 1984, pturn,  0, pturn,  pturn,  pturn, ROT90,   "Jaleco", "Parallel Turn",	GAME_IMPERFECT_COLORS )

@@ -82,10 +82,6 @@ static READ8_HANDLER( questions_r )
 		case 0x18: address = 0x90000;
 			break;
 
-// not used? only 10 roms are tested in service mode
-// b0 b1 b2 b3 b4 b5 b6 b7 a8 98
-//      case 0xb0: address = 0xa0000;
-//          break;
 
 		default: logerror("read unknown question rom: %02X\n",question_address >> 16);
 			return 0xff;
@@ -135,7 +131,6 @@ static WRITE8_HANDLER( palette_w )
 	paletteram[offset] = data & 0x0f;
 	for (i = 0; i < 0x100; i++)
 	{
-//      int bit = (i & 0x300)>>8;
 		offset = ((i & 0x7f)<<3) | ((i & 0x80) >> 5);
 
 		palette_set_color(i,

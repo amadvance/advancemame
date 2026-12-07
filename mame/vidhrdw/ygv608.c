@@ -864,7 +864,6 @@ VIDEO_UPDATE( ygv608 )
 	{
 		// If the background tilemap is disabled, we need to clear the bitmap to black
 		fillbitmap (work_bitmap,Machine->pens[0],cliprect);
-//      fillbitmap (work_bitmap,1,&Machine->visible_area);
 	}
 	else
 #endif
@@ -1299,7 +1298,6 @@ void HandleYGV608Reset( void )
 
     /* should set shortcuts here too */
     for( i=0; i<50; i++ ) {
-      //SetPreShortcuts( i );
       SetPostShortcuts( i );
     }
 }
@@ -1458,7 +1456,6 @@ void SetPostShortcuts( int reg )
     break;
 
   case 11 :
-    //ShowYGV608Registers();
     break;
 
   case 17 : case 18 : case 19 : case 20 :
@@ -1512,7 +1509,6 @@ void SetPostShortcuts( int reg )
     break;
 
   case 40 : case 41 : case 42 :
-    //ShowYGV608Registers();
     break;
 
   }

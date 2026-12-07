@@ -584,7 +584,6 @@ PALETTE_INIT( marinedt )
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
-//		bit2 = (color_prom[i] >> 2) & 0x01;
 		r = (0x55 * bit0 + 0xaa * bit1);
 
 		/* green component */

@@ -172,7 +172,6 @@ static UINT32 get_bg_memory_offset( UINT32 col, UINT32 row, UINT32 num_cols, UIN
 //  else
 		a= (7 - (row & 7)) + ((0x8 - (row & 0x8)) << 4) + ((col & 0xf) << 3) + (( (  (col & 0x10) ) ) << 4) + ((( (col & 0x20))) << 4);
 
-//  printf("%d %d -> %d\n",col,row, a);
 	return a;
 }
 
@@ -245,7 +244,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 VIDEO_UPDATE( tryout )
 {
-//  UINT8* mem=memory_region(REGION_CPU1);
 
 	int scrollx;
 
@@ -268,5 +266,4 @@ VIDEO_UPDATE( tryout )
 	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
 	draw_sprites(bitmap,cliprect);
 
-//  ui_popup("%02x %02x %02x - %04x",mem[0xe402],mem[0xe403],mem[0xe404], ((tryout_gfx_control[0]&1)<<8) | ((tryout_gfx_control[0]&4)<<7));
 }

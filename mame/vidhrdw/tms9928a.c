@@ -445,9 +445,6 @@ static void _TMS9928A_change_register (int reg, UINT8 val) {
 ** Interface functions
 */
 
-/*void TMS9928A_int_callback (void (*callback)(int)) {
-    tms.INTCallback = callback;
-}*/
 
 void TMS9928A_set_spriteslimit (int limit) {
     tms.LimitSprites = limit;

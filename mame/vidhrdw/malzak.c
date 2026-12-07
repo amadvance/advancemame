@@ -48,8 +48,6 @@ int malzak_y;
 
 static struct playfield
 {
-	//int x;
-	//int y;
 	int code;
 } field[256];
 
@@ -217,7 +215,6 @@ VIDEO_UPDATE( malzak )
 	// S2636 - Sprites / Collision detection (x2)
 
 	s2636_x_offset = -16;
-//  s2636_y_offset = -8;
 
 	Update_Bitmap(bitmap,s2636_1_ram,s2636_1_dirty,1,collision_bitmap);
 	Update_Bitmap(bitmap,s2636_2_ram,s2636_2_dirty,2,collision_bitmap);
@@ -227,8 +224,6 @@ WRITE8_HANDLER( playfield_w )
 {
 	int tile = ((malzak_x / 16) * 16) + (offset / 16);
 
-//  field[tile].x = malzak_x / 16;
-//  field[tile].y = malzak_y;
 	field[tile].code = (data & 0x1f);
 	logerror("GFX: 0x16%02x write 0x%02x\n",offset,data);
 }

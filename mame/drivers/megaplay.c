@@ -105,7 +105,6 @@ static MACHINE_RESET( megaplay )
 	ioc_seen = 0;
 	ioc_last = 0;
 
-//  unsigned char* ram = memory_region(REGION_CPU3);
 
 	/* mirroring of ram etc. */
 	memory_set_bankptr(1, &genesis_z80_ram[0]);
@@ -530,7 +529,6 @@ static WRITE8_HANDLER( megaplay_bios_banksel_w )
 */
 	bios_bank = data;
 	bios_mode = MP_ROM;
-//  logerror("BIOS: ROM bank %i selected [0x%02x]\n",bios_bank >> 6, data);
 }
 
 static READ8_HANDLER( megaplay_bios_gamesel_r )
@@ -542,7 +540,6 @@ static WRITE8_HANDLER( megaplay_bios_gamesel_w )
 {
 	bios_6403 = data;
 
-//  logerror("BIOS: 0x6403 write: 0x%02x\n",data);
 	bios_mode = data & 0x10;
 }
 
@@ -617,8 +614,6 @@ static WRITE8_HANDLER( megaplay_bios_6402_w )
 {
 	bios_6402_latch = data;
 	genesis_io_ram[3] = (genesis_io_ram[3] & 0x07) | ((data & 0x70) >> 1);
-//  bios_6402 = (data >> 4) & 0x07;
-//  logerror("BIOS: 0x6402 write: 0x%02x\n",data);
 }
 
 static READ8_HANDLER( megaplay_bios_6404_r )
@@ -641,14 +636,12 @@ static WRITE8_HANDLER( megaplay_bios_6404_w )
 	}
 	bios_6404 = data;
 
-//  logerror("BIOS: 0x6404 write: 0x%02x\n",data);
 }
 
 static READ8_HANDLER( megaplay_bios_6204_r )
 {
 	/* CXD1095 port E: bits 0-2 are inputs (68k side), bit 3 reads back the latched output */
 	return megaplay_io_c_r(1) | (bios_width & 0x08);
-//  return (bios_width & 0xf8) + (bios_6204 & 0x07);
 }
 
 static WRITE8_HANDLER( megaplay_bios_width_w )
@@ -656,7 +649,6 @@ static WRITE8_HANDLER( megaplay_bios_width_w )
 	bios_width = data;
 	genesis_io_ram[3] = (genesis_io_ram[3] & 0x07) | ((data & 0xf8));
 
-//  logerror("BIOS: 0x6204 - Width write: %02x\n",data);
 }
 
 static READ8_HANDLER( megaplay_bios_6600_r )
@@ -673,7 +665,6 @@ static READ8_HANDLER( megaplay_bios_6600_r )
 static WRITE8_HANDLER( megaplay_bios_6600_w )
 {
 	bios_6600 = data;
-//  logerror("BIOS: 0x6600 write: 0x%02x\n",data);
 }
 
 static WRITE8_HANDLER( megaplay_game_w )
@@ -687,7 +678,6 @@ static WRITE8_HANDLER( megaplay_game_w )
 	{
 		bios_mode = MP_GAME;
 		readpos = 1;
-//      ui_popup("Game bank selected: 0x%03x",game_banksel);
 		logerror("BIOS [0x%04x]: 68K address space bank selected: 0x%03x\n",activecpu_get_previouspc(),game_banksel);
 	}
 

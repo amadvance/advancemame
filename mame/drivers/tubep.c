@@ -206,7 +206,6 @@ static READ8_HANDLER( tubep_soundlatch_r )
 	res = sound_latch;
 	sound_latch = 0; /* "=0" ????  or "&= 0x7f" ?????  works either way */
 
-	/*logerror("SOUND COMM READ %2x\n",res);*/
 
 	return res;
 }
@@ -219,7 +218,6 @@ static READ8_HANDLER( tubep_sound_irq_ack )
 
 static WRITE8_HANDLER( tubep_sound_unknown )
 {
-	/*logerror("Sound CPU writes to port 0x07 - unknown function\n");*/
 	return;
 }
 

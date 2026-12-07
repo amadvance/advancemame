@@ -159,8 +159,6 @@ WRITE8_HANDLER( nb1413m3_nmi_clock_w )
 
 INTERRUPT_GEN( nb1413m3_interrupt )
 {
-//  nb1413m3_busyflag = 1;
-//  nb1413m3_busyctr = 0;
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 
 #if NB1413M3_DEBUG

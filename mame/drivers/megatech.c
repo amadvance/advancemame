@@ -302,7 +302,6 @@ static READ8_HANDLER (megatech_bios_port_dd_r)
 
 static WRITE8_HANDLER (megatech_bios_port_7f_w)
 {
-//  ui_popup("CPU #3: I/O port 0x7F write, data %02x",data);
 }
 
 
@@ -335,7 +334,6 @@ INTERRUPT_GEN (megatech_irq)
 
 	if (sline <= 192) {
 
-//      if (sline != 192) segae_drawscanline(sline,1,1);
 
 		if (sline == 192)
 			vintpending = 1;

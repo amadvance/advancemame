@@ -347,7 +347,6 @@ WRITE32_HANDLER ( skns_hit_w )
 		hit.org = data;
 	break;
 	default:
-//      log_write("HIT", adr, data, type);
 	break;
 	}
 	hit_recalc();
@@ -355,7 +354,6 @@ WRITE32_HANDLER ( skns_hit_w )
 
 WRITE32_HANDLER ( skns_hit2_w )
 {
-//  log_event("HIT", "Set disconnect to %02x", data);
 	hit.disconnect = data;
 }
 
@@ -365,7 +363,6 @@ READ32_HANDLER( skns_hit_r )
 {
 	int adr = offset *4;
 
-//  log_read("HIT", adr, type);
 
 	if(hit.disconnect)
 		return 0x0000;
@@ -441,7 +438,6 @@ READ32_HANDLER( skns_hit_r )
 	case 0xbc:
 		return hit.z2_p2;
 	default:
-//      log_read("HIT", adr, type);
 	return 0;
 	}
 }
@@ -726,10 +722,6 @@ static WRITE32_HANDLER( skns_io_w )
 	case 2:
 		if(((mem_mask & 0xff000000) == 0))
 		{ /* Coin Lock/Count */
-//          coin_counter_w(0, data & 0x01000000);
-//          coin_counter_w(1, data & 0x02000000);
-//          coin_lockout_w(0, ~data & 0x04000000);
-//          coin_lockout_w(1, ~data & 0x08000000); // Works in puzzloop, others behave strange.
 		}
 		if(((mem_mask & 0x00ff0000) == 0))
 		{ /* Analogue Input Select */
@@ -744,22 +736,6 @@ static WRITE32_HANDLER( skns_io_w )
 	case 3:
 		if(((mem_mask & 0x0000ff00) == 0))
 		{ /* Interrupt Clear, do we need these? */
-/*          if(data&0x01)
-                cpunum_set_input_line(0,1,CLEAR_LINE);
-            if(data&0x02)
-                cpunum_set_input_line(0,3,CLEAR_LINE);
-            if(data&0x04)
-                cpunum_set_input_line(0,5,CLEAR_LINE);
-            if(data&0x08)
-                cpunum_set_input_line(0,7,CLEAR_LINE);
-            if(data&0x10)
-                cpunum_set_input_line(0,9,CLEAR_LINE);
-            if(data&0x20)
-                cpunum_set_input_line(0,0xb,CLEAR_LINE);
-            if(data&0x40)
-                cpunum_set_input_line(0,0xd,CLEAR_LINE);
-            if(data&0x80)
-                cpunum_set_input_line(0,0xf,CLEAR_LINE);*/
 
 			/* idle skip for vblokbrk/sarukani, i can't find a better place to put it :-( but i think it works ok unless its making the game too fast */
 			if (activecpu_get_pc()==0x04013B44)

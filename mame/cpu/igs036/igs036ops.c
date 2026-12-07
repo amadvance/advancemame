@@ -61,7 +61,6 @@ static uint32_t decodeShift(uint32_t insn, uint32_t *pCarry)
 	/* All shift types ending in 1 are Rk, not #k */
 	if (t & 1)
 	{
-//      LOGMASKED(LOG_OPS, "%08x:  RegShift %02x %02x\n", R15, k >> 1, GetRegister(k >> 1));
 #if ARM7_DEBUG_CORE
 			if ((insn & 0x80) == 0x80)
 				LOGMASKED(LOG_OPS, "%08x:  RegShift ERROR (p36)\n", R15);
@@ -71,7 +70,6 @@ static uint32_t decodeShift(uint32_t insn, uint32_t *pCarry)
 
 		if (k == 0) /* Register shift by 0 is a no-op */
 		{
-//          LOGMASKED(LOG_OPS, "%08x:  NO-OP Regshift\n", R15);
 			if (pCarry)
 				*pCarry = GET_CPSR & C_MASK;
 			return rm;
@@ -520,7 +518,6 @@ static void HandleMemSingle(uint32_t insn)
 				LOGMASKED(LOG_OPS, "Wrote R15 in 32bit mode\n");
 #endif
 
-			//WRITE32(rnv, rd == eR15 ? R15 + 8 : GetRegister(rd));
 			WRITE32(rnv, rd == eR15 ? R15 + 8 + 4 : GetRegister(rd)); // manual says STR rd = PC, +12
 		}
 		// Store takes only 2 N Cycles, so add + 1
@@ -571,7 +568,6 @@ static void HandleMemSingle(uint32_t insn)
 	}
 }
 
-//  arm7_check_irq_state();
 
 } /* HandleMemSingle */
 
@@ -724,7 +720,6 @@ static void HandleHalfWordDT(uint32_t insn)
 		}
 		else
 		{
-			// WRITE16(rnv, rd == eR15 ? R15 + 8 : GetRegister(rd));
 			WRITE16(rnv, rd == eR15 ? R15 + 8 + 4 : GetRegister(rd)); // manual says STR RD=PC, +12 of address
 
 // if R15 is not increased then e.g. "STRH R10, [R15,#$10]" will be executed over and over again
@@ -1099,7 +1094,6 @@ static void HandleALU(uint32_t insn)
 				ARM7_ICOUNT -= 2;
 
 				/* IRQ masks may have changed in this instruction */
-//              arm7_check_irq_state();
 			}
 			else
 				/* S Flag is set - Write results to register & update CPSR (which was already handled using HandleALU flag macros) */
@@ -1126,7 +1120,6 @@ static void HandleALU(uint32_t insn)
 			}
 
 			/* IRQ masks may have changed in this instruction */
-//          arm7_check_irq_state();
 		}
 		else
 		{
@@ -1316,10 +1309,6 @@ static void HandleMemBlock(uint32_t insn)
 			// S Flag Set, but R15 not in list = User Bank Transfer
 			if (insn & INSN_BDT_S && (insn & 0x8000) == 0)
 			{
-				// !! actually switching to user mode triggers a section permission fault in Happy Fish 302-in-1 (BP C0030DF4, press F5 ~16 times) !!
-				// set to user mode - then do the transfer, and set back
-				//int curmode = GET_MODE;
-				//SwitchMode(eARM7_MODE_USER);
 				LOGMASKED(LOG_OPS, "%08x: User Bank Transfer not fully tested - please check if working properly!\n", R15);
 				result = loadInc(insn & 0xffff, rbp, insn & INSN_BDT_S, eARM7_MODE_USER);
 				// todo - not sure if Writeback occurs on User registers also..
@@ -1357,7 +1346,6 @@ static void HandleMemBlock(uint32_t insn)
 					else
 					{
 						uint32_t temp;
-//                      LOGMASKED(LOG_OPS, "LDM + S | R15 %08X CPSR %08X\n", R15, GET_CPSR);
 						temp = (GET_CPSR & 0x0FFFFF20) | (R15 & 0xF0000000) /* N Z C V */ | ((R15 & 0x0C000000) >> (26 - 6)) /* I F */ | (R15 & 0x00000003) /* M1 M0 */;
 						set_cpsr( temp);
 						SwitchMode(temp & 3);
@@ -1384,9 +1372,6 @@ static void HandleMemBlock(uint32_t insn)
 			// S Flag Set, but R15 not in list = User Bank Transfer
 			if (insn & INSN_BDT_S && ((insn & 0x8000) == 0))
 			{
-				// set to user mode - then do the transfer, and set back
-				//int curmode = GET_MODE;
-				//SwitchMode(eARM7_MODE_USER);
 				LOGMASKED(LOG_OPS, "%08x: User Bank Transfer not fully tested - please check if working properly!\n", R15);
 				result = loadDec(insn & 0xffff, rbp, insn & INSN_BDT_S, eARM7_MODE_USER);
 				// todo - not sure if Writeback occurs on User registers also..
@@ -1420,7 +1405,6 @@ static void HandleMemBlock(uint32_t insn)
 					else
 					{
 						uint32_t temp;
-//                      LOGMASKED(LOG_OPS, "LDM + S | R15 %08X CPSR %08X\n", R15, GET_CPSR);
 						temp = (GET_CPSR & 0x0FFFFF20) /* N Z C V I F M4 M3 M2 M1 M0 */ | (R15 & 0xF0000000) /* N Z C V */ | ((R15 & 0x0C000000) >> (26 - 6)) /* I F */ | (R15 & 0x00000003) /* M1 M0 */;
 						set_cpsr(temp);
 						SwitchMode(temp & 3);
@@ -1463,9 +1447,6 @@ static void HandleMemBlock(uint32_t insn)
 			{
 				// todo: needs to be tested..
 
-				// set to user mode - then do the transfer, and set back
-				//int curmode = GET_MODE;
-				//SwitchMode(eARM7_MODE_USER);
 				LOGMASKED(LOG_OPS, "%08x: User Bank Transfer not fully tested - please check if working properly!\n", R15);
 				result = storeInc(insn & 0xffff, rbp, eARM7_MODE_USER);
 				// todo - not sure if Writeback occurs on User registers also..
@@ -1490,9 +1471,6 @@ static void HandleMemBlock(uint32_t insn)
 			// S Flag Set = User Bank Transfer
 			if (insn & INSN_BDT_S)
 			{
-				// set to user mode - then do the transfer, and set back
-				//int curmode = GET_MODE;
-				//SwitchMode(eARM7_MODE_USER);
 				LOGMASKED(LOG_OPS, "%08x: User Bank Transfer not fully tested - please check if working properly!\n", R15);
 				result = storeDec(insn & 0xffff, rbp, eARM7_MODE_USER);
 				// todo - not sure if Writeback occurs on User registers also..
@@ -1636,10 +1614,6 @@ static void arm9ops_e(uint32_t insn)
 
 static void arm7ops_0123(uint32_t insn)
 {
-//case 0:
-//case 1:
-//case 2:
-//case 3:
 	/* Branch and Exchange (BX) */
 	if ((insn & 0x0ffffff0) == 0x012fff10)     // bits 27-4 == 000100101111111111110001
 	{
@@ -1875,10 +1849,6 @@ static void arm7ops_0123(uint32_t insn)
 
 static void arm7ops_4567(uint32_t insn) /* Data Transfer - Single Data Access */
 {
-//case 4:
-//case 5:
-//case 6:
-//case 7:
 	HandleMemSingle(insn);
 	R15 += 4;
 //  break;
@@ -1886,8 +1856,6 @@ static void arm7ops_4567(uint32_t insn) /* Data Transfer - Single Data Access */
 
 static void arm7ops_89(uint32_t insn) /* Block Data Transfer/Access */
 {
-//case 8:
-//case 9:
 	HandleMemBlock(insn);
 	R15 += 4;
 //  break;
@@ -1895,16 +1863,12 @@ static void arm7ops_89(uint32_t insn) /* Block Data Transfer/Access */
 
 static void arm7ops_ab(uint32_t insn) /* Branch or Branch & Link */
 {
-//case 0xa:
-//case 0xb:
 	HandleBranch(insn, false);
 //  break;
 }
 
 static void arm7ops_cd(uint32_t insn) /* Co-Processor Data Transfer */
 {
-//case 0xc:
-//case 0xd:
 	HandleCoProcDT(insn);
 	R15 += 4;
 //  break;

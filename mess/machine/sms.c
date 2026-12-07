@@ -107,7 +107,6 @@ WRITE8_HANDLER(sms_YM2413_data_port_0_w) {
 }
 
  READ8_HANDLER(gg_input_port_2_r) {
-	//logerror("joy 2 read, val: %02x, pc: %04x\n", (( IS_REGION_JAPAN ? 0x00 : 0x40) | (readinputport(2) & 0x80)), activecpu_get_pc());
 	return (( IS_REGION_JAPAN ? 0x00 : 0x40 ) | (readinputport(2) & 0x80));
 }
 
@@ -284,14 +283,6 @@ WRITE8_HANDLER(sms_cartram_w) {
 	}
 }
 
-/*WRITE8_HANDLER(sms_ram_w) {
-	UINT8 *RAM = memory_region(REGION_CPU1);
-
-	RAM[0xC000 + (offset & 0x1FFF)] = data;
-	if ((offset & 0x1FFF) <= 0x1FFB) {
-		RAM[0xE000 + (offset & 0x1FFF)] = data;
-	}
-}*/
 
 WRITE8_HANDLER(gg_sio_w) {
 	logerror("*** write %02X to SIO register #%d\n", data, offset);
@@ -423,36 +414,11 @@ static int sms_verify_cart(UINT8 *magic, int size) {
 	/* Verify the file is a valid image - check $7ff0 for "TMR SEGA" */
 	if (size >= 0x8000) {
 		if (!strncmp((char*)&magic[0x7FF0], "TMR SEGA", 8)) {
-			/* Technically, it should be this, but remove for now until verified:
-			if (!strcmp(sysname, "gamegear")) {
-				if ((unsigned char)magic[0x7FFD] < 0x50)
-					retval = IMAGE_VERIFY_PASS;
-			}
-			if (!strcmp(sysname, "sms")) {
-				if ((unsigned char)magic[0x7FFD] >= 0x50)
-					retval = IMAGE_VERIFY_PASS;
-			}
-			*/
 			retval = IMAGE_VERIFY_PASS;
 		}
 	}
 
 		/* Check at $81f0 also */
-		//if (!retval) {
-	 //	 if (!strncmp(&magic[0x81f0], "TMR SEGA", 8)) {
-				/* Technically, it should be this, but remove for now until verified:
-				if (!strcmp(sysname, "gamegear")) {
-					if ((unsigned char)magic[0x81fd] < 0x50)
-						retval = IMAGE_VERIFY_PASS;
-				}
-				if (!strcmp(sysname, "sms")) {
-					if ((unsigned char)magic[0x81fd] >= 0x50)
-						retval = IMAGE_VERIFY_PASS;
-				}
-				*/
-		 //	 retval = IMAGE_VERIFY_PASS;
-		//	}
-		//}
 
 	return retval;
 }

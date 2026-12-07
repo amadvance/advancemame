@@ -380,7 +380,6 @@ VIDEO_UPDATE( jalmah )
 		sc_db--;
 	if(sc_db > 3)
 		sc_db = 3;
-	//ui_popup("%04x %04x %04x %04x %04x %04x",jm_vregs[0],jm_vregs[1],jm_vregs[2],jm_vregs[3],sc0bank,pri);
 	ui_popup("%04d %04d %04x %02x %01x",jm_scrollram[0+sc_db],jm_scrollram[4+sc_db],jm_vregs[0+sc_db],sc_db,pri);
 	#endif
 	/*
@@ -478,7 +477,6 @@ WRITE16_HANDLER( jalmah_tilebank_w )
      xxxx ---- fg bank (used by suchipi)
      ---- xxxx Priority number (trusted,see mjzoomin)
     */
-	//ui_popup("Write to tilebank %02x",data);
 	if (ACCESSING_LSB)
 	{
 		if (sc0bank != ((data & 0xf0) >> 4))
@@ -519,7 +517,6 @@ static WRITE16_HANDLER( jalmah_scroll_w )
 		case (0x2a/2): jm_scrollram[5] = data; break;
 		case (0x32/2): jm_scrollram[6] = data; break;
 		case (0x3a/2): jm_scrollram[7] = data; break;
-		//default:    ui_popup("[%04x]<-%04x",offset+0x10,data);
 	}
 }
 
@@ -554,7 +551,6 @@ WRITE16_HANDLER( jalmah_flip_screen_w )
 	/*---- ----x flip screen*/
 	flip_screen_set(data & 1);
 
-//  ui_popup("%04x",data);
 }
 
 static ADDRESS_MAP_START( jalmah, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1230,7 +1226,6 @@ static WRITE16_HANDLER( urashima_mcu_w )
 	{
 		//jm_regs[0x30e/2] = ?
 
-		//ui_popup("%04x %02x",jm_regs[0x030e/2],data);
 
 		/*******************************************************
         1st M68k code uploaded by the MCU (sound prg)
@@ -1387,30 +1382,6 @@ static WRITE16_HANDLER( daireika_mcu_w )
         *******************************************************/
 		jm_regs[0x0140/2] = 0x4e75; 	//rts
 
-		/*
-        jm_regs[0x0140/2] = 0x4ef9;
-        jm_regs[0x0142/2] = 0x0010;
-        jm_regs[0x0144/2] = 0x1000;//jmp $101000
-        //jm_regs[0x00c6/2] = 0x4e75;//rts
-        jm_mcu_code[0x1000/2] = 0x33c2;
-        jm_mcu_code[0x1002/2] = 0x0010;
-        jm_mcu_code[0x1004/2] = 0x17fe; //move.w D2,$1017fe
-        jm_mcu_code[0x1006/2] = 0x23c8;
-        jm_mcu_code[0x1008/2] = 0x0010;
-        jm_mcu_code[0x100a/2] = 0x17f0;
-        jm_mcu_code[0x100c/2] = 0x2050; //movea (A0),A0
-        jm_mcu_code[0x100e/2] = 0x22d8;
-        jm_mcu_code[0x1010/2] = 0x51ca;
-        jm_mcu_code[0x1012/2] = 0xfffc;
-        jm_mcu_code[0x1014/2] = 0x3439;
-        jm_mcu_code[0x1016/2] = 0x0010;
-        jm_mcu_code[0x1018/2] = 0x17fe;
-        jm_mcu_code[0x101a/2] = 0x2079;
-        jm_mcu_code[0x101c/2] = 0x0010;
-        jm_mcu_code[0x101e/2] = 0x17f0;
-        jm_mcu_code[0x1020/2] = 0xd0fc;
-        jm_mcu_code[0x1022/2] = 0x0004;//adda.w $4,A0
-        jm_mcu_code[0x1024/2] = 0x4e75;*/
 		/*******************************************************
         2nd M68k code uploaded by the MCU.
         *******************************************************/
@@ -1553,30 +1524,6 @@ static WRITE16_HANDLER( daireika_mcu_w )
 		jm_mcu_code[0x89a6/2] = 0x0000; //move.w #$0,D1
 		jm_mcu_code[0x89a8/2] = 0x4e75; //rts
 
-/*
-        jm_regs[0x0100/2] = 0x4ef9;
-        jm_regs[0x0102/2] = 0x0010;
-        jm_regs[0x0104/2] = 0x1000;//jmp $101000
-        //jm_regs[0x00c6/2] = 0x4e75;//rts
-        jm_mcu_code[0x1000/2] = 0x33c2;
-        jm_mcu_code[0x1002/2] = 0x0010;
-        jm_mcu_code[0x1004/2] = 0x17fe; //move.w D2,$1017fe
-        jm_mcu_code[0x1006/2] = 0x23c8;
-        jm_mcu_code[0x1008/2] = 0x0010;
-        jm_mcu_code[0x100a/2] = 0x17f0;
-        jm_mcu_code[0x100c/2] = 0x2050; //movea (A0),A0
-        jm_mcu_code[0x100e/2] = 0x22d8;
-        jm_mcu_code[0x1010/2] = 0x51ca;
-        jm_mcu_code[0x1012/2] = 0xfffc;
-        jm_mcu_code[0x1014/2] = 0x3439;
-        jm_mcu_code[0x1016/2] = 0x0010;
-        jm_mcu_code[0x1018/2] = 0x17fe;
-        jm_mcu_code[0x101a/2] = 0x2079;
-        jm_mcu_code[0x101c/2] = 0x0010;
-        jm_mcu_code[0x101e/2] = 0x17f0;
-        jm_mcu_code[0x1020/2] = 0xd0fc;
-        jm_mcu_code[0x1022/2] = 0x0004;//adda.w $4,A0
-        jm_mcu_code[0x1024/2] = 0x4e75;*/
 		/*******************************************************
         5th M68k code uploaded by the MCU
         *******************************************************/
@@ -1764,7 +1711,6 @@ static READ16_HANDLER( kakumei_mcu_r )
 	res = resp[respcount++];
 	if (respcount >= sizeof(resp)/sizeof(resp[0])) respcount = 0;
 
-	//ui_popup("%04x: mcu_r %02x",activecpu_get_pc(),res);
 
 	return res;
 }
@@ -1785,7 +1731,6 @@ static READ16_HANDLER( suchipi_mcu_r )
 	res = resp[respcount++];
 	if (respcount >= sizeof(resp)/sizeof(resp[0])) respcount = 0;
 
-	//ui_popup("%04x: mcu_r %02x",activecpu_get_pc(),res);
 
 	return res;
 }

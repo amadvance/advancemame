@@ -401,7 +401,6 @@ static WRITE8_HANDLER( beast_data_w )
 {
 	prot_busy_count = 1;
 
-//	logerror( "0x%04x: prot_w(0x%02x)\n", cpu_get_pc(space->cpu), data );
 
 	watchdog_reset_w(0,0);
 
@@ -601,7 +600,6 @@ static WRITE8_HANDLER( beast_data_w )
 		default:
 		case 0x97:
 		case 0x9a:
-		//	logerror( "!!0x%04x: prot_w(0x%02x)\n", cpu_get_pc(space->cpu), data );
 			break;
 		}
 	}

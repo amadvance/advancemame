@@ -305,7 +305,6 @@ static rtc_type_t real_time_clock(void)
 			break;
 	}
 
-/*	logerror("SCS read:  address %4.4X, data %2.2X\n", 0xff40+offset, result );*/
 
 	return result;
 }
@@ -354,7 +353,6 @@ WRITE8_HANDLER(coco_floppy_w)
 
 	coco_vhd_io_w( offset, data );
 
-/*	logerror("SCS write: address %4.4X, data %2.2X\n", 0xff40+offset, data );*/
 }
 
  READ8_HANDLER(dragon_floppy_r)

@@ -158,18 +158,6 @@ static int sc61860_execute(int cycles)
 		sc61860_instruction();
 
                /* Are we in HLT-mode? */
-               /*if (sc61860.c & 4)
-		 {
-		 if ((sc61860.config && sc61860.config->ina && (sc61860.config->ina()!=0)) || sc61860.timer.t512ms)
-		 {
-                 sc61860.c&=0xfb;
-                 if (sc61860.config->outc) sc61860.config->outc(sc61860.c);
-		 }
-		 sc61860_ICount-=4;
-		 }
-		 else if(sc61860.c & 8) {}
-
-		 else sc61860_instruction();*/
 
 	} while (sc61860_ICount > 0);
 

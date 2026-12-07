@@ -169,7 +169,6 @@ logerror("PC %04x: pang_gfxctrl_w %02x\n",activecpu_get_pc(),data);
 {
 	char baf[40];
 	sprintf(baf,"%02x",data);
-//  ui_popup(baf);
 }
 
 	/* bit 0 is unknown (used, maybe back color enable?) */
@@ -204,7 +203,6 @@ logerror("PC %04x: pang_gfxctrl_w %02x\n",activecpu_get_pc(),data);
 {
 	char baf[40];
 	sprintf(baf,"%02x",data);
-//  ui_popup(baf);
 }
 
 	/* bit 0 is unknown (used, maybe back color enable?) */
@@ -222,7 +220,6 @@ logerror("PC %04x: pang_gfxctrl_w %02x\n",activecpu_get_pc(),data);
 	/* bit 3 is unknown (used, e.g. marukin pulses it on the title screen) */
 
 	/* bit 4 selects OKI M6295 bank */
-//  OKIM6295_set_bank_base(0, (data & 0x10) ? 0x40000 : 0x00000);
 	/* not here.. it has its own z80 + sound banking */
 
 	/* bit 5 is palette RAM bank selector (doesn't apply to mgakuen) */

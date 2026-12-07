@@ -10,7 +10,7 @@ static tilemap *pgm_tx_tilemap, *pgm_bg_tilemap;
 static UINT16 *pgm_spritebufferram; // buffered spriteram
 static UINT16 *sprite_temp_render;
 
-extern UINT8 *pgm_sprite_a_region;   /* = memory_region       ( REGION_GFX4 ); */
+extern UINT8 *pgm_sprite_a_region;
 extern size_t	pgm_sprite_a_region_allocate;
 
 /* Sprites - These are a pain! */

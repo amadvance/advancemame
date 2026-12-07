@@ -400,16 +400,9 @@ INLINE void cps3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 //  UINT8 al;
 
-//  al = (pdrawgfx_shadow_lowpri) ? 0 : 0x80;
 
 	if (!scalex || !scaley) return;
 
-// todo: reimplement this optimization!!
-//  if (scalex == 0x10000 && scaley == 0x10000)
-//  {
-//      common_drawgfx(dest_bmp,gfx,code,color,flipx,flipy,sx,sy,clip,transparency,transparent_color,pri_buffer,pri_mask);
-//      return;
-//  }
 
 	/*
     scalex and scaley are 16.16 fixed point numbers
@@ -779,7 +772,6 @@ WRITE32_HANDLER( cps3_sound_w )
 	}
 	else
 	{
-		//printf("Sound [%x] %x\n", offset, data);
 	}
 }
 
@@ -797,7 +789,6 @@ READ32_HANDLER( cps3_sound_r )
 	}
 	else
 	{
-		//printf("Unk sound read : %x\n", offset);
 		return 0;
 	}
 }
@@ -934,7 +925,6 @@ void cps3_set_mame_colours( int colournum, UINT16 data, UINT32 fadeval )
     if (fadeval & 0x40400040)
     {
         int fade;
-        //printf("fadeval %08x\n", fadeval);
 
         /* Apply fade to Red channel */
         fade = (fadeval & 0x7f000000) >> 24;
@@ -1040,7 +1030,6 @@ VIDEO_START(cps3)
 	Machine->gfx[0]->colortable   = Machine->pens;
 	Machine->gfx[0]->total_colors = Machine->drv->total_colors / 16;
 
-	//decode_ssram();
 
 	/* create the char set (gfx will then be updated dynamically from RAM) */
 	Machine->gfx[1] = allocgfx(&cps3_tiles16x16_layout);
@@ -1048,7 +1037,6 @@ VIDEO_START(cps3)
 	Machine->gfx[1]->total_colors = Machine->drv->total_colors / 64;
 	Machine->gfx[1]->color_granularity=64;
 
-	//decode_charram();
 
 	cps3_mame_colours = auto_malloc(0x80000);
 	memset(cps3_mame_colours, 0x00, 0x80000);
@@ -1107,14 +1095,12 @@ void cps3_draw_tilemapsprite_line(int tmnum, int drawline, mame_bitmap *bitmap, 
 		}
 		else
 		{
-		//	printf("linebae %08x\n", linebase);
 
 			scrollx =  (regs[0]&0xffff0000)>>16;
 			scrollx+= (cps3_spriteram[linebase+((line+16-4)&0x3ff)]>>16)&0x3ff;
 
 		}
 
-//  zoombase    =  (layerregs[1]&0xffff0000)>>16;
 
 		drawline&=0x3ff;
 
@@ -1174,8 +1160,6 @@ VIDEO_UPDATE(cps3)
 	UINT32 fullscreenzoomx, fullscreenzoomy;
 	UINT32 fszx, fszy;
 
-	//decode_ssram();
-	//decode_charram();
 
 	fullscreenzoomx = cps3_fullscreenzoom[3] & 0x000000ff;
 	fullscreenzoomy = cps3_fullscreenzoom[3] & 0x000000ff;
@@ -1197,7 +1181,6 @@ VIDEO_UPDATE(cps3)
 	{
 		int i;
 
-		//printf("Spritelist start:\n");
 		for (i=0x00000/4;i<0x2000/4;i+=4)
 		{
 			int xpos =  	(cps3_spriteram[i+1]&0x03ff0000)>>16;
@@ -1230,8 +1213,6 @@ VIDEO_UPDATE(cps3)
 				UINT32 value3 =  	(cps3_spriteram[start+j+2]);
 
 
-				//UINT8* srcdata = (UINT8*)cps3_char_ram;
-				//UINT32 sourceoffset = (value1 >>14)&0x7fffff;
 				int count;
 
 				UINT32 tileno = (value1&0xfffe0000)>>17;
@@ -1257,7 +1238,6 @@ VIDEO_UPDATE(cps3)
 
 				if (ysize2==0)
 				{
-				//	printf("invalid sprite ysize of 0 tiles\n");
 					continue;
 				}
 
@@ -1277,9 +1257,7 @@ VIDEO_UPDATE(cps3)
 					startline &=0x3ff;
 					endline &=0x3ff;
 
-					//printf("tilemap draw %01x %02x %02x %02x\n",tilemapnum, value2, height, regs[0]&0x000003ff );
 
-					//printf("tilemap draw %01x %d %d\n",tilemapnum, startline, endline );
 	
 
 					/* Urgh, the startline / endline seem to be direct screen co-ordinates regardless of fullscreen zoom
@@ -1396,7 +1374,6 @@ VIDEO_UPDATE(cps3)
 					}
 	//              */
 
-				//  printf("cell %08x %08x %08x\n",value1, value2, value3);
 				}
 			}
 		}
@@ -1510,7 +1487,6 @@ WRITE32_HANDLER( cps3_ram_w )
 
 static offs_t cps3_opbase_handler(offs_t address)
 {
-//  if(DEBUG_PRINTF) printf("address %04x\n",address);
 
 	/* BIOS ROM */
 	if (address < 0x80000)
@@ -1531,7 +1507,6 @@ static offs_t cps3_opbase_handler(offs_t address)
 	}
 	else if (address >= 0xc0000000 && address <= 0xc00003ff)
 	{
-//      opcode_base = (void*)cps3_ram_decrypted;
 		opcode_base = (UINT8*)cps3_ram_decrypted-0xc0000000;
 		opcode_arg_base = (UINT8*)cps3_ram-0xc0000000;
 		return ~0;
@@ -1667,22 +1642,18 @@ UINT32 cps3_flashmain_r(int base, UINT32 offset, UINT32 mem_mask)
 
 	if (!(mem_mask & 0xff000000))	// Flash 1
 	{
-//      logerror("read flash chip %d addr %02x\n", base+0, offset*4 );
 		result |= (intelflash_read(base+0, offset)<<24);
 	}
 	if (!(mem_mask & 0x00ff0000))	// Flash 1
 	{
-//      logerror("read flash chip %d addr %02x\n", base+1, offset*4 );
 		result |= (intelflash_read(base+1, offset)<<16);
 	}
 	if (!(mem_mask & 0x0000ff00))	// Flash 1
 	{
-//      logerror("read flash chip %d addr %02x\n", base+2, offset*4 );
 		result |= (intelflash_read(base+2, offset)<<8);
 	}
 	if (!(mem_mask & 0x000000ff))	// Flash 1
 	{
-//      logerror("read flash chip %d addr %02x\n", base+3, offset*4 );
 		result |= (intelflash_read(base+3, offset)<<0);
 	}
 
@@ -1806,13 +1777,11 @@ READ32_HANDLER( cps3_eeprom_r )
 		if (ACCESSING_MSB32) return 0;
 		else
 		{
-			//if(DEBUG_PRINTF) printf("reading %04x from eeprom\n", cps3_current_eeprom_read);
 			return cps3_current_eeprom_read;
 		}
 	}
 	else
 	{
-	//  if(DEBUG_PRINTF) printf("unk read eeprom addr %04x, mask %08x\n", addr, mem_mask);
 		return 0x00000000;
 	}
 	return 0x00000000;
@@ -1835,7 +1804,6 @@ WRITE32_HANDLER( cps3_eeprom_w )
 	}
 	else
 	{
-	//  if(DEBUG_PRINTF) printf("unk write eeprom addr %04x, data %08x, mask %08x\n", addr, data, mem_mask);
 	}
 
 }
@@ -1851,7 +1819,6 @@ WRITE32_HANDLER( cps3_ss_bank_base_w )
 	// used to display bank with 'insert coin' on during sfiii2 attract intro
 	COMBINE_DATA(&cps3_ss_bank_base);
 
-//  printf("cps3_ss_bank_base_w %08x %08x\n", data, mem_mask);
 }
 
 WRITE32_HANDLER( cps3_ss_pal_base_w )
@@ -1866,7 +1833,6 @@ WRITE32_HANDLER( cps3_ss_pal_base_w )
 	}
 	else
 	{
-	//	printf("cps3_ss_pal_base LSB32 used %04x \n", data);
 	}
 }
 
@@ -1916,7 +1882,6 @@ WRITE32_HANDLER( cps3_palettedma_w )
 			{
 				int i;
 				UINT32 dmalen = paldma_length | ((data & 0x0001) << 16);
-			//  if(DEBUG_PRINTF) printf("CPS3 pal dma start %08x (real: %08x) dest %08x fade %08x other2 %08x (length %04x)\n", paldma_source, paldma_realsource, paldma_dest, paldma_fade, paldma_other2, paldma_length);
 
 				for (i=0;i<dmalen;i++)
 				{
@@ -1948,7 +1913,6 @@ UINT32 process_byte( UINT8 real_byte, UINT32 destination, int max_length )
 {
 	UINT8* dest       = (UINT8*)cps3_char_ram;
 
-	//printf("process byte for destination %08x\n", destination);
 
 	destination&=0x7fffff;
 
@@ -1956,17 +1920,14 @@ UINT32 process_byte( UINT8 real_byte, UINT32 destination, int max_length )
 	{
 		int tranfercount = 0;
 
-		//printf("Set RLE Mode\n");
 		cps3_rle_length = (real_byte&0x3f)+1;
 
-		//printf("RLE Operation (length %08x\n", cps3_rle_length );
 
 		while (cps3_rle_length)
 		{
 			dest[((destination+tranfercount)&0x7fffff)^3] = (last_normal_byte&0x3f);
 			cps3_char_ram_dirty[((destination+tranfercount)&0x7fffff)/0x100] = 1;
 			cps3_char_ram_is_dirty = 1;
-			//printf("RLE WRite Byte %08x, %02x\n", destination+tranfercount, real_byte);
 
 			tranfercount++;
 			cps3_rle_length--;
@@ -1980,7 +1941,6 @@ UINT32 process_byte( UINT8 real_byte, UINT32 destination, int max_length )
 	}
 	else
 	{
-		//printf("Write Normal Data\n");
 		dest[(destination&0x7fffff)^3] = real_byte;
 		last_normal_byte = real_byte;
 		cps3_char_ram_dirty[(destination&0x7fffff)/0x100] = 1;
@@ -2121,7 +2081,6 @@ void cps3_process_character_dma(UINT32 address)
 {
 	int i;
 
-	//printf("charDMA start:\n");
 
 	for (i=0;i<0x1000;i+=3)
 	{
@@ -2135,7 +2094,6 @@ void cps3_process_character_dma(UINT32 address)
 		/* 0x01000000 is the end of list marker, 0x13131313 is our default fill */
 		if ((dat1==0x01000000) || (dat1==0x13131313)) break;
 
-        //printf("%08x %08x %08x real_source %08x (rom %d offset %08x) real_destination %08x, real_length %08x\n", dat1, dat2, dat3, real_source, real_source/0x800000, real_source%0x800000, real_destination, real_length);
 
 		if  ( (dat1&0x00e00000) ==0x00800000 )
 		{
@@ -2175,7 +2133,6 @@ WRITE32_HANDLER( cps3_characterdma_w )
 
 	if (offset==0)
 	{
-		//COMBINE_DATA(&chardma_source);
 		if (ACCESSING_LSB32)
 		{
 			chardma_source = data & 0x0000ffff;
@@ -2196,7 +2153,6 @@ WRITE32_HANDLER( cps3_characterdma_w )
 				UINT32 list_address;
 				list_address = (chardma_source | ((chardma_other&0x003f0000)));
 
-				//printf("chardma_w activated %08x %08x (address = cram %08x)\n", chardma_source, chardma_other, list_address*4 );
 				cps3_process_character_dma(list_address);
 			}
 			else
@@ -2238,7 +2194,6 @@ READ32_HANDLER( cps3_colourram_r )
 
 WRITE32_HANDLER( cps3_colourram_w )
 {
-//	COMBINE_DATA(&cps3_colourram[offset]);
 
 	if (ACCESSING_MSB32)
 	{
@@ -2437,10 +2392,9 @@ mame_timer* fastboot_timer;
 
 static void fastboot_timer_callback(int num)
 {
-	UINT32 *rom =  (UINT32*)decrypted_gamerom;//memory_region ( REGION_USER4 );
+	UINT32 *rom =  (UINT32*)decrypted_gamerom;
 	if (cps3_isSpecial) rom = (UINT32*)memory_region(REGION_USER4);
 
-//  printf("fastboot callback %08x %08x", rom[0], rom[1]);
 	cpunum_set_reg(0,SH2_PC, rom[0]);
 	cpunum_set_reg(0,SH2_R15, rom[1]);
 	cpunum_set_reg(0,SH2_VBR, 0x6000000);
@@ -2463,7 +2417,6 @@ MACHINE_RESET(cps3_reset)
 	fastboot_timer = timer_alloc(fastboot_timer_callback);
 	cps3_dma10_timer = timer_alloc(cps3_dma10_timer_callback);
 	cps3_dma10_pending = 0;
-//  printf("reset\n");
 	timer_adjust(fastboot_timer,  TIME_NOW, 0, 0);
 
 	if (dip)
@@ -3196,7 +3149,6 @@ static const struct cps3_speedups speedup_table[] =
 
 READ32_HANDLER(cps3_speedup_r)
 {
-//	printf("speedup read %08x %d\n",activecpu_get_pc(), cpu_getexecutingcpu());
 	if (cpu_getexecutingcpu()>=0) // prevent cheat search crash..
 		if (activecpu_get_pc()==cps3_speedup_code_address) {cpu_spinuntil_int();return cps3_mainram[cps3_speedup_ram_address/4];}
 	
@@ -3223,7 +3175,6 @@ DRIVER_INIT( cps3_speedups )
 		++k;
 	}
 
-	//printf("speedup %08x %08x\n",cps3_speedup_ram_address,cps3_speedup_code_address);
 
 	if (cps3_speedup_code_address!=0) memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, cps3_speedup_ram_address+0x02000000, cps3_speedup_ram_address+0x02000003, 0, 0, cps3_speedup_r );
 }
@@ -3335,9 +3286,6 @@ DRIVER_INIT( sfiii4n )
 
 DRIVER_INIT( sfiii2 )
 {
-//  UINT32 *rom =  (UINT32*)memory_region ( REGION_USER1 );
-//  rom[0x1fec8/4]^=0x00000002; // region hack
-//  rom[0x1fecc/4]^=0x01000000; //  nocd hack
 
 	init_cps3crpt();
 	init_cps3_speedups();

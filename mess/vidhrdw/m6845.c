@@ -151,8 +151,6 @@ void crtc6845_register_w(int offset, int data)
 	{
 		case 0:
                         R0_horizontal_total=data & 0x0ff;
-//                        crtc6845_recalc_cycles_to_vsync_end();
-  //                      crtc6845_recalc_cycles_to_vsync_start();
 			break;
 		case 1:
                         R1_horizontal_displayed=data & 0x0ff;
@@ -172,19 +170,16 @@ void crtc6845_register_w(int offset, int data)
 
                         crtc.horizontal_sync_width = data & 0x0f;
 
-    //                                            crtc6845_recalc_cycles_to_vsync_end();
 				}
                 break;
 
         case 4:
                         R4_vertical_total=data&0x7f;
-          //              crtc6845_recalc_cycles_to_vsync_start();
 			break;
 		case 5:
 			R5_vertical_total_adjust=data&0x1f;
 
 
-        //                crtc6845_recalc_cycles_to_vsync_start();
 
 			break;
 		case 6:
@@ -192,7 +187,6 @@ void crtc6845_register_w(int offset, int data)
 			break;
 		case 7:
 			R7_vertical_sync_position=data&0x7f;
-      //                  crtc6845_recalc_cycles_to_vsync_start();
 			break;
 		case 8:
 			R8_interlace_display_enabled=data&0xf3;
@@ -200,7 +194,6 @@ void crtc6845_register_w(int offset, int data)
 			break;
 		case 9:
 			R9_scan_lines_per_character=data&0x1f;
-            //            crtc6845_recalc_cycles_to_vsync_start();
 			break;
 		case 10:
 			R10_cursor_start=data&0x7f;
@@ -379,10 +372,8 @@ void crtc6845_frameclock(void)
 void crtc6845_clock(void)
 {
 	/* KT - I think the compiler might generate shit code when using "%" operator! */
-	/*crtc.Memory_Address=(crtc.Memory_Address+1)%0x4000;*/
 	crtc.Memory_Address=(crtc.Memory_Address+1)&0x03fff;
 
-	/*crtc.Horizontal_Counter=(crtc.Horizontal_Counter+1)%256;*/
 	crtc.Horizontal_Counter=(crtc.Horizontal_Counter+1)&0x0ff;
 
 	if (crtc.Horizontal_Counter_Reset)
@@ -396,7 +387,6 @@ void crtc6845_clock(void)
 		crtc.Memory_Address=crtc.Memory_Address_of_this_Character_Row;
 
 		/* Vertical clock pulse (R0 CO out) */
-		/*crtc.Scan_Line_Counter=(crtc.Scan_Line_Counter+crtc.scan_lines_increment)%32;*/
 		crtc.Scan_Line_Counter=(crtc.Scan_Line_Counter+crtc.scan_lines_increment)&0x01f;
 
 	if (crtc.Vertical_Total_Adjust_Active)
@@ -420,7 +410,6 @@ void crtc6845_clock(void)
 			crtc.Memory_Address=(crtc.Memory_Address_of_this_Character_Row=crtc.Memory_Address_of_next_Character_Row);
 
 			/* Character row clock pulse (R9 CO out) */
-/*			crtc.Character_Row_Counter=(crtc.Character_Row_Counter+1)%128;*/
 			crtc.Character_Row_Counter=(crtc.Character_Row_Counter+1)&0x07f;
 			if (crtc.Character_Row_Counter_Reset)
 			{
@@ -433,7 +422,6 @@ void crtc6845_clock(void)
 				if (R5_vertical_total_adjust!=0)
 				{
 					/* it's active */
-					//crtc.Vertical_Adjust_Done = TRUE;
 
 					crtc.Vertical_Total_Adjust_Active = TRUE;
 					crtc.Vertical_Total_Adjust_Counter = 0;
@@ -494,10 +482,6 @@ void crtc6845_clock(void)
 				/* not active, clear counter and restart frame */
 				crtc.Vertical_Total_Adjust_Active = False;
 				crtc.Vertical_Total_Adjust_Counter = 0;
-	//			/* cause a scan-line counter reset, and a character row counter reset.
-	//			i.e. restart frame */
-	//			crtc.Scan_Line_Counter_Reset = TRUE;
-	//			crtc.Character_Row_Counter_Reset = TRUE;
 
 				// KT this caused problems when R7 == 0 and R5 was set!
 				crtc6845_restart_frame();

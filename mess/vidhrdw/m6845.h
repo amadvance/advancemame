@@ -85,8 +85,6 @@ typedef struct crtc6845_state
 	int Display_Disable_Delay;
 
 	int	Vertical_Adjust_Done;
-//	int cycles_to_vsync_start;
-//	int cycles_to_vsync_end;
 } crtc6845_state;
 
 /* set up the local copy of the 6845 external procedure calls */

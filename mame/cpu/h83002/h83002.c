@@ -478,7 +478,6 @@ static int h8_execute(int cycles)
 		CALL_MAME_DEBUG;
 #endif
 		opcode = cpu_readop16(h8.pc);
-//      printf("[%06x]: %04x => %x\n", h8.pc, opcode, (opcode>>12)&0xf);
 		h8.pc += 2;
 
 		switch((opcode>>12) & 0xf)
@@ -1313,7 +1312,6 @@ static void h8_group1(UINT16 opcode)
 	case 0xA:
 		if(opcode&0x80)
 		{
-			//logerror("H8/3002: Unk. group 1 A %x\n", opcode);
 
 			// sub.l rs,rd
 			dstreg = opcode & 0x7;
@@ -2323,7 +2321,6 @@ static UINT16 h8_sub16(UINT16 src, UINT16 dst)
 	h8.h8nflag = (res>>15) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>15) & 1;
 	h8.h8cflag = (res >> 16) & 1;
-	//  h8.h8hflag = (res>>28) & 1;
 
 	// zflag
 	if((res&0xffff)==0)
@@ -2349,7 +2346,6 @@ static UINT32 h8_sub32(UINT32 src, UINT32 dst)
 	h8.h8nflag = (res>>31) & 1;
 	h8.h8vflag = (((src^dst) & (res^dst))>>31) & 1;
 	h8.h8cflag = (res >> 32) & 1;
-	//  h8.h8hflag = (res>>28) & 1;
 
 	// zflag
 	if((res&0xffffffff)==0)

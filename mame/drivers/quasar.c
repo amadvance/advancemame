@@ -181,7 +181,6 @@ WRITE8_HANDLER( quasar_bullet_w )
 
 static int Quasar_T1=0;
 static int Quasar_Command=0;
-//static int sh_page=0;
 
 WRITE8_HANDLER( quasar_sh_command_w )
 {

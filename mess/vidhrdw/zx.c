@@ -53,7 +53,6 @@ void zx_ula_bkgnd(int color)
 
 		new_y = cpu_getscanline();
 		new_x = cpu_gethorzbeampos();
-/*		logerror("zx_ula_bkgnd: %3d,%3d - %3d,%3d\n", old_x, old_y, new_x, new_y);*/
 		y = old_y;
 		for (;;)
 		{

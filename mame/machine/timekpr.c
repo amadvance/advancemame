@@ -363,7 +363,6 @@ static UINT8 timekeeper_read( UINT32 chip, offs_t offset )
 	c = &timekeeper[ chip ];
 
 	data = c->data[ offset ];
-//  logerror( "%08x: timekeeper_read( %d, %04x ) %02x\n", activecpu_get_pc(), chip, offset, data );
 	return data;
 }
 
@@ -399,7 +398,6 @@ static void timekeeper_write( UINT32 chip, offs_t offset, UINT8 data )
 		data &= ~FLAGS_BL;
 	}
 
-//  logerror( "%08x: timekeeper_write( %d, %04x, %02x )\n", activecpu_get_pc(), chip, offset, data );
 	c->data[ offset ] = data;
 }
 

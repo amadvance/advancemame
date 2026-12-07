@@ -327,7 +327,6 @@ INLINE void COPS_send_data_if_possible(void)
 {
 	if ((! hold_COPS_data) && fifo_size && (! COPS_Ready))
 	{
-		/*logerror("Pushing one byte of data to VIA\n");*/
 
 		via_set_input_a(0, fifo_data[fifo_head]);	/* output data */
 		if (fifo_head == mouse_data_offset)
@@ -352,7 +351,6 @@ static void COPS_queue_data(UINT8 *data, int len)
 	}
 
 	{
-		/*logerror("Adding %d bytes of data to FIFO\n", len);*/
 
 		while (len--)
 		{
@@ -361,7 +359,6 @@ static void COPS_queue_data(UINT8 *data, int len)
 			fifo_size++;
 		}
 
-		/*logerror("COPS_queue_data : trying to send data to VIA\n");*/
 		COPS_send_data_if_possible();
 	}
 }
@@ -389,7 +386,6 @@ static void scan_keyboard( void )
 
 			if (keybuf != key_matrix[i])
 			{	/* if state has changed, find first bit which has changed */
-				/*logerror("keyboard state changed, %d %X\n", i, keybuf);*/
 
 				for (j=0; j<16; j++)
 				{
@@ -471,7 +467,6 @@ static void handle_mouse(int unused)
 			}
 
 			{
-				/*logerror("Adding 3 bytes of mouse data to FIFO\n");*/
 
 				fifo_data[fifo_tail] = 0;
 				mouse_data_offset = fifo_tail = (fifo_tail+1) & 0x7;
@@ -481,7 +476,6 @@ static void handle_mouse(int unused)
 				fifo_tail = (fifo_tail+1) & 0x7;
 				fifo_size += 3;
 
-				/*logerror("handle_mouse : trying to send data to VIA\n");*/
 				COPS_send_data_if_possible();
 			}
 			/* else, mouse data is lost forever (correct ??) */
@@ -496,7 +490,6 @@ static void read_COPS_command(int unused)
 
 	COPS_Ready = FALSE;
 
-	/*logerror("read_COPS_command : trying to send data to VIA\n");*/
 	COPS_send_data_if_possible();
 
 	/* some pull-ups allow the COPS to read 1s when the VIA port is not set as output */
@@ -742,9 +735,7 @@ static WRITE8_HANDLER(COPS_via_out_ca2)
 {
 	hold_COPS_data = data;
 
-	/*logerror("COPS CA2 line state : %d\n", val);*/
 
-	/*logerror("COPS_via_out_ca2 : trying to send data to VIA\n");*/
 	COPS_send_data_if_possible();
 }
 
@@ -794,7 +785,6 @@ static WRITE8_HANDLER(COPS_via_out_b)
 		{
 			COPS_force_unplug = TRUE;
 			unplug_keyboard();
-			//reset_COPS();
 		}
 	}
 }
@@ -895,7 +885,6 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 	int the_seg = seg;
 
 	address &= 0xffffff;
-	/*logerror("logical address%lX\n", address);*/
 
 
 	if (setup)
@@ -916,7 +905,6 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 				opcode_base = opcode_arg_base = lisa_rom_ptr - (address & 0xffc000);
 				opcode_memory_min = (address & 0xffc000);
 				opcode_memory_max = (address & 0xffc000) + 0x003fff;
-				/*logerror("ROM (setup mode)\n");*/
 			}
 
 			return -1;
@@ -948,7 +936,6 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 			opcode_base = opcode_arg_base = lisa_ram_ptr + mapped_address - address;
 			opcode_memory_min = (address & 0xffc000);
 			opcode_memory_max = (address & 0xffc000) + 0x003fff;
-			/*logerror("RAM\n");*/
 			break;
 
 		case RAM_stack_r:
@@ -964,13 +951,11 @@ static OPBASE_HANDLER (lisa_OPbaseoverride)
 			opcode_base = opcode_arg_base = lisa_rom_ptr + (mapped_address & 0x003fff) - address;
 			opcode_memory_min = (address & 0xffc000);
 			opcode_memory_max = (address & 0xffc000) + 0x003fff;
-			/*logerror("ROM\n");*/
 			break;
 		}
 	}
 
 
-	/*logerror("resulting offset%lX\n", answer);*/
 
 	return -1;
 }
@@ -1024,14 +1009,6 @@ NVRAM_HANDLER(lisa)
 
 }
 
-/*void init_lisa1(void)
-{
-	lisa_model = lisa1;
-	lisa_features.has_fast_timers = 0;
-	lisa_features.floppy_hardware = twiggy;
-	lisa_features.has_double_sided_floppy = 1;
-	lisa_features.has_mac_xl_video = 0;
-}*/
 
 void init_lisa2(void)
 {
@@ -1063,7 +1040,6 @@ void init_mac_xl(void)
 static void lisa2_set_iwm_enable_lines(int enable_mask)
 {
 	/* E1 & E2 is connected to the Sony SEL line (?) */
-	/*logerror("new sel line state %d\n", (enable_mask) ? 0 : 1);*/
 	sony_set_sel_line((enable_mask) ? 0 : 1);
 }
 
@@ -1261,10 +1237,10 @@ INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 	switch ((offset & 0x000E) >> 1)
 	{
 	case 0:
-		/*stop = offset & 1;*/	/* stop/run motor pulse generation */
+	/* stop/run motor pulse generation */
 		break;
 	case 2:
-		/*MT0 = offset & 1;*/	/* ???? */
+	/* ???? */
 		break;
 	case 3:
 		/* enable/disable the motor on Lisa 1 */
@@ -1286,10 +1262,10 @@ INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 			MT1 = offset & 1;*/
 		break;
 	case 4:
-		/*DIS = offset & 1;*/	/* forbids access from the 68000 to our RAM */
+	/* forbids access from the 68000 to our RAM */
 		break;
 	case 5:
-		/*HDS = offset & 1;*/		/* head select (-> disk side) on twiggy */
+		/* head select (-> disk side) on twiggy */
 		/*if (lisa_features.floppy_hardware == twiggy)
 			twiggy_set_head_line(offset & 1);
 		else*/ if (lisa_features.floppy_hardware == sony_lisa210)
@@ -1428,7 +1404,6 @@ READ16_HANDLER ( lisa_r )
 	int segment = (offset >> 16) & 0x7f;
 
 
-	/*logerror("read, logical address%lX\n", offset);*/
 
 	if (setup)
 	{	/* special setup mode */
@@ -1440,23 +1415,19 @@ READ16_HANDLER ( lisa_r )
 		{
 			if (offset & 0x004000)
 			{	/* read MMU register */
-				/*logerror("read from segment registers (%X:%X) ", the_seg, segment);*/
 				if (offset & 0x000004)
 				{	/* sorg register */
 					answer = real_mmu_regs[the_seg][segment].sorg;
-					/*logerror("sorg, data = %X\n", answer);*/
 				}
 				else
 				{	/* slim register */
 					answer = real_mmu_regs[the_seg][segment].slim;
-					/*logerror("slim, data = %X\n", answer);*/
 				}
 			}
 			else
 			{	/* system ROMs */
 				answer = ((UINT16*)lisa_rom_ptr)[offset & 0x001fff];
 
-				/*logerror("dst address in ROM (setup mode)\n");*/
 			}
 
 			return answer;
@@ -1474,8 +1445,6 @@ READ16_HANDLER ( lisa_r )
 		/* add revelant origin -> address */
 		offs_t address = (mmu_regs[the_seg][segment].sorg + seg_offset) & 0x1fffff;
 
-		/*logerror("read, logical address%lX\n", offset);
-		logerror("physical address%lX\n", address);*/
 
 		switch (mmu_regs[the_seg][segment].type)
 		{
@@ -1574,13 +1543,11 @@ READ16_HANDLER ( lisa_r )
 
 				answer = videoROM_ptr[videoROM_address] << 8;
 
-				/*logerror("%X %X\n", videoROM_address, answer);*/
 			}
 			break;
 		}
 	}
 
-	/*logerror("result %X\n", answer);*/
 
 	return answer;
 }
@@ -1604,51 +1571,40 @@ WRITE16_HANDLER ( lisa_w )
 		{
 			if (offset & 0x004000)
 			{	/* write to MMU register */
-				/*logerror("write to segment registers (%X:%X) ", the_seg, segment);*/
 				if (offset & 0x000004)
 				{	/* sorg register */
-					/*logerror("sorg, data = %X\n", data);*/
 					real_mmu_regs[the_seg][segment].sorg = data;
 					mmu_regs[the_seg][segment].sorg = (data & 0x0fff) << 9;
 				}
 				else
 				{	/* slim register */
-					/*logerror("slim, data = %X\n", data);*/
 					real_mmu_regs[the_seg][segment].slim = data;
 					mmu_regs[the_seg][segment].slim = (~ (data << 9)) & 0x01ffff;
 					switch ((data & 0x0f00) >> 8)
 					{
 					case 0x4:
-						/*logerror("type : RAM stack r\n");*/
 						mmu_regs[the_seg][segment].type = RAM_stack_r;
 						break;
 					case 0x5:
-						/*logerror("type : RAM r\n");*/
 						mmu_regs[the_seg][segment].type = RAM_r;
 						break;
 					case 0x6:
-						/*logerror("type : RAM stack rw\n");*/
 						mmu_regs[the_seg][segment].type = RAM_stack_rw;
 						break;
 					case 0x7:
-						/*logerror("type : RAM rw\n");*/
 						mmu_regs[the_seg][segment].type = RAM_rw;
 						break;
 					case 0x8:
 					case 0x9:	/* not documented, but used by ROMs (?) */
-						/*logerror("type : I/O\n");*/
 						mmu_regs[the_seg][segment].type = IO;
 						break;
 					case 0xC:
-						/*logerror("type : invalid\n");*/
 						mmu_regs[the_seg][segment].type = invalid;
 						break;
 					case 0xF:
-						/*logerror("type : special I/O\n");*/
 						mmu_regs[the_seg][segment].type = special_IO;
 						break;
 					default:	/* "unpredictable results" */
-						/*logerror("type : unknown\n");*/
 						mmu_regs[the_seg][segment].type = invalid;
 						break;
 					}
@@ -1808,19 +1764,15 @@ INLINE void cpu_board_control_access(offs_t offset)
 		diag2 = FALSE;
 		break;
 	case 0x000A:	/* SEG1 Context Selection bit SET */
-		/*logerror("seg bit 0 set\n");*/
 		seg |= 1;
 		break;
 	case 0x0008:	/* SEG1 Context Selection bit RESET */
-		/*logerror("seg bit 0 clear\n");*/
 		seg &= ~1;
 		break;
 	case 0x000E:	/* SEG2 Context Selection bit SET */
-		/*logerror("seg bit 1 set\n");*/
 		seg |= 2;
 		break;
 	case 0x000C:	/* SEG2 Context Selection bit RESET */
-		/*logerror("seg bit 1 clear\n");*/
 		seg &= ~2;
 		break;
 	case 0x0010:	/* SETUP register SET */
@@ -2013,7 +1965,6 @@ static WRITE16_HANDLER ( lisa_IO_w )
 			break;
 
 		case 0x1:	/* Video Address Latch */
-			/*logerror("video address latch write offs=%X, data=%X\n", offset, data);*/
 			COMBINE_DATA(& video_address_latch);
 			videoram_ptr = ((UINT16 *)lisa_ram_ptr) + ((video_address_latch << 6) & 0xfc000);
 			/*logerror("video address latch %X -> base address %X\n", video_address_latch,

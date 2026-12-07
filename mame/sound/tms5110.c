@@ -340,7 +340,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             /* if the old frame was a stop frame, exit and do not process any more frames */
             if (tms->old_energy == energytable[15])
             {
-                /*if (DEBUG_5110) logerror("processing frame: stop frame\n");*/
                 tms->target_energy = tms->current_energy = 0;
                 tms->speaking_now = tms->talk_status = 0;
                 tms->interp_count = tms->sample_count = tms->pitch_count = 0;
@@ -362,7 +361,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             /* is this the stop (ramp down) frame? */
             if (tms->new_energy == energytable[15])
             {
-                /*logerror("processing frame: ramp down\n");*/
                 tms->target_energy = 0;
                 tms->target_pitch = tms->old_pitch;
                 for (i = 0; i < 10; i++)
@@ -375,7 +373,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
                    i.e. we should NOT interpolate them slowly in.
                 */
 
-                /*logerror("processing non-zero energy frame after zero-energy frame\n");*/
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
                 for (i = 0; i < 10; i++)
@@ -386,7 +383,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
                 /* if so, then the new parameters should become our current and target parameters immediately,
                    i.e. we should NOT interpolate them slowly in.
                 */
-                /*if (DEBUG_5110) logerror("processing frame: UNVOICED->VOICED frame change\n");*/
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
                 for (i = 0; i < 10; i++)
@@ -397,7 +393,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
                 /* if so, then the new parameters should become our current and target parameters immediately,
                    i.e. we should NOT interpolate them slowly in.
                 */
-                /*if (DEBUG_5110) logerror("processing frame: VOICED->UNVOICED frame change\n");*/
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->current_pitch = tms->new_pitch;
                 for (i = 0; i < 10; i++)
@@ -405,9 +400,6 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
             }
             else
             {
-                /*logerror("processing frame: Normal\n");*/
-                /*logerror("*** Energy = %d\n",current_energy);*/
-                /*logerror("proc: %d %d\n",last_fbuf_head,fbuf_head);*/
 
                 tms->target_energy = tms->new_energy;
                 tms->target_pitch = tms->new_pitch;
@@ -418,13 +410,11 @@ void tms5110_process(void *chip, INT16 *buffer, unsigned int size)
         else if (tms->interp_count == 0)
         {
             /* interpolate (update) values based on step values */
-            /*logerror("\n");*/
 
             interp_period = tms->sample_count / 25;
             tms->current_energy += (tms->target_energy - tms->current_energy) / interp_coeff[interp_period];
             tms->current_pitch += (tms->target_pitch - tms->current_pitch) / interp_coeff[interp_period];
 
-            /*logerror("*** Energy = %d\n",current_energy);*/
 
             for (i = 0; i < 10; i++)
             {
@@ -625,7 +615,6 @@ static void parse_frame(struct tms5110 *tms)
         {
             if (DEBUG_5110) logerror("  (4-bit energy=%d STOP frame)\n",tms->new_energy);
             tms->fifo_head = tms->fifo_tail = tms->fifo_count = 0;
-            //speaking_now = talk_status = 0;
         }
         return;
     }

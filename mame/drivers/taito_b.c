@@ -368,12 +368,10 @@ static WRITE16_HANDLER( gain_control_w )
 		if (offset==0)
 		{
 			MB87078_data_w(0, data>>8, 0);
-            //logerror("MB87078 dsel=0 data=%4x\n",data);
 		}
 		else
 		{
 			MB87078_data_w(0, data>>8, 1);
-            //logerror("MB87078 dsel=1 data=%4x\n",data);
 		}
 	}
 }
@@ -2629,7 +2627,6 @@ static void mb87078_gain_changed(int channel, int percent)
 		sndti_set_output_gain(type, 0, 0, percent / 100.0);
 		sndti_set_output_gain(type, 1, 0, percent / 100.0);
 		sndti_set_output_gain(type, 2, 0, percent / 100.0);
-		//ui_popup("MB87078 gain ch#%i percent=%i",channel,percent);
 	}
 }
 
@@ -2642,13 +2639,6 @@ static struct MB87078interface mb87078_interface =
 static MACHINE_RESET( mb87078 )
 {
 	MB87078_start(0, &mb87078_interface); /*chip #0*/
-/*
-    {
-        int i;
-        for (i=0; i<6; i++)
-            logerror("SOUND Chan#%i name=%s\n", i, mixer_get_name(i) );
-    }
-*/
 }
 
 

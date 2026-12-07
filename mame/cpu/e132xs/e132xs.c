@@ -817,38 +817,6 @@ static void hyperstone_timer(int num)
 
 static UINT32 get_global_register(UINT8 code)
 {
-/*
-    if( code >= 16 )
-    {
-        switch( code )
-        {
-        case 16:
-        case 17:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-            printf("read _Reserved_ Global Register %d @ %08X\n",code,PC);
-            break;
-
-        case BCR_REGISTER:
-            printf("read write-only BCR register @ %08X\n",PC);
-            return 0;
-
-        case TPR_REGISTER:
-            printf("read write-only TPR register @ %08X\n",PC);
-            return 0;
-
-        case FCR_REGISTER:
-            printf("read write-only FCR register @ %08X\n",PC);
-            return 0;
-
-        case MCR_REGISTER:
-            printf("read write-only MCR register @ %08X\n",PC);
-            return 0;
-        }
-    }
-*/
 	return hyperstone.global_regs[code];
 }
 
@@ -886,35 +854,6 @@ static void set_global_register(UINT8 code, UINT32 val)
 			case 19:
 				SET_UB(val);
 				break;
-/*
-            case ISR_REGISTER:
-                printf("written %08X to read-only ISR register\n",val);
-                break;
-
-            case 22:
-//              printf("written %08X to TCR register\n",val);
-                break;
-
-            case 23:
-//              printf("written %08X to TR register\n",val);
-                break;
-
-            case 24:
-//              printf("written %08X to WCR register\n",val);
-                break;
-
-            case 16:
-            case 17:
-            case 28:
-            case 29:
-            case 30:
-            case 31:
-                printf("written %08X to _Reserved_ Global Register %d\n",val,code);
-                break;
-
-            case BCR_REGISTER:
-                break;
-*/
 			case TPR_REGISTER:
 
 				hyperstone.n = (val & 0xff0000) >> 16;
@@ -931,25 +870,6 @@ static void set_global_register(UINT8 code, UINT32 val)
 				}
 
 				break;
-/*
-            case FCR_REGISTER:
-                switch((val & 0x3000)>>12)
-                {
-                case 0:
-                    printf("IO3 interrupt mode\n");
-                    break;
-                case 1:
-                    printf("IO3 timing mode\n");
-                    break;
-                case 2:
-                    printf("watchdog mode\n");
-                    break;
-                case 3:
-                    // IO3 standard mode
-                    break;
-                }
-                break;
-*/
 			case MCR_REGISTER:
 				// bits 14..12 EntryTableMap
 				hyperstone_set_trap_entry((val & 0x7000) >> 12);
@@ -1548,12 +1468,6 @@ static void decode_registers(void)
 			check_delay_PC();
 
 		break;
-/*
-        // RESERVED
-        case 0x8c: case 0x8d:
-        case 0xac: case 0xad: case 0xae: case 0xaf:
-            break;
-*/
 	}
 }
 
@@ -1744,23 +1658,6 @@ static void set_irq_line(int irqline, int state)
 			case 7:	 if( !(FCR&(1<<23)) ) execint=1; //  timer
 				break;
 		}
-/*
-        if( (FCR&(1<<6)) && (!(FCR&(1<<4))) ) printf("IO2 en\n"); // IO2
-
-        if( (FCR&(1<<2)) && (!(FCR&(1<<0))) ) printf("IO1 en\n"); // IO1
-
-        if( !(FCR&(1<<31)) ) printf("int4 en\n"); //  int 4
-
-        if( !(FCR&(1<<30)) ) printf("int3 en\n"); //  int 3
-
-        if( !(FCR&(1<<29)) ) printf("int2 en\n"); //  int 2
-
-        if( !(FCR&(1<<28)) ) printf("int1 en\n"); //  int 1
-
-        if( (FCR&(1<<10)) && (!(FCR&(1<<8))) ) printf("IO3 en\n"); // IO3
-
-      //  if( !(FCR&(1<<23)) ) printf("timer irq!\n"); //  timer
-*/
 		if(execint)
 		{
 			execute_int(get_trap_addr(irqline + 48));
@@ -2527,10 +2424,6 @@ static void hyperstone_addc(void)
 		//CHECK_VADD1: V = (DREG == 0x7FFF) && (C == 1);
 		//OVERFLOW = CHECK_VADD1(DREG, C, DREG+C) | CHECK_VADD(SREG, DREG+C, SREG+DREG+C)
 		/* check if DREG + GET_C overflows */
-//      if( (DREG == 0x7FFFFFFF) && (GET_C == 1) )
-//          SET_V(1);
-//      else
-//          CHECK_VADD(SREG,DREG + GET_C,tmp);
 
 		CHECK_VADD3(SREG,DREG,GET_C,tmp);
 	}
@@ -3193,12 +3086,6 @@ static void hyperstone_ldxx1(void)
 				{
 					load |= (load & 0x8000) ? 0xffff0000 : 0;
 				}
-				/*
-                else          // LDHU.A
-                {
-                    // nothing more
-                }
-                */
 
 				SET_SREG(load);
 
@@ -3267,12 +3154,6 @@ static void hyperstone_ldxx1(void)
 				{
 					load |= (load & 0x8000) ? 0xffff0000 : 0;
 				}
-				/*
-                else          // LDHU.D
-                {
-                    // nothing more
-                }
-                */
 
 				SET_SREG(load);
 
@@ -3368,12 +3249,6 @@ static void hyperstone_ldxx2(void)
 					if(SAME_SRC_DST)
 						ui_popup("LDHS.N denoted same regs @ %08X",PPC);
 				}
-				/*
-                else          // LDHU.N
-                {
-                    // nothing more
-                }
-                */
 
 				SET_SREG(load);
 
@@ -3465,16 +3340,6 @@ static void hyperstone_stxx1(void)
 
 				WRITE_HW(EXTRA_S & ~1, SREG & 0xffff);
 
-				/*
-                if( EXTRA_S & 1 ) // STHS.A
-                {
-                    // TODO: missing trap on range error
-                }
-                else          // STHU.A
-                {
-                    // nothing more
-                }
-                */
 
 				break;
 
@@ -3527,16 +3392,6 @@ static void hyperstone_stxx1(void)
 
 				WRITE_HW(DREG + (EXTRA_S & ~1), SREG & 0xffff);
 
-				/*
-                if( EXTRA_S & 1 ) // STHS.D
-                {
-                    // TODO: missing trap on range error
-                }
-                else          // STHU.D
-                {
-                    // nothing more
-                }
-                */
 
 				break;
 
@@ -3605,16 +3460,6 @@ static void hyperstone_stxx2(void)
 				WRITE_HW(DREG, SREG & 0xffff);
 				SET_DREG(DREG + (EXTRA_S & ~1));
 
-				/*
-                if( EXTRA_S & 1 ) // STHS.N
-                {
-                    // TODO: missing trap on range error
-                }
-                else          // STHU.N
-                {
-                    // nothing more
-                }
-                */
 
 				break;
 

@@ -601,7 +601,6 @@ static int fileselect(int selected, const char *default_selection)
 					break;
 
 				case FILESELECT_DIRECTORY:
-					/*	fs_chdir(fs_item[sel]); */
 					osd_change_directory(fs_item[sel].text);
 					fs_free();
 
@@ -609,7 +608,6 @@ static int fileselect(int selected, const char *default_selection)
 					break;
 
 				case FILESELECT_DEVICE:
-					/*	 fs_chdir("/"); */
 					osd_change_device(fs_item[sel].text);
 					fs_free();
 					schedule_full_refresh();

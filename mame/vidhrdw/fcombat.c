@@ -27,7 +27,6 @@ static void get_bg_tile_info(int tile_index)
 {
 	int tileno,palno;//32*16 x 32
 
-	//palno=(tile_index-(tile_index/32*16)*32*16)/32;
 
 	tileno = memory_region(REGION_USER1)[tile_index];
 	palno=((tileno>>2)&3)|((tileno>>4)&0x0c);
@@ -132,7 +131,6 @@ WRITE8_HANDLER( fcombat_videoreg_w )
 
 	/* bits 6-7 sprite lookup table bank */
 	sprite_bank = (data >> 6) & 3;
-	//ui_popup("%08x",data);
 }
 
 
@@ -147,7 +145,6 @@ VIDEO_UPDATE( fcombat )
 
 tilemap_mark_all_tiles_dirty(bgmap);
 	tilemap_draw(bitmap,cliprect,bgmap,0,0);
-	//draw_background(bitmap, cliprect);
 
 	/* draw sprites */
 	for (i = 0; i < spriteram_size; i += 4)

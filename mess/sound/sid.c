@@ -136,7 +136,6 @@ bool sidEmuReset(SID6581 *This)
 	enveEmuResetOperator( &This->optr3 );
 	This->optr3_outputmask = ~0;  /* on */
 
-//	sampleEmuReset();
 
 	This->filter.Type = (This->filter.CurType = 0);
 	This->filter.Value = 0;

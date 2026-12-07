@@ -219,7 +219,6 @@ void	hd6402_set_input(int mask, int data)
 /* transmit buffer write */
 WRITE8_HANDLER(hd6402_data_w)
 {
-//	uart.transmit_char = data;
 }
 
 /* receive buffer read */

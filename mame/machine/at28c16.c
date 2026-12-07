@@ -110,7 +110,6 @@ static UINT8 at28c16_read( UINT32 chip, offs_t offset )
 	}
 	else
 	{
-//      logerror( "at28c16_read( %04x ) data\n", offset );
 		return c->data[ offset ];
 	}
 }
@@ -132,7 +131,6 @@ static void at28c16_write( UINT32 chip, offs_t offset, UINT8 data )
 	}
 	else
 	{
-//      logerror( "at28c16_write( %d, %04x, %02x ) data\n", chip, offset, data );
 		c->data[ offset ] = data;
 	}
 }

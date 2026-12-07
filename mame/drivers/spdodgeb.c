@@ -36,7 +36,7 @@ WRITE8_HANDLER( spdodgeb_videoram_w );
 
 
 /* private globals */
-static int toggle=0;//, soundcode = 0;
+static int toggle=0;
 static int adpcm_pos[2],adpcm_end[2],adpcm_idle[2];
 /* end of private globals */
 
@@ -162,7 +162,6 @@ static void mcu63705_update_inputs(void)
 
 static READ8_HANDLER( mcu63701_r )
 {
-//  logerror("CPU #0 PC %04x: read from port %02x of 63701 data address 3801\n",activecpu_get_pc(),offset);
 
 	if (mcu63701_command == 0) return 0x6a;
 	else switch (offset)
@@ -178,7 +177,6 @@ static READ8_HANDLER( mcu63701_r )
 
 static WRITE8_HANDLER( mcu63701_w )
 {
-//  logerror("CPU #0 PC %04x: write %02x to 63701 control address 3800\n",activecpu_get_pc(),data);
 	mcu63701_command = data;
 	mcu63705_update_inputs();
 }

@@ -815,7 +815,6 @@ static void magtape_callback(int dummy)
 				{	/* end of tape -> ??? */
 					/* maybe we run past end of tape, so that tape is ejected from
 					upper reel and unit becomes unavailable??? */
-					/*image_unload(magtape.img);*/
 					/* Or do we stop at EOT mark??? */
 					magtape.state = MTS_UNSELECTING;
 					cpunum_set_reg(0, TX0_PF, cpunum_get_reg(0, TX0_PF) | PF_EOT);
@@ -960,7 +959,6 @@ static void magtape_callback(int dummy)
 			magtape.state = MTS_UNSELECTING;
 			/* we rewind at 10*read speed (I don't know the real value) */
 			timer_adjust(magtape.timer, TIME_IN_USEC(6.6)*mame_ftell(magtape.fd), 0, 0.);
-			//schedule_unselect();
 			mame_fseek(magtape.fd, 0, SEEK_END);
 			magtape.irg_pos = MTIRGP_END;
 			break;
@@ -1060,7 +1058,6 @@ void tx0_sel(void)
 	magtape.sel_pending = TRUE;
 
 	if (magtape.state == MTS_UNSELECTED)
-		//magtape_callback();
 		timer_adjust(magtape.timer, TIME_NOW, 0, 0.);
 }
 

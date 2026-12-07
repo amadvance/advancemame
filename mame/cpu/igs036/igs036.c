@@ -204,7 +204,6 @@ static uint32_t arm7_rt_r_callback(offs_t offset)
 	uint8_t cpnum = (opcode & INSN_COPRO_CPNUM) >> INSN_COPRO_CPNUM_SHIFT;
 	uint32_t data = 0;
 
-	//printf("arm7946: read cpnum %d cReg %d op2 %d op3 %d (%x)\n", cpnum, cReg, op2, op3, opcode);
 	if (cpnum == 15)
 	{
 		switch( cReg )
@@ -257,7 +256,6 @@ static void arm7_rt_w_callback(offs_t offset, uint32_t data)
 	uint8_t op3 =    opcode & INSN_COPRO_OP3;
 	uint8_t cpnum = (opcode & INSN_COPRO_CPNUM) >> INSN_COPRO_CPNUM_SHIFT;
 
-//  printf("arm7946: copro %d write %x to cReg %d op2 %d op3 %d (mask %08x)\n", cpnum, data, cReg, op2, op3, mem_mask);
 
 	if (cpnum == 15)
 	{
@@ -310,7 +308,6 @@ static void RefreshDTCM()
 		cp15_dtcm_base = (cp15_dtcm_reg & ~0xfff);
 		cp15_dtcm_size = 512 << ((cp15_dtcm_reg & 0x3f) >> 1);
 		cp15_dtcm_end = cp15_dtcm_base + cp15_dtcm_size;
-		//printf("DTCM enabled: base %08x size %x\n", cp15_dtcm_base, cp15_dtcm_size);
 	}
 	else
 	{
@@ -326,7 +323,6 @@ static void RefreshITCM()
 		cp15_itcm_base = 0; //(cp15_itcm_reg & ~0xfff);
 		cp15_itcm_size = 512 << ((cp15_itcm_reg & 0x3f) >> 1);
 		cp15_itcm_end = cp15_itcm_base + cp15_itcm_size;
-		//printf("ITCM enabled: base %08x size %x\n", cp15_dtcm_base, cp15_dtcm_size);
 	}
 	else
 	{

@@ -77,11 +77,9 @@ READ32_HANDLER( am53cf96_r )
 
 	if (reg == REG_FIFO)
 	{
-//      printf("53cf96: read FIFO PC=%x\n", activecpu_get_pc());
 		return 0;
 	}
 
-//  logerror("53cf96: read reg %d = %x (PC=%x)\n", reg, rv>>shift, activecpu_get_pc());
 
 	if (reg == REG_IRQSTATE)
 	{
@@ -114,7 +112,6 @@ WRITE32_HANDLER( am53cf96_w )
 	}
 	val &= 0xff;
 
-//  logerror("53cf96: w %x to reg %d (ofs %02x data %08x mask %08x PC=%x)\n", val, reg, offset, data, mem_mask, activecpu_get_pc());
 
 	// if writing to the target ID, cache it off for later
 	if (reg == REG_STATUS)
@@ -130,7 +127,6 @@ WRITE32_HANDLER( am53cf96_w )
 	// FIFO
 	if (reg == REG_FIFO)
 	{
-//      printf("%02x to FIFO @ %02d\n", val, fptr);
 		fifo[fptr++] = val;
 		if (fptr > 15)
 		{

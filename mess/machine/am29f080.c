@@ -44,18 +44,6 @@ typedef struct AMD_FLASH_FILE_MEMORY
 	unsigned long mode;
 	unsigned char sector_group_protection;
 
-//	/* internal status register */
-//	unsigned long flash_status;
-//	/* command */
-//	unsigned long flash_command;
-//	/* number of command cycles required */
-//	unsigned long flash_command_parameters_required;
-//
-//	/* index of 64k block to erase */
-//	unsigned long flash_erase_block;
-//
-//	/* offset we were last suspended at, or offset the erase procedure started at*/
-//	unsigned long flash_offset;
 
 	void	*flash_timer;
 
@@ -281,14 +269,6 @@ void amd_flash_bank_handler_w(int index1, int offset, int data)
 {
 	logerror("amd flash write: offs: %04x data: %02x\n",offset,data);
 
-//	/* reset? */
-//	if (data==AMD_FLASH_COMMAND_RESET)
-//	{
-//		/* return to read array */
-//		amd_flash[index1].mode = AMD_FLASH_MODE_READ_ARRAY;
-//		amd_flash[index1].amd_autoselect_state = 0;
-//		return;
-//	}
 
 	amd_autoselect_sequence_update(index1, offset, data);
 

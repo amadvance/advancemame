@@ -640,7 +640,6 @@ static WRITE16_HANDLER( sys18_io_w )
 				break;
 
 			case 0x3000/2: /* Expansion connector */
-//              logerror("write expansion area %06X = %04X (%06X)\n", offset, data, activecpu_get_pc());
 				break;
 		}
 	}

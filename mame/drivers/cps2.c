@@ -668,7 +668,6 @@ static INTERRUPT_GEN( cps2_interrupt )
 	if(cps1_output[0x52/2] & 0x8000)
 		cps1_output[0x52/2] = cps1_output[0x52/2] & 0x1ff;
 
-//  ui_popup("%04x %04x - %04x %04x",scanline1,scanline2,cps1_output[0x50/2],cps1_output[0x52/2]);
 
 	/* raster effects */
 	if(scanline1 == scancount || (scanline1 < scancount && !scancalls))
@@ -678,7 +677,6 @@ static INTERRUPT_GEN( cps2_interrupt )
 		cps2_set_sprite_priorities();
 		force_partial_update(16 - 10 + scancount);	/* Machine->visible_area.min_y - [first visible line?] + scancount */
 		scancalls++;
-//          ui_popup("IRQ4 scancounter = %04i",scancount);
 	}
 
 	/* raster effects */
@@ -689,7 +687,6 @@ static INTERRUPT_GEN( cps2_interrupt )
 		cps2_set_sprite_priorities();
 		force_partial_update(16 - 10 + scancount);	/* Machine->visible_area.min_y - [first visible line?] + scancount */
 		scancalls++;
-//          ui_popup("IRQ4 scancounter = %04i",scancount);
 	}
 
 	if(scancount == 256)  /* VBlank */
@@ -704,7 +701,6 @@ static INTERRUPT_GEN( cps2_interrupt )
 		}
 		cps2_objram_latch();
 	}
-	//ui_popup("Raster calls = %i",scancalls);
 }
 
 
@@ -790,11 +786,6 @@ WRITE16_HANDLER( cps2_eeprom_port_w )
 		coin_lockout_w(3,~data & 0x0080);
 	}
 
-	/*
-    set_led_status(0,data & 0x01);
-    set_led_status(1,data & 0x10);
-    set_led_status(2,data & 0x20);
-    */
     }
 }
 

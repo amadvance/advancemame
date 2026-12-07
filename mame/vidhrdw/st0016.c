@@ -333,13 +333,6 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
 				color=st0016_spriteram[offset+2]&0x3f;
 				lx=(st0016_spriteram[offset+5]>>2)&3;
 				ly=(st0016_spriteram[offset+7]>>2)&3;
-			/*
-                if(plx |ply) //parent
-                {
-                    lx=plx;
-                    ly=ply;
-                }
-                */
 
 				flipx=st0016_spriteram[offset+3]&0x80;
 				flipy=st0016_spriteram[offset+3]&0x40;

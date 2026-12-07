@@ -171,8 +171,6 @@ int sys16_sprite_quartet2( struct sys16_sprite_attributes *sprite, const UINT16 
 			}
 			gfx = tsource[3]*4;
 			width = tsource[2];
-			//top++;
-			//bottom++;
 			sprite->x = source[1] + sys16_sprxoffset;
 			if(sprite->x > 0x140) sprite->x-=0x200;
 			sprite->y = top;

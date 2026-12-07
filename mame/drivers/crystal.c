@@ -682,7 +682,6 @@ static VIDEO_UPDATE(crystal)
 	else
 		DrawDest=Back;
 
-//  DrawDest=Visible;
 
 	srcline=(UINT16 *) DrawDest;
 

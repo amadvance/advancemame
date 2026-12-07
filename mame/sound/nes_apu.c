@@ -523,7 +523,6 @@ INLINE void apu_regwrite(struct nesapu_info *info,int address, uint8 value)
 
    case APU_WRE2:
       info->APU.dpcm.regs[2] = value;
-      //apu_dpcmreset(info->APU.dpcm);
       break;
 
    case APU_WRE3:

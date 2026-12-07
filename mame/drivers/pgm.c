@@ -354,7 +354,6 @@ static WRITE32_HANDLER( arm7_latch_arm_w )
 	COMBINE_DATA(&arm7_latch);
 
 #ifdef PGMARM7SPEEDHACK
-//  cpu_boost_interleave(0, TIME_IN_USEC(100));
 	if (data!=0xaa) cpu_spinuntil_trigger(1000);
 	cpu_trigger(1002);
 #else
@@ -2518,7 +2517,6 @@ static DRIVER_INIT( ddp2 )
 	pgm_ddp2_decrypt();
 	kov2_latch_init();
  
-	//memory_install_write32_handler(2, ADDRESS_SPACE_PROGRAM, 0x48000000, 0x48000003, 0, 0, ddp2_arm_region_w);
 	
         memory_install_read32_handler(2, ADDRESS_SPACE_PROGRAM, 0x1800300c, 0x1800300f, 0, 0, ddp2_speedup_r);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x80ee54, 0x80ee55, 0, 0, ddp2_main_speedup_r);
@@ -2722,7 +2720,6 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 	UINT16 param = mode >> 8;
 	UINT16 *PROTROM = (UINT16*)memory_region(REGION_USER1);
 
-/*	logerror ("mode: %2.2x, src: %4.4x, dst: %4.4x, size: %4.4x, data: %4.4x\n", (mode &0xf), src, dst, size, mode); */
 
 	mode &= 0x0f;
 
@@ -2753,7 +2750,6 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 				if (mode==0) dat2 = 0x4e75; /* hack */
 				if (mode==1) dat2  = ((dat2 & 0xf000) >> 12) | ((dat2 & 0x0f00) >> 4) | ((dat2 & 0x00f0) << 4) | ((dat2 & 0x000f) << 12);
 				if (mode==2) dat2 ^= extraxor;
-			/*	if (mode==5) dat2  = dat2; */
 				if (mode==6) dat2 += extraxor;
 
 				if (mode==2 || mode==6) dat2 = (dat2<<8)|(dat2>>8);
@@ -2764,7 +2760,6 @@ void IGS028_do_dma(UINT16 src, UINT16 dst, UINT16 size, UINT16 mode)
 		break;
 
 	/*	default: */
-	/*		logerror ("DMA mode unknown!!!\nsrc:%4.4x, dst: %4.4x, size: %4.4x, mode: %4.4x\n", src, dst, size, mode); */
 	}
 }
 
@@ -2826,7 +2821,6 @@ WRITE16_HANDLER(olds_w )
 			{
 				UINT16 cmd = olds_sharedprotram[0x3026 / 2];
 
-			/*  logerror ("command: %x\n", cmd); */
 
 				switch (cmd)
 				{
@@ -2881,7 +2875,6 @@ WRITE16_HANDLER(olds_w )
 					break;
 
 				/*  default: */
-				/*      logerror ("unemulated command!\n"); */
 				}
 
 				olds_cmd3 = ((data >> 4) + 1) & 0x3;
@@ -2905,7 +2898,6 @@ WRITE16_HANDLER(olds_w )
 			break;
 
 		/*	default: */
-		/*		logerror ("unemulated write mode!\n"); */
 		}
 	}
 }
@@ -3134,13 +3126,11 @@ static int puzzli2_take_leveldata_value(UINT8 datvalue)
 
 
 			if ((depth != 0x80) && (depth != 0x70) && (depth != 0x50))
-				//fatalerror("depth isn't 0x5, 0x7 or 0x8");
 
 
 			// it seems to use this to specify the number of columns, ie how many data structures follow, so that the ARM knows when to send back the 'finished' flag.
 			// it also gets returned at the end with said flag
 			if ((numbercolumns != 0x6) && (numbercolumns != 0x7) && (numbercolumns != 0x8))
-				//fatalerror("number of columns specified isn't 6,7, or 8");
 
 			logerror("\n");
 
@@ -3355,7 +3345,6 @@ static READ16_HANDLER( puzzli2_asic_r )
 		realkey |= valuekey;
 		d ^= realkey;
 
-		//logerror("ASIC read: 0x%x\n", d);
 
 		return d;
 
@@ -3367,7 +3356,6 @@ static READ16_HANDLER( puzzli2_asic_r )
 		realkey |= valuekey;
 		d ^= realkey;
 
-		//logerror("ASIC read: 0x%x\n", d);
 
 		return d;
 
@@ -3490,7 +3478,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 					hackcount2++;
 					valueresponse = 0x00d20000;
 
-					//logerror("(set xor table offset)\n");
 				}
 				else  // how do we decide end?
 				{
@@ -3503,9 +3490,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 						// but different for the writes on startup?
 						valueresponse = 0x00d20000;
 
-						//UINT8 tableaddr = (hack_31_table_offset + (hack_31_table_offset2&0xf))&0xff;
-						//UINT8 xoredval = m_value0 ^ puzzli2_level_decode[tableaddr];
-						//logerror("value %02x, after xor is %02x (table address,value %02x,%02x)\n", m_value0, xoredval, tableaddr, puzzli2_level_decode[tableaddr]);
 				
 						hackcount2++;
 						hack_31_table_offset2++;
@@ -3517,9 +3501,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 						// when the ARM detects the end of the stream has been reached it returns a 0x63 status with the number of columns in the data word
 						valueresponse = 0x00630000 | numbercolumns;
 				
-						//UINT8 tableaddr = (hack_31_table_offset + (hack_31_table_offset2&0xf))&0xff;
-						//UINT8 xoredval = m_value0 ^ puzzli2_level_decode[tableaddr];
-						//logerror("value %02x, after xor is %02x (table address,value %02x,%02x) (end, returning %02x as playfield width)\n", m_value0, xoredval, tableaddr, puzzli2_level_decode[tableaddr], m_valueresponse);
 
 
 					}
@@ -3544,7 +3525,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 		// the game expects to read back a fully formed level structure from the ARM
 		case 0x13:
 		{
-			//logerror("%08x: %02x %04x (READ LEVEL DATA) |",pc, ddp3lastcommand, value0);
 
 			// this is the how to play screen, correctly returned with current code
 			/*
@@ -3608,11 +3588,8 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 
 			hack_47_value = value0;
 
-			//hack_47_value = ((m_value0 & 0x0700)>>8) * 0x19;
-			//hack_47_value +=((m_value0 & 0x0007)>>0) * 0x05;
 			if (value0 & 0xf0f0) logerror("unhandled 0x47 bits %04x\n", value0);
 
-			//logerror("0x47 value was %04x - using %04x\n", m_value0, hack_47_value);
 
 			valueresponse = 0x00740047;
 
@@ -3621,7 +3598,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 		case 0x52:
 			logerror("%08x: %02x %04x (GFX OFF PART 2)\n",pc, ddp3lastcommand, value0);
 
-			//logerror("which %04x\n", m_value0);
 			if (value0 & 0xfff0) logerror("unhandled 0x52 bits %04x\n", value0);
 
 			// it writes a value of 0x0000 then expects to read back like
@@ -3661,7 +3637,6 @@ static WRITE16_HANDLER( puzzli2_asic_w )
 			// this command is written after the values used to decrypt the z80 addresses (assumed) are uploaded with command 31
 			command_31_write_type = 0;
 
-			//m_valueresponse = 0x74<<16;
 			valueresponse = 0x740061;
 		break;
 

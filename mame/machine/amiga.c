@@ -221,7 +221,6 @@ static void amiga_m68k_reset(void)
 
 	/* reset all the devices */
 	amiga_cia_w(0x1001/2, 1, 0);
-//  machine_reset_amiga();
 	if (activecpu_get_pc() < 0x80000)
 		memory_set_opbase(0);
 }
@@ -645,44 +644,6 @@ static unsigned int blit_descending(void)
  *
  *************************************/
 
-/*
-    The exact line drawing algorithm is not known, but based on the cryptic
-    setup instructions, it is clear that it is a basic Bresenham line
-    algorithm. A standard Bresenham algorithm looks like this:
-
-    epsilon = 0;
-    while (length--)
-    {
-        plot(x, y);
-        x++;
-        epsilon += dy;
-        if ((2 * epsilon) >= dx)
-        {
-            y++;
-            epsilon -= dx;
-        }
-    }
-
-    If you multiply the epsilon term by 4 and shuffle the logic a bit, the
-    equivalent logic is:
-
-    epsilon = 4 * dy - 2 * dx;
-    while (length--)
-    {
-        plot(x, y);
-        x++;
-        if (epsilon >= 0)
-        {
-            y++;
-            epsilon += 4 * (dy - dx);
-        }
-        else
-            epsilon += 4 * dy;
-    }
-
-    With this refactoring, you can see that BLTAPT = epsilon,
-    BLTAMOD = 4 * (dy - dx) and BLTBMOD = 4 * dy.
-*/
 
 static unsigned int blit_line(void)
 {

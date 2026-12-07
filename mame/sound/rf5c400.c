@@ -226,11 +226,9 @@ static void rf5c400_w(int chipnum, int offset, UINT16 data)
 
 			default:
 			{
-				//printf("rf5c400_w: %08X, %08X, %08X at %08X\n", data, offset, mem_mask, activecpu_get_pc());
 				break;
 			}
 		}
-		//printf("rf5c400_w: %08X, %08X, %08X at %08X\n", data, offset, mem_mask, activecpu_get_pc());
 	}
 	else
 	{

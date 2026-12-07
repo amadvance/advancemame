@@ -86,7 +86,6 @@ if (offs >= mexico86_objectram_size+0x1c0) continue;
 				color = ((mexico86_videoram[goffs + 1] & 0x38) >> 3) + ((gfx_attr & 0x02) << 2);
 				flipx = mexico86_videoram[goffs + 1] & 0x40;
 				flipy = 0;
-//              x = sx + xc * 8;
 				x = (sx + xc * 8) & 0xff;
 				y = (sy + yc * 8) & 0xff;
 

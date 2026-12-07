@@ -260,7 +260,6 @@ void compis_keyb_update(void)
 		compis.keyboard.key_status = key_status;
 		compis.usart.status |= COMPIS_USART_STATUS_RX_READY;
 		compis.usart.bytes_sent = 0;
-//		compis_osp_pic_irq(COMPIS_IRQ_8251_RXRDY);
 	}
 }
 
@@ -306,7 +305,6 @@ static void compis_fdc_dma_drq(int state, int read)
 	/* DMA requst if iSBX-218A has DMA enabled */
   	if (readinputport(7) && state)
 	{
-		//compis_dma_drq(state, read);
 	}
 }
 
@@ -980,7 +978,6 @@ static void dma_timer_callback(int which)
 	struct dma_state *d = &i186.dma[which];
 
 	/* force an update and see if we're really done */
-	//stream_update(dma_stream, 0);
 
 	/* complete the status update */
 	d->control &= ~0x0002;
@@ -1034,7 +1031,6 @@ static void update_dma_control(int which, int new_control)
 		/* otherwise, set a timer */
 		else
 		{
-//			int count = d->count;
 			int dacnum;
 
 			/* adjust for redline racer */
@@ -1236,7 +1232,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d lower source address\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].source >> shift) & 0xff;
 
 		case 0xc2:
@@ -1245,7 +1240,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d upper source address\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].source >> (shift + 16)) & 0xff;
 
 		case 0xc4:
@@ -1254,7 +1248,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d lower dest address\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].dest >> shift) & 0xff;
 
 		case 0xc6:
@@ -1263,7 +1256,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d upper dest address\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].dest >> (shift + 16)) & 0xff;
 
 		case 0xc8:
@@ -1272,7 +1264,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d transfer count\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].count >> shift) & 0xff;
 
 		case 0xca:
@@ -1281,7 +1272,6 @@ static void update_dma_control(int which, int new_control)
             logerror("%05X:read 80186 DMA%d control\n",
                      activecpu_get_pc(), (offset - 0xc0) / 0x10);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			return (i186.dma[which].control >> shift) & 0xff;
 
 		default:
@@ -1463,14 +1453,10 @@ WRITE8_HANDLER( i186_internal_port_w )
 			temp = (i186.mem.peripheral & 0xffc0) << 4;
 			if (i186.mem.middle_size & 0x0040)
 			{
-//				install_mem_read_handler(2, temp, temp + 0x2ff, peripheral_r);
-//				install_mem_write_handler(2, temp, temp + 0x2ff, peripheral_w);
 			}
 			else
 			{
 				temp &= 0xffff;
-//				install_port_read_handler(2, temp, temp + 0x2ff, peripheral_r);
-//				install_port_write_handler(2, temp, temp + 0x2ff, peripheral_w);
 			}
 
 			/* we need to do this at a time when the I86 context is swapped in */
@@ -1483,7 +1469,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xd0:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d lower source address = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			i186.dma[which].source = (i186.dma[which].source & ~0x0ffff) | (data16 & 0x0ffff);
 			break;
 
@@ -1491,7 +1476,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xd2:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d upper source address = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			i186.dma[which].source = (i186.dma[which].source & ~0xf0000) | ((data16 << 16) & 0xf0000);
 			break;
 
@@ -1499,7 +1483,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xd4:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d lower dest address = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			i186.dma[which].dest = (i186.dma[which].dest & ~0x0ffff) | (data16 & 0x0ffff);
 			break;
 
@@ -1507,7 +1490,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xd6:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d upper dest address = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			i186.dma[which].dest = (i186.dma[which].dest & ~0xf0000) | ((data16 << 16) & 0xf0000);
 			break;
 
@@ -1515,7 +1497,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xd8:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d transfer count = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			i186.dma[which].count = data16;
 			break;
 
@@ -1523,7 +1504,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 		case 0xda:
 			if (LOG_PORTS) logerror("%05X:80186 DMA%d control = %04X\n", activecpu_get_pc(), (offset - 0xc0) / 0x10, data16);
 			which = (offset - 0xc0) / 0x10;
-//			stream_update(dma_stream, 0);
 			update_dma_control(which, data16);
 			break;
 
@@ -1545,7 +1525,6 @@ WRITE8_HANDLER( i186_internal_port_w )
 				memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_r);
 				memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_w);
 			}
-/*			ui_popup("Sound CPU reset");*/
 			break;
 
 		default:
@@ -1641,6 +1620,5 @@ MACHINE_RESET( compis )
 /*-------------------------------------------------------------------------*/
 INTERRUPT_GEN( compis_vblank_int )
 {
-//	compis_gdc_vblank_int();
 	compis_keyb_update();
 }

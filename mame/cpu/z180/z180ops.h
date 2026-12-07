@@ -360,7 +360,7 @@ void z180_setOPbase(int pc)
 	POP(PC);													\
 	z180_change_pc(_PCD);										\
 /* according to http://www.msxnet.org/tech/Z80/z80undoc.txt */	\
-/*  _IFF1 = _IFF2;  */											\
+											\
 	if (Z180.daisy)												\
 		z80daisy_call_reti_device(Z180.daisy);					\
 }

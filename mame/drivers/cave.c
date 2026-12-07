@@ -195,8 +195,6 @@ return		((soundbuf.len>0        ) ? 0 : 2) ;
 /* Main CPU: write a 16 bit sound latch and generate a NMI on the sound CPU */
 static WRITE16_HANDLER( sound_cmd_w )
 {
-//  sound_flag1 = 1;
-//  sound_flag2 = 1;
 	soundlatch_word_w(offset,data,mem_mask);
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 	cpu_spinuntil_time(TIME_IN_USEC(50));	// Allow the other cpu to reply
@@ -205,14 +203,12 @@ static WRITE16_HANDLER( sound_cmd_w )
 /* Sound CPU: read the low 8 bits of the 16 bit sound latch */
 static READ8_HANDLER( soundlatch_lo_r )
 {
-//  sound_flag1 = 0;
 	return soundlatch_word_r(offset,0) & 0xff;
 }
 
 /* Sound CPU: read the high 8 bits of the 16 bit sound latch */
 static READ8_HANDLER( soundlatch_hi_r )
 {
-//  sound_flag2 = 0;
 	return soundlatch_word_r(offset,0) >> 8;
 }
 
@@ -775,7 +771,6 @@ static UINT16 leds[2];
 static void show_leds(void)
 {
 #ifdef MAME_DEBUG
-//  ui_popup("led %04X eep %02X",leds[0],(leds[1] >> 8) & ~0x70);
 #endif
 }
 
@@ -786,12 +781,8 @@ WRITE16_HANDLER( korokoro_leds_w )
 	set_led_status(0, data & 0x8000);
 	set_led_status(1, data & 0x4000);
 	set_led_status(2, data & 0x1000);	// square button
-	set_led_status(3, data & 0x0800);	// round  button
-//  coin_lockout_w(1,~data & 0x0200);   // coin lockouts?
-//  coin_lockout_w(0,~data & 0x0100);
+	set_led_status(3, data & 0x0800);
 
-//  coin_counter_w(2, data & 0x0080);
-//  coin_counter_w(1, data & 0x0020);
 	coin_counter_w(0, data & 0x0010);
 
 	set_led_status(5, data & 0x0008);

@@ -49,14 +49,12 @@ READ8_HANDLER( speedspn_vidram_r )
 
 WRITE8_HANDLER(speedspn_banked_vidram_change)
 {
-//  logerror("VidRam Bank: %04x\n", data);
 	speedspn_bank_vidram = data & 1;
 	speedspn_bank_vidram *= 0x1000;
 }
 
 WRITE8_HANDLER(speedspn_global_display_w)
 {
-//  logerror("Global display: %u\n", data);
 	speedspn_display_disable = data & 1;
 }
 

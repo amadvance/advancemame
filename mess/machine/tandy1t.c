@@ -47,7 +47,6 @@ static int tandy1000_read_eeprom(void)
 static void tandy1000_write_eeprom(UINT8 data)
 {
 	if (!eeprom.clock && (data&4) ) {
-//				logerror("!!!tandy1000 eeprom %.2x %.2x\n",eeprom.state, data);
 		switch (eeprom.state) {
 		case 0:
 			if ((data&3)==0) eeprom.state++;
@@ -148,7 +147,6 @@ static struct {
 
 WRITE8_HANDLER ( pc_t1t_p37x_w )
 {
-//	DBG_LOG(2,"T1T_p37x_w",("%.5x #%d $%02x\n", activecpu_get_pc(),offset, data));
 	if (offset!=4)
 		logerror("T1T_p37x_w %.5x #%d $%02x\n", activecpu_get_pc(),offset, data);
 	tandy.data[offset]=data;
@@ -163,7 +161,6 @@ WRITE8_HANDLER ( pc_t1t_p37x_w )
  READ8_HANDLER ( pc_t1t_p37x_r )
 {
 	int data = tandy.data[offset];
-//	DBG_LOG(1,"T1T_p37x_r",("%.5x #%d $%02x\n", activecpu_get_pc(), offset, data));
     return data;
 }
 
@@ -206,8 +203,6 @@ WRITE8_HANDLER ( tandy1000_pio_w )
 		data=tandy_ppi.portb;
 		break;
 	case 2:
-//		if (tandy1000hx) {
-//		data=tandy_ppi.portc; // causes problems (setuphx)
 		if (!tandy1000_read_eeprom()) data&=~0x10;
 //	}
 		break;

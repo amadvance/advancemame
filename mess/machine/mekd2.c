@@ -585,7 +585,6 @@ DEVICE_LOAD( mekd2_cart )
 	mame_fread_lsbfirst(file, &addr, 2);
 	mame_fread_lsbfirst(file, &size, 2);
 	mame_fread(file, &ident, 1);
-/*			LOG(( "mekd2_rom_load: $%04X $%04X $%02X\n", addr, size, ident)); */
 	while (size-- > 0)
 		mame_fread(file, &RAM[addr++], 1);
 

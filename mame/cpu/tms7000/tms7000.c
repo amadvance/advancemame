@@ -214,13 +214,7 @@ static void tms7000_init(int index, int clock, const void *config, int (*irqcall
 
 static void tms7000_reset(void)
 {
-//	tms7000.architecture = (int)param;
         
-	/*memory_install_read8_handler(cpu, ADDRESS_SPACE_PROGRAM, 0x0000, 0x007f, 0x0000, 0x0000, tms7000_internal_r);
-	memory_install_write8_handler(cpu, ADDRESS_SPACE_PROGRAM, 0x0000, 0x007f, 0x0000, 0x0000, tms7000_internal_w);
-	
-	memory_install_read8_handler(cpu, ADDRESS_SPACE_PROGRAM, 0x0100, 0x01ff, 0x0000, 0x0000, tms70x0_pf_r);
-	memory_install_write8_handler(cpu, ADDRESS_SPACE_PROGRAM, 0x0100, 0x01ff, 0x0000, 0x0000, tms70x0_pf_w);*/
 
 	tms7000.idle_state = 0;
 	tms7000.irq_state[ TMS7000_IRQ1_LINE ] = CLEAR_LINE;
@@ -235,11 +229,6 @@ static void tms7000_reset(void)
 		WM( 0x100 + 4, 0xff );		/* Output 0xff on port A */
 		WM( 0x100 + 8, 0xff );		/* Output 0xff on port C */
 		WM( 0x100 + 10, 0xff );		/* Output 0xff on port D */
-//	}
-//	else
-//	{
-//		WM( 0x100 + 4, 0xff );		/* Output 0xff on port A */
-//	}
 		
 	pSP = 0x01;				/* Set stack pointer to r1 */
 	pSR = 0x00;				/* Clear status register (disabling interrupts */
@@ -578,8 +567,6 @@ static void tms7000_service_timer1( void )
             /* Also, cascade out to timer 2 - timer 2 unimplemented */
         }
     }
-//	LOG( ( "tms7000: service timer1. 0x%2.2x 0x%2.2x (cycles %d)\t%d\t\n", tms7000.t1_prescaler, tms7000.t1_decrementer, activecpu_gettotalcycles(), activecpu_gettotalcycles() - tick2 ) );
-//	tick2 = activecpu_gettotalcycles();
 }
 
 WRITE8_HANDLER( tms70x0_pf_w )	/* Perpherial file write */
@@ -739,7 +726,6 @@ static UINT16 bcd_tencomp( UINT16 a )
 */
 static UINT16 bcd_sub( UINT16 a, UINT16 b)
 {
-	//return bcd_tencomp(b) - bcd_tencomp(a);
 	return bcd_add(a, bcd_tencomp(b) & 0xff);
 }
 

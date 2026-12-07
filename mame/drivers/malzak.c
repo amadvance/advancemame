@@ -130,14 +130,6 @@ static READ8_HANDLER( s2636_portA_r )
 	}
 }
 
-/*
-static READ8_HANDLER( bank2_r )
-{  // probably very wrong :)
-    unsigned char* bank = memory_region(REGION_USER1);
-
-    return bank[offset + (malzak_bank1 * 0x0400)];
-}
-*/
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0bff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x0c00, 0x0fff) AM_READ(bank_r)
@@ -247,13 +239,11 @@ static WRITE8_HANDLER( port40_w )
 static WRITE8_HANDLER( port60_w )
 {
 	malzak_x = data;
-//  logerror("I/O: port 0x60 write 0x%02x\n",data);
 }
 
 static WRITE8_HANDLER( portc0_w )
 {
 	malzak_y = data;
-//  logerror("I/O: port 0xc0 write 0x%02x\n",data);
 }
 
 static READ8_HANDLER( collision_r )
@@ -263,7 +253,6 @@ static READ8_HANDLER( collision_r )
 
 	if(++counter > 15)
 		counter = 0;
-//  logerror("I/O port 0x00 read\n");
 	return 0xd0 + counter;
 }
 
@@ -430,7 +419,6 @@ static const gfx_decode malzak_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
-//static int val = -1;
 
 
 static PALETTE_INIT( malzak )
@@ -442,8 +430,6 @@ static PALETTE_INIT( malzak )
 
 MACHINE_RESET(malzak)
 {
-//  val++;
-//  printf("val = %X\n",val);
 }
 
 static struct SN76477interface sn76477_intf =

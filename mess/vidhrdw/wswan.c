@@ -227,10 +227,6 @@ void wswan_draw_foreground_0( void ) {
 					if ( col ) {
 //						if ( vdp.color_mode ) {
 							wswan_plot_pixel( x_offset, vdp.current_line, Machine->pens[pal[tile_palette][col]] );
-//						} else {
-//							/* Hmmmm, what should we do here... Is this correct?? */
-//							wswan_plot_pixel( x_offset, vdp.current_line, Machine->pens[pal[tile_palette][col]] );
-//						}
 					}
 				} else {
 					if ( col || !(tile_palette & 4 ) ) {

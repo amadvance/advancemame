@@ -129,7 +129,6 @@ bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
 
 	gain_control = data & 0x0f;
 
-	/*ui_popup("gain_ctrl = %2x",data&0x0f);*/
 
 	percent = (gain_control & 1) ? 1.0 : 0.50;
 	sndti_set_output_gain(SOUND_AY8910, 0, 0, percent);
@@ -140,10 +139,6 @@ bit3 - SOUND Chan#8 name=AY-3-8910 #2 Ch C
 	sndti_set_output_gain(SOUND_AY8910, 0, 2, percent);
 	sndti_set_output_gain(SOUND_AY8910, 1, 0, percent);
 	sndti_set_output_gain(SOUND_AY8910, 1, 1, percent);
-//fixme:    set_RC_filter(1,4700,100000000,0,4700); /*  4.7K, 4700pF = 0.0047uF */
-//fixme:    set_RC_filter(2,4700,100000000,0,4700); /*  4.7K, 4700pF = 0.0047uF */
-//fixme:    set_RC_filter(3,4700,100000000,0,4700); /*  4.7K, 4700pF = 0.0047uF */
-//fixme:    set_RC_filter(4,4700,100000000,0,4700); /*  4.7K, 4700pF = 0.0047uF */
 
 	percent = (gain_control & 4) ? 0.45 : 0.23;
 	sndti_set_output_gain(SOUND_AY8910, 1, 2, percent);

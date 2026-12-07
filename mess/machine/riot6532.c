@@ -100,7 +100,6 @@ int riot_r(int chip, int offset)
 				data = (*riot[chip].config->port_b.input)(chip);
 			/* mask input bits and combine with output bits */
 			data = (data & ~riot[chip].port_b.ddr) | (riot[chip].port_b.out & riot[chip].port_b.ddr);
-//			LOG(("riot(%d) DRB   read : $%02x\n", chip, data));
 			break;
 		case 3: /* Data direction register B */
 			data = riot[chip].port_b.ddr;
@@ -180,7 +179,6 @@ void riot_w(int chip, int offset, int data)
 			riot[chip].port_a.ddr = data;
 			break;
 		case 2: /* Data register B */
-//			LOG(("riot(%d) DRB   write: $%02x\n", chip, data));
 			riot[chip].port_b.out = data;
 			if( riot[chip].config->port_b.output )
 				(*riot[chip].config->port_b.output)(chip,data);
@@ -214,7 +212,6 @@ void riot_w(int chip, int offset, int data)
 			break;
 		case 2: /* Timer 64 start */
 			LOG(("riot(%d) TMR64 write: $%02x%s\n", chip, data, (char*)((offset & 8) ? " (IRQ)":" ")));
-//			LOG(("riot(%d) TMR64 write: time is $%f\n", chip, (double)(64.0 * (data + 1) / riot[chip].clock)));
 			timer_adjust(riot[chip].timer, TIME_IN_HZ( (data+1) * 64 / riot[chip].config->baseclock), 
 										  chip, 0);
 			riot[chip].state=Delay64;

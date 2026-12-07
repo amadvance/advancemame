@@ -388,7 +388,6 @@ static READ16_HANDLER( fdc_r )
 		int res = fdc_data;
 		if(fdc_drq) {
 			fdc_span--;
-			//          logerror("Read %02x (%d)\n", res, fdc_span);
 			if(fdc_span) {
 				fdc_pt++;
 				fdc_data = *fdc_pt;
@@ -473,7 +472,6 @@ static WRITE16_HANDLER( fdc_w )
 			break;
 		case 3:
 			if(fdc_drq) {
-				//              logerror("Write %02x (%d)\n", data, fdc_span);
 				*fdc_pt++ = data;
 				fdc_span--;
 				if(!fdc_span) {
@@ -699,8 +697,6 @@ static void reset_reset(void)
 		if(resetcontrol & 2) {
 			cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
-//          printf("enable 2nd cpu!\n");
-//          DEBUGGER_BREAK;
 			s24_fd1094_machine_init();
 
 		} else

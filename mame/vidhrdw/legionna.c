@@ -232,8 +232,6 @@ VIDEO_UPDATE( sdgndmrb )
 	tilemap_set_scrolly( midground_layer,  0, legionna_scrollram16[3] );
 	tilemap_set_scrollx( foreground_layer, 0, legionna_scrollram16[4] );
 	tilemap_set_scrolly( foreground_layer, 0, legionna_scrollram16[5] );
-//  tilemap_set_scrollx( text_layer, 0, 128 /* legionna_scrollram16[6] */);
-//  tilemap_set_scrolly( text_layer, 0, 0 /* legionna_scrollram16[7] */ );
 
 	fillbitmap(bitmap,get_black_pen(),cliprect);
 

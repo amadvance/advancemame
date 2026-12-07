@@ -330,7 +330,6 @@ static INTERRUPT_GEN( sslam_interrupt )
 
 		if (sslam_melody_loop)
 		{
-//          logerror("Changing to sample %02x\n",sslam_melody_loop);
 			OKIM6295_data_0_w(0,((0x80 | sslam_melody_loop) & 0xff));
 			OKIM6295_data_0_w(0,0x81);
 		}

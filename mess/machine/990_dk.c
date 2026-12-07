@@ -131,10 +131,6 @@ static int fd800_read_id(int unit, int head, int *cylinder_id, int *sector_id)
 	/*UINT8 revolution_count;*/
 	chrn_id id;
 
-	/*revolution_count = 0;
-
-	while (revolution_count < 2)
-	{*/
 		if (floppy_drive_get_next_id(fd800.drv[unit].img, head, &id))
 		{
 			if (cylinder_id)
@@ -174,7 +170,6 @@ static int fd800_find_sector(int unit, int head, int sector, int *data_id)
 			{
 				*data_id = id.data_id;
 				/* get ddam status */
-				/*w->ddam = id.flags & ID_FLAG_DELETED_DATA;*/
 				return TRUE;
 			}
 		}
@@ -456,13 +451,11 @@ static void fd800_do_cmd(void)
 					bits 26-27: unit number (0-3) */
 		unit = (fd800.cmd_reg >> 10) & 3;
 		head = (fd800.cmd_reg >> 9) & 1;
-		/*non_seq_mode = (fd800.cmd_reg >> 8) & 1;*/
 		sector = fd800.cmd_reg & 0x1f;
 
 		fd800.unit = unit;
 		fd800.head = head;
 		fd800.sector = sector;
-		/*fd800.non_seq_mode = non_seq_mode;*/
 
 		/* reset status */
 		fd800.stat_reg = unit << status_unit_shift;
@@ -678,7 +671,6 @@ static void fd800_do_cmd(void)
 					bits 26-27: unit number (0-3) */
 		unit = (fd800.cmd_reg >> 10) & 3;
 		head = (fd800.cmd_reg >> 9) & 1;
-		/*non_seq_mode = (fd800.cmd_reg >> 8) & 1;*/
 		cylinder = fd800.cmd_reg & 0x7f;
 
 		if (!fd800_do_seek(unit, cylinder, head))
@@ -686,7 +678,6 @@ static void fd800_do_cmd(void)
 			fd800.unit = unit;
 			fd800.head = head;
 			fd800.sector = 1;
-			/*fd800.non_seq_mode = non_seq_mode;*/
 
 			fd800_do_read();
 		}

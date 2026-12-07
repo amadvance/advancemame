@@ -9,8 +9,6 @@ static tilemap *gcpinbal_tilemap[3];
 UINT16 *gcpinbal_tilemapram;
 UINT16 *gcpinbal_ioc_ram;
 
-//UINT16 *gcpinbal_ctrlram;
-//static UINT16 gcpinbal_ctrl_reg;
 
 static UINT16 gcpinbal_scrollx[3],gcpinbal_scrolly[3];
 
@@ -123,56 +121,6 @@ WRITE16_HANDLER( gcpinbal_tilemaps_word_w )
 }
 
 
-/*
-
-READ16_HANDLER( gcpinbal_ctrl_word_r )
-{
-    // ***** NOT HOOKED UP *****
-
-    return gcpinbal_piv_ctrlram[offset];
-}
-
-
-WRITE16_HANDLER( gcpinbal_ctrl_word_w )
-{
-    // ***** NOT HOOKED UP *****
-
-    COMBINE_DATA(&gcpinbal_piv_ctrlram[offset]);
-    data = gcpinbal_piv_ctrlram[offset];
-
-    switch (offset)
-    {
-        case 0x00:
-            gcpinbal_scrollx[0] = -data;
-            break;
-
-        case 0x01:
-            gcpinbal_scrollx[1] = -data;
-            break;
-
-        case 0x02:
-            gcpinbal_scrollx[2] = -data;
-            break;
-
-        case 0x03:
-            gcpinbal_scrolly[0] = data;
-            break;
-
-        case 0x04:
-            gcpinbal_scrolly[1] = data;
-            break;
-
-        case 0x05:
-            gcpinbal_scrolly[2] = data;
-            break;
-
-        case 0x06:
-            gcpinbal_ctrl_reg = data;
-            break;
-    }
-}
-
-*/
 
 
 /****************************************************************

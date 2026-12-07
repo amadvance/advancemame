@@ -594,7 +594,6 @@ static void tms3556_interrupt_start_vblank(void)
 
 
 	/* at every frame, vdp switches fields */
-	//vdp.field = !vdp.field;
 
 	/* color blinking */
 	if (vdp.blink_count)

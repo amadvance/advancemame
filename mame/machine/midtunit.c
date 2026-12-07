@@ -551,7 +551,6 @@ MACHINE_RESET( midtunit )
 
 READ16_HANDLER( midtunit_sound_state_r )
 {
-/*  logerror("%08X:Sound status read\n", activecpu_get_pc());*/
 
 	if (sound_type == SOUND_DCS)
 		return dcs_control_r() >> 4;

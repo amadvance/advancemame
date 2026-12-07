@@ -122,7 +122,6 @@ static char *WriteDataProcessingOperand( char *pBuf, UINT32 opcode, int printOp0
 
 	/* Register Op2 */
 	if (printOp2)
-//SJE:  pBuf += sprintf(pBuf,"R%d, ", (opcode>>0)&0xf);
 		pBuf += sprintf(pBuf,"R%d ", (opcode>>0)&0xf);
 
 	//SJE: ignore if LSL#0 for register shift
@@ -130,7 +129,6 @@ static char *WriteDataProcessingOperand( char *pBuf, UINT32 opcode, int printOp0
 		return pBuf;
 
 	pBuf += sprintf(pBuf, ",%s ", pRegOp[(opcode>>5)&3] );
-	//SJE: pBuf += sprintf(pBuf, "%s ", pRegOp[(opcode>>5)&3] );
 
 	if( opcode&0x10 ) /* Shift amount specified in bottom bits of RS */
 	{

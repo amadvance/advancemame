@@ -771,7 +771,6 @@ int sys24_sprite_vh_start(void)
 	sys24_sprite_ram = auto_malloc(0x40000);
 
 	state_save_register_global_pointer(sys24_sprite_ram, 0x40000/2);
-	//  kc = 0;
 	return 0;
 }
 

@@ -378,7 +378,6 @@ void atarirle_control_w(int map, UINT8 bits)
 	int scanline = cpu_getscanline();
 	int oldbits = mo->control_bits;
 
-//logerror("atarirle_control_w(%d)\n", bits);
 
 	/* do nothing if nothing changed */
 	if (oldbits == bits)
@@ -398,7 +397,6 @@ void atarirle_control_w(int map, UINT8 bits)
 		if (scanline < cliprect.max_y)
 			cliprect.max_y = scanline;
 
-//logerror("  partial erase %d-%d (frame %d)\n", cliprect.min_y, cliprect.max_y, (oldbits & ATARIRLE_CONTROL_FRAME) >> 2);
 
 		/* erase the bitmap */
 		fillbitmap(mo->vram[0][(oldbits & ATARIRLE_CONTROL_FRAME) >> 2], 0, &cliprect);
@@ -444,7 +442,6 @@ VIDEO_EOF( atarirle )
 {
 	int i;
 
-//logerror("video_eof_atarirle\n");
 
 	/* loop over all RLE handlers */
 	for (i = 0; i < ATARIRLE_MAX; i++)
@@ -460,7 +457,6 @@ VIDEO_EOF( atarirle )
 			if (mo->partial_scanline + 1 > cliprect.min_y)
 				cliprect.min_y = mo->partial_scanline + 1;
 
-//logerror("  partial erase %d-%d (frame %d)\n", cliprect.min_y, cliprect.max_y, (mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2);
 
 			/* erase the bitmap */
 			fillbitmap(mo->vram[0][(mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2], 0, &cliprect);
@@ -521,7 +517,6 @@ WRITE32_HANDLER( atarirle_0_spriteram32_w )
 mame_bitmap *atarirle_get_vram(int map, int idx)
 {
 	struct atarirle_data *mo = &atarirle[map];
-//logerror("atarirle_get_vram (frame %d)\n", (mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2);
 	return mo->vram[idx][(mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
 }
 
@@ -604,7 +599,6 @@ int count_objects(const UINT16 *base, int length)
 	for (i = 0; i < lowest_address; i += 4)
 	{
 		int offset = ((base[i + 2] & 0xff) << 16) | base[i + 3];
-//logerror("count_objects: i=%d offset=%08X\n", i, offset);
 		if (offset > i && offset < lowest_address)
 			lowest_address = offset;
 	}

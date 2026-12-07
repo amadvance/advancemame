@@ -62,7 +62,6 @@ WRITE8_HANDLER( mjkjidai_ctrl_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
 
-//  logerror("%04x: port c0 = %02x\n",activecpu_get_pc(),data);
 
 	/* bit 0 = NMI enable */
 	interrupt_enable_w(0,data & 1);

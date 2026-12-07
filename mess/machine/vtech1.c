@@ -119,7 +119,6 @@ static void common_init_machine(int base)
 static void vtech1_machine_stop(void)
 {
 	/* FIXME: memory should be freed here, but then it crashes on hard resets? */
-	/* if (banked_mem) free(banked_mem); */
 }
 
 MACHINE_START(laser110)
@@ -182,8 +181,6 @@ static void vtech1_snapshot_copy(UINT8 *vtech1_snapshot_data, int vtech1_snapsho
 		for (i = start; i < end; i++)
 			program_write_byte_8(i, vtech1_snapshot_data[24 + i - start]);
 
-		// sprintf(vtech1_frame_message, "BASIC snapshot %04x-%04x", start, end);
-		// vtech1_frame_time = (int)Machine->drv->frames_per_second;
 		logerror("VTECH1 BASIC snapshot %04x-%04x\n", start, end);
         /* patch BASIC variables */
 		program_write_byte_8(0x78a4, start % 256);
@@ -199,8 +196,6 @@ static void vtech1_snapshot_copy(UINT8 *vtech1_snapshot_data, int vtech1_snapsho
 	{
 		for (i = start; i < end; i++)
 			program_write_byte_8(i, vtech1_snapshot_data[24 + i - start]);
-        // sprintf(vtech1_frame_message, "M-Code snapshot %04x-%04x", start, end);
-        // vtech1_frame_time = (int)Machine->drv->frames_per_second;
 		logerror("VTECH1 MCODE snapshot %04x-%04x\n", start, end);
         /* set USR() address */
 		program_write_byte_8(0x788e, start % 256);
@@ -242,23 +237,6 @@ static mame_file *vtech1_file(void)
 	return file;
 }
 
-/*
-int vtech1_floppy_id(int id)
-{
-    mame_file *file;
-    UINT8 buff[32];
-
-	file = image_fopen(IO_FLOPPY, id, FILETYPE_IMAGE, OSD_FOPEN_READ);
-    if (file)
-    {
-        mame_fread(file, buff, sizeof(buff));
-        mame_fclose(file);
-        if( memcmp(buff, "\x80\x80\x80\x80\x80\x80\x00\xfe\0xe7\0x18\0xc3\x00\x00\x00\x80\x80", 16) == 0 )
-            return 1;
-    }
-    return 0;
-}
-*/
 
 DEVICE_LOAD(vtech1_floppy)
 {
@@ -274,8 +252,6 @@ DEVICE_LOAD(vtech1_floppy)
 
 static void vtech1_get_track(void)
 {
-    // sprintf(vtech1_frame_message, "#%d get track %02d", vtech1_drive, vtech1_track_x2[vtech1_drive]/2);
-    // vtech1_frame_time = 30;
     /* drive selected or and image file ok? */
 	if (vtech1_drive >= 0 && vtech1_file() != NULL)
 	{
@@ -431,8 +407,6 @@ WRITE8_HANDLER(vtech1_fdc_w)
                 /* falling edge? */
 				if (vtech1_fdc_latch & 0x40)
                 {
-                    //sprintf(vtech1_frame_message, "#%d put track %02d", vtech1_drive, vtech1_track_x2[vtech1_drive]/2);
-                    //vtech1_frame_time = 30;
 					vtech1_fdc_start = vtech1_fdc_offs;
 					vtech1_fdc_edge = 0;
                 }

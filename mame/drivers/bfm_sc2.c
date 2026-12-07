@@ -411,7 +411,6 @@ void on_scorpion2_reset(void)
 
 extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 {
-	//logerror("setstate(%0x:%0x, %d) ", strobe, data, state);
 	if ( strobe < 11 && data < 8 )
 	{
 		if ( strobe < 8 )
@@ -421,7 +420,6 @@ extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 			if ( state ) sc2_Inputs[strobe] |=  (1<<data);
 			else		   sc2_Inputs[strobe] &= ~(1<<data);
 
-			 //logerror("override[%02x] = %02x %02x\n", strobe, input_override[strobe], sc2_Inputs[strobe]);
 		}
 		else
 		{
@@ -432,7 +430,6 @@ extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 				if ( state ) sc2_Inputs[strobe-8+4] |=  (1<<(data+2));
 				else		 sc2_Inputs[strobe-8+4] &= ~(1<<(data+2));
 
-				//logerror("override[%02x] = %02x %02x\n", strobe-8+4, input_override[strobe-8+4], sc2_Inputs[strobe-8+4]);
 			}
 			else
 			{
@@ -441,7 +438,6 @@ extern void Scorpion2_SetSwitchState(int strobe, int data, int state)
 				if ( state ) sc2_Inputs[strobe-8] |=  (1 << (data+5));
 				else		 sc2_Inputs[strobe-8] &= ~(1 << (data+5));
 
-				//logerror("override[%02x] = %02x %02x\n", strobe-8, input_override[strobe-8], sc2_Inputs[strobe-8]);
 			}
 		}
 	}
@@ -609,7 +605,6 @@ static WRITE8_HANDLER( reel12_vid_w )  // in a video cabinet this is used to dri
 		}
 		else
 		{
-			//hopper_coin_sense = 0;
 			hopper_running    = 0;
 		}
 
@@ -860,7 +855,6 @@ static WRITE8_HANDLER( nec_latch_w )
 	if ( data & 0x80 )         bank |= 0x01;
 	if ( expansion_latch & 2 ) bank |= 0x02;
 
-	//logerror("start sound %d bank %d\n", data, bank);
 	upd7759_set_bank_base(0, bank*0x20000);
 
 	upd7759_port_w(0, data&0x3F);	// setup sample
@@ -1014,7 +1008,6 @@ static WRITE8_HANDLER( coininhib_w )
 		{ // this inhibit line has changed
 			coin_lockout_w(i, (~data & p) ); // update lockouts
 
-			//logerror("lockout %d, %s\n", i, data&p?"OFF":"ON");
 
 			changed &= ~p;
 		}
@@ -1341,7 +1334,6 @@ static WRITE8_HANDLER( e2ram_w )
 
 	e2reg = data;
 
-	// logerror("e2: D:%d C:%d [%d]:%d\n", data&SDA?1:0, data&SCL?1:0, e2state, e2cnt );
 
 	if ( changed )
 	{
@@ -1505,7 +1497,6 @@ static WRITE8_HANDLER( e2ram_w )
 
 					if ( recdata(changed, data) )
 					{
-						//e2data_pin = 0;
 
 						logerror("  address read, data = %02X waiting for ACK\n", e2data );
 
@@ -2732,7 +2723,6 @@ DRIVER_INIT (quintoon)
 	Scorpion2_SetSwitchState(5,2,1);
 	Scorpion2_SetSwitchState(6,4,1);
 
-	//Scorpion2_SetSwitchState(4,1,1);
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
@@ -2864,9 +2854,6 @@ DRIVER_INIT (qntoond)
 	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
 	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
 
-	//Scorpion2_SetSwitchState(4,0,1);    // cash box   switch
-	//Scorpion2_SetSwitchState(4,1,1);    // front door switch
-	//Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !!
 
 	sc2_show_door   = 1;
 	sc2_door_state  = 0x41;
@@ -2902,8 +2889,6 @@ DRIVER_INIT (pokio)
 	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
 	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
 
-	//Scorpion2_SetSwitchState(4,0,1);    // cash box   switch
-	//Scorpion2_SetSwitchState(4,1,1);    // front door switch
 
 	//Scorpion2_SetSwitchState(11,2,1);   // DIL 14 ON !!
 
@@ -2941,8 +2926,6 @@ DRIVER_INIT (gldncrwn)
 	Scorpion2_SetSwitchState(3,1,1);	  // tube2 level switch
 	Scorpion2_SetSwitchState(3,2,1);	  // tube3 level switch
 
-	//Scorpion2_SetSwitchState(4,0,1);    // cash box   switch
-	//Scorpion2_SetSwitchState(4,1,1);    // front door switch
 	sc2_show_door   = 0;
 	sc2_door_state  = 0x41;
 }

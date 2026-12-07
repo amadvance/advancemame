@@ -603,7 +603,6 @@ INPUT_PORTS_END
 static PALETTE_INIT( vc20 )
 {
 	palette_set_colors(0, vic6560_palette, sizeof(vic6560_palette) / 3);
-/*	memcpy(sys_colortable,colortable,sizeof(colortable)); */
 }
 
 

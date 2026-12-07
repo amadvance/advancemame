@@ -669,7 +669,6 @@ static WRITE16_HANDLER( bloodwar_oki_0_bank_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_set_bank_base(0, 0x40000 * (data & 0x3) );
-//		logerror("CPU #0 PC %06X : OKI0  bank %08X\n",activecpu_get_pc(),data);
 	}
 }
 
@@ -678,7 +677,6 @@ static WRITE16_HANDLER( bloodwar_oki_1_bank_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_set_bank_base(1, 0x40000 * (data & 0x3) );
-//		logerror("CPU #0 PC %06X : OKI1  bank %08X\n",activecpu_get_pc(),data);
 	}
 }
 
@@ -808,7 +806,6 @@ WRITE16_HANDLER( gtmr_oki_0_bank_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_set_bank_base(0, 0x40000 * (data & 0xF) );
-//      logerror("CPU #0 PC %06X : OKI0 bank %08X\n",activecpu_get_pc(),data);
 	}
 }
 
@@ -817,7 +814,6 @@ WRITE16_HANDLER( gtmr_oki_1_bank_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_set_bank_base(1, 0x40000 * (data & 0x1) );
-//      logerror("CPU #0 PC %06X : OKI1 bank %08X\n",activecpu_get_pc(),data);
 	}
 }
 
@@ -826,7 +822,6 @@ WRITE16_HANDLER( gtmr_oki_0_data_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_data_0_w(0,data);
-//      logerror("CPU #0 PC %06X : OKI0 <- %08X\n",activecpu_get_pc(),data);
 	}
 }
 
@@ -835,7 +830,6 @@ WRITE16_HANDLER( gtmr_oki_1_data_w )
 	if (ACCESSING_LSB)
 	{
 		OKIM6295_data_1_w(0,data);
-//      logerror("CPU #0 PC %06X : OKI1 <- %08X\n",activecpu_get_pc(),data);
 	}
 }
 

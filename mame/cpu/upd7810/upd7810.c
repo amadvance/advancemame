@@ -638,19 +638,16 @@ static void WP(offs_t port, UINT8 data)
 	{
 	case UPD7810_PORTA:
 		upd7810.pa_out = data;
-//      data = (data & ~upd7810.ma) | (upd7810.pa_in & upd7810.ma);
 		data = (data & ~upd7810.ma) | (upd7810.ma);	// NS20031401
 		io_write_byte_8(port, data);
 		break;
 	case UPD7810_PORTB:
 		upd7810.pb_out = data;
-//      data = (data & ~upd7810.mb) | (upd7810.pb_in & upd7810.mb);
 		data = (data & ~upd7810.mb) | (upd7810.mb);	// NS20031401
 		io_write_byte_8(port, data);
 		break;
 	case UPD7810_PORTC:
 		upd7810.pc_out = data;
-//      data = (data & ~upd7810.mc) | (upd7810.pc_in & upd7810.mc);
 		data = (data & ~upd7810.mc) | (upd7810.mc);	// NS20031401
 		if (upd7810.mcc & 0x01) 	/* PC0 = TxD output */
 			data = (data & ~0x01) | (upd7810.txd & 1 ? 0x01 : 0x00);
@@ -1091,7 +1088,6 @@ static void upd7810_sio_input(void)
 			{
 				upd7810.rxs >>= 16 - 8;
 				RXB = upd7810.rxs;
-//              upd7810.rxcnt = 8;
 			}
 		}
 	}

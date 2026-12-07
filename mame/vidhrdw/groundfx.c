@@ -272,7 +272,6 @@ VIDEO_UPDATE( groundfx )
 		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[1],0,2);
 		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[2],0,4);
 		TC0480SCP_tilemap_draw(bitmap,cliprect,layer[3],0,8);
-//      TC0100SCN_tilemap_draw(bitmap,cliprect,0,pivlayer[2],0,0);
 		if (TC0480SCP_long_r(0x20/4,0)!=0x240866) /* Stupid hack for start of race */
 			TC0480SCP_tilemap_draw(bitmap,&hack_cliprect,layer[0],0,0);
 		groundfx_draw_sprites_16x16(bitmap,cliprect,1,44,-574);

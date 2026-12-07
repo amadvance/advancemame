@@ -230,7 +230,6 @@ int device_load_genesis_cart(mess_image *image, mame_file *file)
 	rawROM = memory_region(REGION_USER1);
     ROM = rawROM /*+ 512 */;
 
-//	genesis_soundram = memory_region(REGION_CPU2);
 
     length = mame_fread(file, rawROM + 0x2000, 0x400200);
 	logerror("image length = 0x%x\n", length);

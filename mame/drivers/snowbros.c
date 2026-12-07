@@ -2088,11 +2088,7 @@ READ16_HANDLER ( moremorp_0a_read )
 
 static DRIVER_INIT( moremorp )
 {
-//  UINT16 *PROTDATA = (UINT16*)memory_region(REGION_USER1);
-//  int i;
 
-//  for (i = 0;i < 0x200/2;i++)
-//      hyperpac_ram[0xf000/2 + i] = PROTDATA[i];
 
 	/* explicit check in the code */
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x200001, 0, 0, moremorp_0a_read );
@@ -2101,35 +2097,20 @@ static DRIVER_INIT( moremorp )
 
 static DRIVER_INIT( cookbib2 )
 {
-//  UINT16 *HCROM = (UINT16*)memory_region(REGION_CPU1);
-//  UINT16 *PROTDATA = (UINT16*)memory_region(REGION_USER1);
-//  int i;
-//  hyperpac_ram[0xf000/2] = 0x46fc;
-//  hyperpac_ram[0xf002/2] = 0x2700;
 
 // verified on real hardware, need to move this to a file really
 
-//  static UINT16 cookbib2_mcu68k[] =
-//  {
-//      // moved to protdata.bin
-//  };
 
 
 
 
-//for (i = 0;i < sizeof(cookbib2_mcu68k)/sizeof(cookbib2_mcu68k[0]);i++)
-//      hyperpac_ram[0xf000/2 + i] = cookbib2_mcu68k[i];
 
-//  for (i = 0;i < 0x200/2;i++)
-//      hyperpac_ram[0xf000/2 + i] = PROTDATA[i];
 
 
 	// trojan is actually buggy and gfx flicker like crazy
 	// but we can pause the system after bootup with HALT line of 68k to get the table before
 	// it goes nuts
 
-	//  hyperpac_ram[0xf07a/2] = 0x4e73;
-	//  hyperpac_ram[0xf000/2] = 0x4e73;
 
 }
 

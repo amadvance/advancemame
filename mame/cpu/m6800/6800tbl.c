@@ -109,7 +109,6 @@ INLINE void eorb_di(void);
 INLINE void eorb_ex(void);
 INLINE void eorb_im(void);
 INLINE void eorb_ix(void);
-//INLINE void illegal(void);
 static void illegal(void);
 INLINE void inc_ex(void);
 INLINE void inc_ix(void);
@@ -248,7 +247,6 @@ INLINE void cpx_di(void);
 INLINE void cpx_ex(void);
 INLINE void cpx_im(void);
 INLINE void cpx_ix(void);
-//INLINE void trap(void);
 static void trap(void);
 
 static void (*m6800_insn[0x100])(void) = {

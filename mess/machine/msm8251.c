@@ -80,7 +80,6 @@ void msm8251_receive_clock(void)
 	/* receive enable? */
 	if (uart.command & (1<<2))
 	{
-		//logerror("MSM8251\n");
 		/* get bit received from other side and update receive register */
 		receive_register_update_bit(&uart.receive_reg, get_in_data_bit(uart.connection.input_state));
 		
@@ -119,7 +118,6 @@ void msm8251_transmit_clock(void)
 		/* if transmit is not empty... transmit data */
 		if ((uart.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)==0)
 		{
-	//		logerror("MSM8251\n");
 			transmit_register_send_bit(&uart.transmit_reg, &uart.connection);
 		}
 	}
@@ -229,7 +227,6 @@ WRITE8_HANDLER(msm8251_control_w)
 				/* finished transfering sync bytes, now expecting command */
 				uart.flags &= ~(MSM8251_EXPECTING_MODE | MSM8251_EXPECTING_SYNC_BYTE);
 				uart.sync_byte_offset = 0;
-			//	uart.status = MSM8251_STATUS_TX_EMPTY | MSM8251_STATUS_TX_READY;
 			}
 		}
 		else
@@ -345,7 +342,6 @@ WRITE8_HANDLER(msm8251_control_w)
 
 				/* not expecting mode byte now */
 				uart.flags &= ~MSM8251_EXPECTING_MODE;
-//				uart.status = MSM8251_STATUS_TX_EMPTY | MSM8251_STATUS_TX_READY;
 			}
 			else
 			{

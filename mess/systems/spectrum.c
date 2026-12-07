@@ -812,7 +812,6 @@ static WRITE8_HANDLER ( spectrum_plus3_port_w )
 			}
 		}
 
-/*logerror("Write %02x to +3 port: %04x\n", data, offset); */
 }
 
 /* ports are not decoded full.
@@ -1397,9 +1396,7 @@ static OPBASE_HANDLER(betadisk_opbase_handler)
 	else
 	{
 		/* inside rom area, switch on betadisk */
-	//	betadisk_active = 1;
 
-	//	betadisk_memory_update();
 	}
 
 

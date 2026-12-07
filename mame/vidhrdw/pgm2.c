@@ -163,7 +163,6 @@ static void draw_sprites(const rectangle *cliprect)
 
 	INT32 endoflist = -1;
 
-	//logerror("frame\n");
 
 	for (int i = 0; i < 0x2000 / 4; i += 4)
 	{
@@ -178,7 +177,6 @@ static void draw_sprites(const rectangle *cliprect)
 	{
 		for (int i = 0; i < endoflist - 2; i += 4)
 		{
-			//logerror("sprite with %08x %08x %08x %08x\n", pgm2_sp_videoram[i + 0], pgm2_sp_videoram[i + 1], pgm2_sp_videoram[i + 2], pgm2_sp_videoram[i + 3]);
 
 			INT16 x = (pgm2_sp_videoram[i + 0] & 0x000007ff) >> 0;
 			INT16 y = (pgm2_sp_videoram[i + 0] & 0x003ff800) >> 11;
@@ -202,7 +200,6 @@ static void draw_sprites(const rectangle *cliprect)
 
 			if (unk0 || unk1)
 			{
-				//popmessage("sprite rendering unused bits set unk0 %08x unk1 %08x\n", unk0, unk1);
 			}
 
 			UINT32 mask_offset = (pgm2_sp_videoram[i + 2] << 1);

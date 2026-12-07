@@ -75,7 +75,6 @@ static void mrokumei_handleblit( int rom_base )
 	BaseAddr= (DestParam&0x1000);
 	DestAddr= (DestParam&0x0fff);
 
-//  logerror( "[blit bank %02x src %04x dst %04x]\n",blitter_bank,SourceAddr,DestParam);
 
 	if( homedata_visible_page == 0 )
 	{
@@ -164,7 +163,6 @@ static void reikaids_handleblit( int rom_base )
 	DestAddr= (DestParam&0x3fff);
 	flipx	= (DestParam&0x8000);
 
-//  logerror( "[blit %02x %04x %04x]\n",blitter_bank,SourceAddr,DestParam);
 
 	if( homedata_visible_page == 0 )
 	{
@@ -261,7 +259,6 @@ static void pteacher_handleblit( int rom_base )
 	BaseAddr= (DestParam&0x4000);
 	DestAddr= (DestParam&0x3fff);
 
-//  logerror( "[blit %02x %04x %04x]->%d\n",blitter_bank,SourceAddr,DestParam,homedata_visible_page);
 
 	if( homedata_visible_page == 0 )
 	{
@@ -627,7 +624,6 @@ WRITE8_HANDLER( pteacher_videoram_w )
 WRITE8_HANDLER( reikaids_gfx_bank_w )
 {
 
-//logerror( "%04x: [setbank %02x]\n",activecpu_get_pc(),data);
 
 	if (reikaids_gfx_bank[reikaids_which] != data)
 	{
@@ -640,7 +636,6 @@ WRITE8_HANDLER( reikaids_gfx_bank_w )
 
 WRITE8_HANDLER( pteacher_gfx_bank_w )
 {
-//  logerror( "%04x: gfxbank:=%02x\n", activecpu_get_pc(), data );
 	if (pteacher_gfx_bank != data)
 	{
 		pteacher_gfx_bank = data;
@@ -650,7 +645,6 @@ WRITE8_HANDLER( pteacher_gfx_bank_w )
 
 WRITE8_HANDLER( homedata_blitter_param_w )
 {
-//logerror("%04x: blitter_param_w %02x\n",activecpu_get_pc(),data);
 	blitter_param[blitter_param_count] = data;
 	blitter_param_count++;
 	blitter_param_count&=3;
@@ -759,40 +753,6 @@ VIDEO_UPDATE( mrokumei )
 	tilemap_draw(bitmap, cliprect, bg_tilemap[homedata_visible_page][0], 0, 0);
 	tilemap_draw(bitmap, cliprect, bg_tilemap[homedata_visible_page][1], 0, 0);
 }
-/*
-VIDEO_UPDATE( reikaids )
-{
-    int flags;
-    static int pritable[8][4] =
-    {
-        { 3,1,0,2 },
-        { 1,3,0,2 },
-        { 0,3,1,2 },
-        { 0,1,3,2 },
-        { 3,0,1,2 },
-        { 1,0,3,2 },
-        { 2,3,1,0 },    // (bg color should be taken from 1)
-        { 3,1,2,0 },    // (bg color should be taken from 1)
-    };
-    int pri,i;
-
-
-    flags = (homedata_vreg[1] & 0x80) ? (TILE_FLIPX | TILE_FLIPY) : 0;
-    if (flags != homedata_flipscreen)
-    {
-        homedata_flipscreen = flags;
-        tilemap_mark_all_tiles_dirty( ALL_TILEMAPS );
-    }
-
-
-    fillbitmap(bitmap,get_black_pen(),cliprect);
-
-    pri = (blitter_bank & 0x70) >> 4;
-    for (i = 0;i < 4;i++)
-        tilemap_draw(bitmap, cliprect, bg_tilemap[homedata_visible_page][pritable[pri][3-i]], 0, 0);
-}
-
-*/
 VIDEO_UPDATE( reikaids )
 {
 	int flags;

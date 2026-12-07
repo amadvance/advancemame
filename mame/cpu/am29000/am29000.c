@@ -419,9 +419,6 @@ static void write_spr(UINT32 idx, UINT32 val)
 		case SPR_CR:    a29k.chc &= ~(CHC_CR_MASK << CHC_CR_SHIFT);
 						a29k.chc |= (val & CHC_CR_MASK) << CHC_CR_SHIFT;
 						break;
-//      case SPR_FPE:
-//      case SPR_INTE:
-//      case SPR_FPS:
 		default: logerror("Unhandled SPR write (%d)\n", idx);
 	}
 }
@@ -1260,7 +1257,6 @@ static void LOADM(void)
 	{
 		a29k.r[r] = data_read_dword_32be(addr);
 
-//          SET_CHC_CR(cnt - 1);
 		addr += 4;
 
 		if (++r == 256)

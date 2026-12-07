@@ -459,7 +459,6 @@ READ16_HANDLER(prot_data_r)
 	// but returns 0xff for subsequent reads.
 	UINT8 ret = device_value;
 	device_value = 0xff;
-	//logerror("- prot_r = 0x%02x\n", ret );
 	return ret << 8;
 }
 
@@ -469,7 +468,6 @@ WRITE16_HANDLER(prot_data_w)
 	// Only LSB
 	data >>= 8;
 
-	//logerror("+ prot_w( 0x%02x )\n", data );
 
 	switch( device_status )
 	{
@@ -656,19 +654,16 @@ WRITE16_HANDLER( tilemap_paletteram16_xGGGGGRRRRRBBBBB_word_w )
 static WRITE16_HANDLER( bg0_tilemap_lineram_w )
 {
 	COMBINE_DATA(&bg0tilemap_lineram[offset]);
-	//if (data!=0x0000) usrintf_showmessage("non 0 write to bg0 lineram %04x %04x",offset,data);
 }
 
 static WRITE16_HANDLER( bg1_tilemap_lineram_w )
 {
 	COMBINE_DATA(&bg1tilemap_lineram[offset]);
-	//if (data!=0x0000) usrintf_showmessage("non 0 write to bg1 lineram %04x %04x",offset,data);
 }
 
 static WRITE16_HANDLER( bg2_tilemap_lineram_w )
 {
 	COMBINE_DATA(&bg2tilemap_lineram[offset]);
-	//if (data!=0x0000) usrintf_showmessage("non 0 write to bg2 lineram %04x %04x",offset,data);
 }
 
 

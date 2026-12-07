@@ -438,8 +438,6 @@ static void draw_triangle_tex4444(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-//              UINT16 pix;
-//              UINT16 r,g,b;
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -564,8 +562,6 @@ static void draw_triangle_tex4444_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-	//          UINT16 pix;
-	//          UINT16 r,g,b;
 				int iu, iv;
 
 				UINT32 iz = z >> 16;

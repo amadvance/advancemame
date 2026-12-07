@@ -233,9 +233,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				case 2:	pri_mask = -4; break; /* masking effect for gundam l2 monster*/
 				case 3: pri_mask = -4; break; /* cupsoc (not sure what..)*/
 				case 4: pri_mask = -32; break; /* gundam level 2/3 player*/
-				/*case 5: pri_mask = 0; break;*/
 				case 6: pri_mask = 0; break; /* insert coin in gundam*/
-				/*case 7: pri_mask = 0; break;*/
 
 				default: logerror("unhandled pri %d\n",cur_pri); pri_mask=0;
 			}
@@ -366,8 +364,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 VIDEO_UPDATE( denjinmk )
 {
-/*  tilemap_set_scrollx( text_layer, 0, 0 );*/
-/*  tilemap_set_scrolly( text_layer, 0, 112 );*/
 	/* Setup the tilemaps */
 	
 	tilemap_set_scrollx( background_layer, 0, denjinmk_scrollram16[0] );

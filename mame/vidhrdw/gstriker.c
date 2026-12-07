@@ -260,8 +260,6 @@ void MB60553_draw(int numchip, mame_bitmap* screen, const rectangle* cliprect, i
 
 	for (line = 0; line < 224;line++)
 	{
-//      int scrollx;
-//      int scrolly;
 
 	 	UINT32 startx,starty;
 

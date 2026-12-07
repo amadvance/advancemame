@@ -605,7 +605,6 @@ static READ8_HANDLER( sound_data_buffer_r )
 
 static WRITE8_HANDLER( drivedge_portb_out )
 {
-//  logerror("PIA port B write = %02x\n", data);
 
 	/* bit 0 controls the fan light */
 	/* bit 1 controls the tow light */
@@ -629,7 +628,6 @@ static WRITE8_HANDLER( drivedge_turbo_light )
 
 static WRITE8_HANDLER( pia_portb_out )
 {
-//  logerror("PIA port B write = %02x\n", data);
 
 	/* bit 4 controls the ticket dispenser */
 	/* bit 5 controls the coin counter */

@@ -138,7 +138,6 @@ static READ16_HANDLER( esd_eeprom_r )
 		return ((EEPROM_read_bit() & 0x01) << 15);
 	}
 
-//  logerror("(0x%06x) unk EEPROM read: %04x\n", activecpu_get_pc(), mem_mask);
 	return 0;
 }
 
@@ -156,7 +155,6 @@ static WRITE16_HANDLER( esd_eeprom_w )
 		EEPROM_set_cs_line((data & 0x0100) ? CLEAR_LINE : ASSERT_LINE );
 	}
 
-//  logerror("(0x%06x) Unk EEPROM write: %04x %04x\n", activecpu_get_pc(), data, mem_mask);
 }
 
 static NVRAM_HANDLER( mchampdx )

@@ -393,8 +393,6 @@ VIDEO_UPDATE( odyssey2 )
 		}
 	}
 	collision=0;
-//	for (y=0; y<bitmap->height; y++) {
-//		for (x=0; x<bitmap->width; x++) {
 	for (y=0; y<300; y++)
 	{
 		for (x=0; x<320; x++)

@@ -379,13 +379,6 @@ void uart8250_receive(int n, int data)
 	uart8250_trigger_int(n, COM_INT_PENDING_RECEIVED_DATA_AVAILABLE);
 
 
-//	/* OUT2 + received line data avail interrupt enabled? */
-//	if( (COM_mcr[n] & 0x08) && (COM_ier[n] & 0x01) )
-//	{
-//		if (com_interface.interrupt)
-//			com_interface.interrupt(4-(n&1), 1);
-//
-//	}
 }
 
 /**************************************************************************
@@ -405,12 +398,6 @@ void uart8250_handshake_in(int n, int new_msr)
 //	/* set up interrupt information register */
   //  COM_iir[n] &= ~(0x06 | 0x01);
 
-//    /* OUT2 + modem status interrupt enabled? */
-//	if( (COM_mcr[n] & 0x08) && (COM_ier[n] & 0x08) )
-//	{
-//		if (com_interface.interrupt)
-//			com_interface.interrupt(4-(n&1), 1);
-//	}
 }
 
 

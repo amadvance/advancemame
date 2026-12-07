@@ -320,7 +320,6 @@ static ppi8255_interface sord_ppi8255_interface =
 
 static void sord_m5_ctc_interrupt(int state)
 {
-	//logerror("interrupting ctc %02x\r\n ",state);
 	cpunum_set_input_line(0, 0, state);
 }
 
@@ -427,7 +426,6 @@ static WRITE8_HANDLER(sord_sys_w)
 
 static WRITE8_HANDLER(sord_printer_w)
 {
-//	logerror("centronics w: %02x\n",data);
 	centronics_write_data(0,data);
 }
 
@@ -480,7 +478,6 @@ static MACHINE_RESET( sord_m5 )
 	/* PI-5 interface connected to Sord M5 */
 	ppi8255_init(&sord_ppi8255_interface);
 
-//	cassette_timer = timer_pulse(TIME_IN_HZ(11025), 0, cassette_timer_callback);
 	TMS9928A_reset ();
 	z80ctc_reset(0);
 

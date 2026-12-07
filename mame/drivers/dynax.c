@@ -272,7 +272,6 @@ static int hnoridur_bank;
 static WRITE8_HANDLER( hnoridur_rombank_w )
 {
 	UINT8 *ROM = memory_region(REGION_CPU1) + 0x10000 + 0x8000*data;
-//logerror("%04x: rom bank = %02x\n",activecpu_get_pc(),data);
 	memory_set_bankptr(1,ROM);
 	hnoridur_bank = data;
 }

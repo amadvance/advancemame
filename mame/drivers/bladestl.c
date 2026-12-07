@@ -92,7 +92,6 @@ static WRITE8_HANDLER( bladestl_sh_irqtrigger_w )
 {
 	soundlatch_w(offset, data);
 	cpunum_set_input_line(1, M6809_IRQ_LINE, HOLD_LINE);
-	//logerror("(sound) write %02x\n", data);
 }
 
 static WRITE8_HANDLER( bladestl_port_B_w ){

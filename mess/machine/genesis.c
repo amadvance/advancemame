@@ -156,12 +156,6 @@ void genesis_vdp_draw_scanline (genvdp *current_vdp, int line)
 
 		if (pixel & 0x80)
 		{
-		//	r >>=1;
-		//	g >>=1;
-		//	b >>=1;
-		//	r |=0x10;
-		//	g |=0x10;
-		//	b |=0x10
 			r <<=1;
 			g <<=1;
 			b <<=1;
@@ -223,7 +217,6 @@ void genesis_vdp_spritebuffer_scanline (genvdp *current_vdp, int line, int reqpr
 
 			if (xpos == 0)
 			{
-			//	ui_popup("xpos0!");
 				return;
 			}
 
@@ -552,23 +545,8 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 
  */
 
-//	int windowlpos;
-//	int windowrpos;
 
-//	int windowtpos;
-//	int windowbpos;
-//	int windowwide=32;
 
-//	if (genesis_vdp.genesis_vdp_regs[0x12]&0x80)
-//	{
-//		windowtpos = (genesis_vdp.genesis_vdp_regs[0x12]&0x1f)*8;
-//		windowbpos = 224;
-//	}
-//	else
-//	{
-//		windowtpos = 0;
-//		windowbpos = (genesis_vdp.genesis_vdp_regs[0x12]&0x1f)*8;
-//	}
 
 	win_down = (genesis_vdp.genesis_vdp_regs[0x12]&0x80);
 	win_vpos = (genesis_vdp.genesis_vdp_regs[0x12]&0x1f)*8;
@@ -731,12 +709,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 				renderto+= 8;
 			}
 
-//			x=0;
-//			while (x<8)
-//			{
-//				*renderto = rand()&0x3f;
-//				x++;renderto++;
-//			}
 		}
 	}
 
@@ -1010,12 +982,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 				renderto+= 8;
 			}
 
-//			x=0;
-//			while (x<8)
-//			{
-//				*renderto = rand()&0x3f;
-//				x++;renderto++;
-//			}
 		}
 	}
 
@@ -1034,7 +1000,6 @@ VIDEO_START(genesis)
 
 VIDEO_UPDATE(genesis)
 {
-//	ui_popup("rasterline %04x %i", genesis_vdp.genesis_vdp_regs[0x0a], genesis_vdp.genesis_vdp_regs[0x0a]);
 
 
 /*
@@ -1059,7 +1024,6 @@ VIDEO_UPDATE(genesis)
 	);
 */
 
-//	ui_popup("%02x %02x",genesis_vdp.genesis_vdp_regs[0x11], genesis_vdp.genesis_vdp_regs[0x12]);
 
 	int i;
 	for(i=0;i<0x40;i++)
@@ -1135,7 +1099,6 @@ READ16_HANDLER( genesis_68000_z80_read )
 	}
 	else if ((offset>=0x4000) && (offset<=0x5fff))
 	{
-//		logerror("Unhandled 68k->Z80 YM read\n");
 		switch (offset & 3)
 		{
 			case 0:
@@ -1164,7 +1127,6 @@ WRITE16_HANDLER( genesis_68000_z80_write )
 	if (!genesis_68k_has_z80_bus)
 	{
 		/* james pond 2 attempts this?, should it? */
-	//	logerror("Attempting to write Z80 without bus!\n");
 		return;
 	}
 
@@ -1172,7 +1134,6 @@ WRITE16_HANDLER( genesis_68000_z80_write )
 	{
 		offset &=0x1fff; // due to mirror
 
-//		logerror("Write Data %04x Mask %04x to Z80 offset %04x\n", data, mem_mask, offset);
 
 		if ((ACCESSING_LSB) && (ACCESSING_MSB))
 		{
@@ -1211,7 +1172,6 @@ WRITE16_HANDLER( genesis_68000_z80_write )
 
 READ16_HANDLER( genesis_68000_z80_busreq_r )
 {
-//	logerror("genesis_68000_z80_busreq_r\n");
 	if ((genesis_68k_has_z80_bus) && (!genesis_z80_is_reset)) return 0x0000;
 	else return 0x0100;
 
@@ -1225,7 +1185,6 @@ WRITE16_HANDLER( genesis_68000_z80_busreq_w )
 	{
 		cpunum_set_input_line(1, INPUT_LINE_HALT,  CLEAR_LINE);
 		genesis_68k_has_z80_bus = 0;
-//			logerror("-- z80 running %04x\n",data);
 
 	}
 
@@ -1233,7 +1192,6 @@ WRITE16_HANDLER( genesis_68000_z80_busreq_w )
 	{
 		cpunum_set_input_line(1, INPUT_LINE_HALT,  ASSERT_LINE);
 		genesis_68k_has_z80_bus = 1;
-//			logerror("-- z80 stopped %04x\n",data);
 
 
 	}
@@ -1308,14 +1266,12 @@ READ16_HANDLER ( genesis_68000_io_r )
 	int paddata,p;
 	int inlines, outlines;
 
-//logerror("I/O read .. offset %02x data %02x\n",offset,genesis_io_ram[offset]);
 
 	switch (offset)
 	{
 		case 0x00: // version register
 			return genesis_io_ram[offset];
 		case 0x01:
-//			logerror("I/O Data A read \n");
 
 /*
                 When TH=0          When TH=1
@@ -1345,7 +1301,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 			inlines = (genesis_io_ram[0x04]^0xff)&0x7f;
 			outlines = (genesis_io_ram[0x04] | 0x80);
 
-//			logerror ("ioram %02x inlines %02x paddata %02x outlines %02x othdata %02x\n",genesis_io_ram[0x04], inlines, paddata, outlines, genesis_io_ram[0x01]);
 
 
 
@@ -1356,7 +1311,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 
 			return genesis_io_ram[offset];
 		case 0x02:
-//			logerror("I/O Data B read \n");
 
 			p = readinputport(1);
 			if (genesis_io_ram[offset]&0x40)
@@ -1377,7 +1331,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 			return p | p <<8;
 
 		case 0x03:
-//			logerror("I/O Data C read \n");
 			return genesis_io_ram[offset];
 
 		case 0x04:
@@ -1412,9 +1365,6 @@ READ16_HANDLER ( genesis_68000_io_r )
     */
 
 
-//	return 0x30;
-//	return mame_rand();
-//	return 0xff;
 }
 
 /*
@@ -1451,7 +1401,6 @@ $A1001F 	Port C serial contro
 WRITE16_HANDLER ( genesis_68000_io_w )
 {
 
-//	logerror("I/O write offset %02x data %04x\n",offset,data);
 
 	switch (offset)
 	{
@@ -1499,7 +1448,6 @@ WRITE16_HANDLER ( genesis_68000_io_w )
 
 UINT16 genesis_vdp_data_read ( genvdp *current_vdp )
 {
-//	logerror("Read VDP Data Port\n");
 	/* clear command pending flag */
 	UINT16 retdata;
 
@@ -1531,7 +1479,6 @@ UINT16 genesis_vdp_data_read ( genvdp *current_vdp )
 UINT16 genesis_vdp_control_read ( genvdp *current_vdp )
 {
 	int retvalue;
-	//logerror("Read VDP Control Port (Status Register)\n");
 	/* clear command pending flag */
 	current_vdp -> genesis_vdp_command_pending = 0;
 
@@ -1566,7 +1513,6 @@ UINT16 genesis_vdp_control_read ( genvdp *current_vdp )
 
 	return retvalue;
 
-//	return mame_rand();
 }
 
 UINT16 genesis_vdp_hvcounter_read ( genvdp *current_vdp )
@@ -1575,13 +1521,11 @@ UINT16 genesis_vdp_hvcounter_read ( genvdp *current_vdp )
 
 //	vcnt -=1;
 
-//	if (vcnt > 0xe0) logerror("HV read %04x\n",vcnt);
 
 	if (vcnt>0xea) vcnt -=5;
 
 
 
-//	logerror("Read from HV Counters\n");
 	return (((vcnt))&0xff)<<8|(cpu_gethorzbeampos()&0xff);
 }
 
@@ -1591,7 +1535,6 @@ UINT16 genesis_vdp_read ( genvdp *current_vdp, offs_t offset, UINT16 mem_mask )
 
 	retdata = 0x00;
 
-//	logerror("Genesis VDP Read %06x, %04x\n", offset, mem_mask);
 
 
 
@@ -1636,7 +1579,6 @@ UINT16 genesis_vdp_read ( genvdp *current_vdp, offs_t offset, UINT16 mem_mask )
 
 void genesis_vdp_data_write ( genvdp *current_vdp, UINT16 data )
 {
-//	logerror("Genesis VDP DATA Write  DATA: %04x CMDMODE: %02x OFFSET: %06x INC %02x\n", data, current_vdp -> genesis_vdp_cmdmode,  current_vdp -> genesis_vdp_cmdaddr,  current_vdp -> genesis_vdp_regs[0x0f] );
 	/* clear command pending flag */
 	current_vdp -> genesis_vdp_command_pending = 0;
 
@@ -1698,7 +1640,6 @@ void genesis_vdp_set_register ( genvdp *current_vdp, UINT16 data )
 
 	current_vdp -> genesis_vdp_regs[reg]=val;
 
-//	logerror("Genesis VDP Register %02x set to %02x\n", reg,  current_vdp -> genesis_vdp_regs[reg]);
 
 	/* clear address (maybe?) + mode flags */
 	current_vdp -> genesis_vdp_cmdmode = 0;
@@ -1909,17 +1850,14 @@ void genesis_68k_xram_dma_set ( genvdp *current_vdp )
 	{
 		case 0x01:
 			current_vdp -> dma_transfer_type = 1;
-	//		logerror("DMA set 68k -> VRAM source %06x count %06x to %06x\n", (current_vdp -> dma_transfer_start), current_vdp -> dma_transfer_count, current_vdp -> genesis_vdp_cmdaddr );
 			break;
 
 		case 0x03:
 			current_vdp -> dma_transfer_type = 3;
-	//		logerror("DMA set 68k -> CRAM source %06x count %06x to %06x\n", (current_vdp -> dma_transfer_start), current_vdp -> dma_transfer_count, current_vdp -> genesis_vdp_cmdaddr );
 			break;
 
 		case 0x05:
 			current_vdp -> dma_transfer_type = 5;
-	//		logerror("DMA set 68k -> VSRAM source %06x count %06x to %06x\n", (current_vdp -> dma_transfer_start), current_vdp -> dma_transfer_count, current_vdp -> genesis_vdp_cmdaddr );
 			break;
 
 		default:
@@ -1974,9 +1912,6 @@ void genesis_vdp_set_cmdmode_cmdaddr ( genvdp *current_vdp, UINT16 data )
 		current_vdp -> genesis_vdp_cmdmode = (current_vdp -> genesis_vdp_cmdmode &   0x03) | modepart;
 		current_vdp -> genesis_vdp_cmdaddr = (current_vdp -> genesis_vdp_cmdaddr & 0x3fff) | addrpart;
 
-//		logerror("Second Part of VDP Command / Address set %02x %08x\n", current_vdp -> genesis_vdp_cmdmode,  current_vdp -> genesis_vdp_cmdaddr);
-//		logerror("Registers 21: %02x 22: %02x 23: %02x\n",current_vdp -> genesis_vdp_regs[21], current_vdp -> genesis_vdp_regs[22], current_vdp -> genesis_vdp_regs[23]);
-		//what_mode ( current_vdp );
 
 		/* if bit 0x20 of the mode is set we have some kind of DMA transfer request */
 		if ((current_vdp -> genesis_vdp_cmdmode)&0x20) genesis_vdp_check_dma ( current_vdp );
@@ -1989,7 +1924,6 @@ void genesis_vdp_set_cmdmode_cmdaddr ( genvdp *current_vdp, UINT16 data )
 		current_vdp -> genesis_vdp_cmdmode = (current_vdp -> genesis_vdp_cmdmode &   0x3c) | modepart;
 		current_vdp -> genesis_vdp_cmdaddr = (current_vdp -> genesis_vdp_cmdaddr & 0xc000) | addrpart;
 
-//		logerror("First Part of VDP Command / Address set %02x %08x\n", current_vdp -> genesis_vdp_cmdmode,  current_vdp -> genesis_vdp_cmdaddr);
 	}
 }
 
@@ -2006,7 +1940,6 @@ void genesis_vdp_control_write ( genvdp *current_vdp, UINT16 data )
 {
 	if (current_vdp -> genesis_vdp_command_pending) // second part of a command word
 	{
-//			logerror("Genesis VDP command word second part %04x\n",data);
 			genesis_vdp_set_cmdmode_cmdaddr(current_vdp,data);
 			current_vdp -> genesis_vdp_command_pending = 0;
 	}
@@ -2015,13 +1948,11 @@ void genesis_vdp_control_write ( genvdp *current_vdp, UINT16 data )
 		/* if 10xxxxxx xxxxxxxx this is a register setting command */
 		if ((data & 0xc000) == 0x8000)
 		{
-//			logerror("Genesis VDP set register %04x\n",data);
 			genesis_vdp_set_register(current_vdp,data&0x1fff);
 			// set register
 		}
 		else
 		{
-//			logerror("Genesis VDP command word first part %04x\n",data);
 			genesis_vdp_set_cmdmode_cmdaddr(current_vdp,data);
 			current_vdp -> genesis_vdp_command_pending = 1;
 		}
@@ -2030,7 +1961,6 @@ void genesis_vdp_control_write ( genvdp *current_vdp, UINT16 data )
 
 void genesis_vdp_write ( genvdp *current_vdp, offs_t offset, UINT16 data, UINT16 mem_mask )
 {
-//	if ((offset!=0x00) && (offset !=0x02)) logerror("Genesis VDP Write %06x, %04x, %04x\n", offset, data, mem_mask);
 
 	switch (offset)
 	{
@@ -2066,7 +1996,6 @@ void genesis_vdp_write ( genvdp *current_vdp, offs_t offset, UINT16 data, UINT16
 		case 0x16: // SN76489 PSG (mirror)
 						SN76496_1_w(0, (data) & 0xff); break;
 
-		//	if (ACCESSING_MSB) SN76496_0_w(0, (data >>8) & 0xff);
 
 	//		break;
 
@@ -2146,12 +2075,10 @@ WRITE8_HANDLER( genesis_z80_vdp_w )
 	int mem_mask;
 	int dat;
 
-//	logerror("VDP via z80 write address offset %02x data %02x\n",offset,data);
 
 
 	if (offset > 0x1f )
 	{
-	//	logerror("illegal vdp via z80 write address\n");
 	}
 
 	if (offset & 1)
@@ -2165,19 +2092,15 @@ WRITE8_HANDLER( genesis_z80_vdp_w )
 		dat = (data <<8)&0xff00;
 	}
 
-//	if (offset > 0x10) logerror("GEN SN %02x %02x\n",offset,data);
 
 	genesis_vdp_write( &genesis_vdp, offset&0x1e, dat, mem_mask );
 }
 
 WRITE8_HANDLER( genesis_z80_bank_sel_w )
 {
-//int genesis_z80_bank_addr;
-//int genesis_z80_bank_partial;
 
 
 	genesis_z80_bank_partial |= ((data &0x01) << genesis_z80_bank_step);
-//	logerror("bank bit %02x set %02x %02x partial %08x\n", genesis_z80_bank_step , data, data &1, genesis_z80_bank_partial);
 
 	genesis_z80_bank_step++;
 
@@ -2186,7 +2109,6 @@ WRITE8_HANDLER( genesis_z80_bank_sel_w )
 		genesis_z80_bank_addr = genesis_z80_bank_partial << 15;
 		genesis_z80_bank_partial = 0;
 		genesis_z80_bank_step = 0;
-//		logerror("z80 68k bank set to %08x\n", genesis_z80_bank_addr);
 
 	}
 
@@ -2202,20 +2124,17 @@ WRITE8_HANDLER( genesis_z80_bank_sel_w )
 	UINT32 addr;
 //	UINT16 dat;
 
-//	logerror("z80 PC %04x accessing  68k space %08x offset %04x\n", activecpu_get_pc(), genesis_z80_bank_addr, offset);
 
 	addr = genesis_z80_bank_addr | offset;
 
 	if ((addr>=0) && (addr<=0x3fffff))
 	{
-//		logerror("from rom!\n");
 		return memory_region(REGION_CPU1)[BYTE_XOR(addr)];
 
 
 	}
 	else
 	{
-	//	logerror("unhandled!\n");
 	}
 
 	return 0x00;
@@ -2224,7 +2143,6 @@ WRITE8_HANDLER( genesis_z80_bank_sel_w )
 WRITE8_HANDLER ( z80_ym2612_w )
 {
 	offset &=0x03;
-//	logerror("z80 PC %04x accessing z80_ym2612_w offset %02x data %08x\n",  activecpu_get_pc(), offset, data);
 
 	switch (offset)
 	{
@@ -2283,7 +2201,6 @@ void genesis_init_frame(void)
 /* this (and the hv counter stuff) appear to be wrong .. various glitches .. rasters not working right in many games */
 INTERRUPT_GEN( genesis_interrupt )
 {
-//	logerror("interrupt %d\n",cpu_getiloops());
 	int scan, irqlevel = 0;
 	scan = genesis_vdp.sline = 261 - cpu_getiloops();
 
@@ -2293,7 +2210,6 @@ INTERRUPT_GEN( genesis_interrupt )
 
 	if (scan==0) genesis_vdp.irq4_counter = genesis_vdp.genesis_vdp_regs[0x0a];
 
-//if ((scan>=225) && (scan>=261)) genesis_vdp.irq4_counter = genesis_vdp.genesis_vdp_regs[0x0a];
 
 //	if (scan>=0xea) genesis_vdp.irq4_counter +=5;
 
@@ -2331,7 +2247,6 @@ INTERRUPT_GEN( genesis_interrupt )
 
 MACHINE_RESET ( genesis )
 {
-//	logerror("MACHINE_RESET ( genesis )\n");
 	/* prevent the z80 from running (code must be uploaded by the 68k first) */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 	genesis_z80_is_reset = 1;
@@ -2359,7 +2274,6 @@ void genesis_common_init( void )
 {
 	/* standard genesis init */
 
-//	genesis_z80ram = auto_malloc (0x2000);
 	genesis_mainram = auto_malloc (0x10000);
 
 	memset( genesis_mainram, 0x00, 0x10000);
@@ -2380,7 +2294,6 @@ void genesis_common_init( void )
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 	genesis_z80_is_reset = 1;
 
-//	memset(genesis_z80ram, 0x00, 0x2000);
 
 	/* copy the cart from user region to CPU region ..
 	  i load it in the user region to make handling weird games like ssf2

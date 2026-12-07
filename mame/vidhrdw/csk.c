@@ -209,16 +209,12 @@ VIDEO_UPDATE( cska )
 {
 	int offs;
 
-//     palette_init_used_colors();
 
 	for (offs = CPK_VIDEO_SIZE-1; offs >= 0; offs--)
 	{
-//             int color = ((cpk_colorram[offs] & 0xe0) >> 4) + 1;
-//             memset(&palette_used_colors[64 * color + 1],PALETTE_COLOR_USED,63);
 	}
 
 	if (abilityflag)
-//                memset(&palette_used_colors[0], PALETTE_COLOR_USED, 64);
 
 //        if (palette_recalc())
 	{

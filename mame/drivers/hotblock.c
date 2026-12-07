@@ -68,15 +68,12 @@ static READ8_HANDLER( hotblock_video_read )
 static READ8_HANDLER( hotblock_port4_r )
 {
 
-//  printf("port4_r\n");
 	return 0x00;//return mame_rand(); // WHAT HERE?
 }
 
 
 static WRITE8_HANDLER( hotblock_port4_w )
 {
-//  printf("port4_w: pc = %06x : data %04x\n",activecpu_get_pc(),data);
-//  ui_popup("port4_w: pc = %06x : data %04x",activecpu_get_pc(),data);
 	hotblock_port4=data;
 }
 
@@ -84,7 +81,6 @@ static WRITE8_HANDLER( hotblock_port4_w )
 
 WRITE8_HANDLER( hotblock_port0_w )
 {
-//  ui_popup("port4_w: pc = %06x : data %04x",activecpu_get_pc(),data);
 	hotblock_port0=data;
 }
 

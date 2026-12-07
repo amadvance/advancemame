@@ -132,7 +132,6 @@ static void beep_callback(int unit);
 */
 void palette_init_vdt911(unsigned short *colortable, const unsigned char *dummy)
 {
-	/*memcpy(palette, & vdt911_palette, sizeof(vdt911_palette));*/
 	palette_set_colors(0, vdt911_palette, vdt911_palette_size);
 
 	memcpy(colortable, & vdt911_colortable, sizeof(vdt911_colortable));
@@ -207,11 +206,6 @@ void vdt911_init(void)
 	copy_character_matrix_array(char_defs+char_defs_katakana_base, base);
 
 	/* set up Arabic character definitions */
-	/*base = memory_region(vdt911_chr_region)+vdt911_arabic_chr_offset;
-	copy_character_matrix_array(char_defs+char_defs_US_base, base);
-	apply_char_overrides(sizeof(arabic_overrides)/sizeof(char_override_t), arabic_overrides, base);
-	base = memory_region(vdt911_chr_region)+vdt911_arabic_chr_offset+128*vdt911_single_char_len;
-	copy_character_matrix_array(char_defs+char_defs_arabic_base, base);*/
 
 	/* set up French word processing character definitions */
 	base = memory_region(vdt911_chr_region)+vdt911_frenchWP_chr_offset;
@@ -436,7 +430,6 @@ void vdt911_cru_w(int offset, int data, int unit)
 				if (vdt[unit].keyboard_interrupt_enable)
 					(*vdt[unit].int_callback)(0);
 			}
-			/*vdt[unit].keyboard_parity_error = 0;*/
 			break;
 
 		case 0xe:

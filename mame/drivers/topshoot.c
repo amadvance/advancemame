@@ -382,7 +382,6 @@ DRIVER_INIT(sbubsm)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20007e, 0x20007f, 0, 0, input_port_4_word_r);
 
 	memory_set_bankptr(3, memory_region(REGION_CPU1) );
-//	memory_set_bankptr(4, &genesis_68k_ram[0]);
 	memory_set_bankptr(4, genesis_68k_ram ); //correct for 106.??
 }
 

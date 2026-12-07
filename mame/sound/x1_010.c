@@ -97,7 +97,6 @@ struct x1_010_info
 };
 
 /* mixer tables and internal buffers */
-//static short  *mixer_buffer = NULL;
 
 
 /*--------------------------------------------------------------

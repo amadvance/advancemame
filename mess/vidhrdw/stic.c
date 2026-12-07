@@ -22,7 +22,6 @@ int intv_top_edge_inhibit = 0;  // for now
 
 READ16_HANDLER( stic_r )
 {
-	//logerror("%x = stic_r(%x)\n",0,offset);
 	switch (offset)
 	{
 		case 0x18:
@@ -36,7 +35,6 @@ READ16_HANDLER( stic_r )
             return intv_collision_registers[offset & 0x07];
 		case 0x21:
 			intv_color_stack_mode = 1;
-			//logerror("Setting color stack mode\n");
 			break;
 	}
 	return 0;
@@ -46,7 +44,6 @@ WRITE16_HANDLER( stic_w )
 {
 	struct intv_sprite_type *s;
 
-	//logerror("stic_w(%x) = %x\n",offset,data);
 	switch (offset)
 	{
 		/* X Positions */
@@ -113,7 +110,6 @@ WRITE16_HANDLER( stic_w )
 		/* Display enable */
 		case 0x20:
 			logerror("%g: WRITING TO STIC HANDSHAKE\n",timer_get_time());
-			//logerror("***Writing a %x to the STIC handshake\n",data);
 			intv_stic_handshake = 1;
 			break;
 		/* Graphics Mode */
@@ -130,7 +126,6 @@ WRITE16_HANDLER( stic_w )
 			break;
 		/* Border Color */
 		case 0x2c:
-			//logerror("***Writing a %x to the border color\n",data);
 			intv_border_color = data & 0xf;
 			break;
 		/* Framing */

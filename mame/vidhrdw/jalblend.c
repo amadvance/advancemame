@@ -71,7 +71,6 @@ static void jal_blend_drawgfx( mame_bitmap *dest_bmp,const gfx_element *gfx,
 							   unsigned int code,unsigned int color,int flipx,int flipy,int offsx,int offsy,
 							   const rectangle *clip,int transparency,int transparent_color)
 {
-	/* drawgfx(dest_bmp, gfx, code, color, flipx, flipy, offsx, offsy, clip, TRANSPARENCY_PEN, 15); */
 
 	int xstart, ystart, xend, yend, xinc, yinc;
 	int xtile, ytile ;

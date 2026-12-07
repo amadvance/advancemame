@@ -431,7 +431,6 @@ int i,v;
 	if (i)
 	{	//switch to the next envelope state
 
-		//logerror("type A switch, from mode=%2i\n",chip->type_A_state);
 
 		switch(chip->type_A_state)
 		{
@@ -481,7 +480,6 @@ int i,v;
 	if (i)
 	{	//switch to the next envelope state
 
-		//logerror("type B switch, from mode=%2i\n",chip->type_B_state);
 
 		switch(chip->type_B_state)
 		{

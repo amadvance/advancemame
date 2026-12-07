@@ -1547,7 +1547,7 @@ INLINE UINT8 check_interrupts(void)
 		)) return 0;
 
 	//Skip if current irq in progress is high priority!
-	if(i8051.irq_priority)	{ /* LOG(("high priority irq in progress, skipping irq request\n")); */ return 0; }
+	if(i8051.irq_priority)	{ return 0; }
 
 	//Check which interrupt(s) requests have occurred..
 	//NOTE: The order of checking is based on the internal/default priority levels when levels are the same
@@ -2038,7 +2038,6 @@ INLINE void do_add_flags(UINT8 a, UINT8 data, UINT8 c)
 	SET_OV(ov);
 
 #ifdef MAME_DEBUG
-//  printf("add: result=%x, c=%x, ac=%x, ov=%x\n",a+data+c,cy,ac,ov);
 #endif
 }
 
@@ -2056,7 +2055,6 @@ INLINE void do_sub_flags(UINT8 a, UINT8 data, UINT8 c)
 	SET_OV(ov);
 
 #ifdef MAME_DEBUG
-//  printf("sub: a=%x, d=%x, c=%x, result=%x, cy=%x, ac=%x, ov=%x\n",a,data,c,a-data-c,cy,ac,ov);
 #endif
 }
 

@@ -37,7 +37,6 @@
 UINT8 *oric_ram;
 
 static int enable_logging = 0;
-/* static int save_done = 0; */
 
 
 /* ==0 if oric1 or oric atmos, !=0 if telestrat */
@@ -165,7 +164,6 @@ static char oric_psg_control;
 /* this port is also used to read printer data */
 static  READ8_HANDLER ( oric_via_in_a_func )
 {
-	/*logerror("port a read\r\n"); */
 
 	/* access psg? */
 	if (oric_psg_control!=0)
@@ -537,7 +535,6 @@ static WRITE8_HANDLER(apple2_v2_interface_w)
 {
 	/* data is ignored, address is used to decode operation */
 
-/*	logerror("apple 2 interface v2 rom page: %01x\n",(offset & 0x02)>>1); */
 
 	/* bit 0 is 0 for page 0, 1 for page 1 */
 	memory_set_bankptr(4, memory_region(REGION_CPU1) + 0x014000 + 0x0100 + (((offset & 0x02)>>1)<<8));
@@ -549,7 +546,6 @@ static WRITE8_HANDLER(apple2_v2_interface_w)
 	{
 		unsigned char *rom_ptr;
 
-		/* logerror("apple 2 interface v2: rom enabled\n"); */
 
 		/* enable rom */
 		rom_ptr = memory_region(REGION_CPU1) + 0x010000;
@@ -562,7 +558,6 @@ static WRITE8_HANDLER(apple2_v2_interface_w)
 	}
 	else
 	{
-		/*logerror("apple 2 interface v2: ram enabled\n"); */
 
 		/* enable ram */
 		memory_set_bankptr(1, oric_ram_0x0c000);
@@ -622,7 +617,6 @@ static void oric_jasmin_set_mem_0x0c000(void)
 			unsigned char *rom_ptr;
 
 			/* no it is disabled */
-			/*logerror("&c000-&ffff is os rom\n"); */
 
 			oric_enable_memory(1, 3, TRUE, FALSE);
 
@@ -633,7 +627,6 @@ static void oric_jasmin_set_mem_0x0c000(void)
 		}
 		else
 		{
-			/*logerror("&c000-&ffff is ram\n"); */
 
 			oric_enable_memory(1, 3, TRUE, TRUE);
 
@@ -653,12 +646,10 @@ static void oric_jasmin_set_mem_0x0c000(void)
 		{
 			/* overlay ram disabled */
 
-			/*logerror("&c000-&f8ff is nothing!\n"); */
 			oric_enable_memory(1, 2, FALSE, FALSE);
 		}
 		else
 		{
-			/*logerror("&c000-&f8ff is ram!\n"); */
 			oric_enable_memory(1, 2, TRUE, TRUE);
 
 			memory_set_bankptr(1, oric_ram_0x0c000);
@@ -671,7 +662,6 @@ static void oric_jasmin_set_mem_0x0c000(void)
 			/* basic rom disabled */
 			unsigned char *rom_ptr;
 
-			/*logerror("&f800-&ffff is jasmin rom\n"); */
 			/* jasmin rom enabled */
 			oric_enable_memory(3, 3, TRUE, TRUE);
 			rom_ptr = memory_region(REGION_CPU1) + 0x010000+0x04000+0x02000;
@@ -823,7 +813,6 @@ static void oric_microdisc_refresh_wd179x_ints(void)
 
 	if ((oric_wd179x_int_state) && (port_314_w & (1<<0)))
 	{
-		/*logerror("oric microdisc interrupt\n"); */
 
 		oric_irqs |=(1<<1);
 	}
@@ -880,7 +869,6 @@ static void	oric_microdisc_set_mem_0x0c000(void)
 	/* /ROMDIS */
 	if ((port_314_w & (1<<1))==0)
 	{
-		/*logerror("&c000-&dfff is ram\n"); */
 		/* rom disabled enable ram */
 		oric_enable_memory(1, 1, TRUE, TRUE);
 		memory_set_bankptr(1, oric_ram_0x0c000);
@@ -889,7 +877,6 @@ static void	oric_microdisc_set_mem_0x0c000(void)
 	else
 	{
 		unsigned char *rom_ptr;
-		/*logerror("&c000-&dfff is os rom\n"); */
 		/* basic rom */
 		oric_enable_memory(1, 1, TRUE, FALSE);
 		rom_ptr = memory_region(REGION_CPU1) + 0x010000;
@@ -902,7 +889,6 @@ static void	oric_microdisc_set_mem_0x0c000(void)
 	if ((port_314_w & (1<<1))!=0)
 	{
 		unsigned char *rom_ptr;
-		/*logerror("&e000-&ffff is os rom\n"); */
 		/* basic rom */
 		oric_enable_memory(2, 3, TRUE, FALSE);
 		rom_ptr = memory_region(REGION_CPU1) + 0x010000;
@@ -918,7 +904,6 @@ static void	oric_microdisc_set_mem_0x0c000(void)
 		if ((port_314_w & (1<<7))==0)
 		{
 			unsigned char *rom_ptr;
-			/*logerror("&e000-&ffff is disk rom\n"); */
 			oric_enable_memory(2, 3, TRUE, FALSE);
 			/* enable rom of microdisc interface */
 			rom_ptr = memory_region(REGION_CPU1) + 0x014000;
@@ -927,7 +912,6 @@ static void	oric_microdisc_set_mem_0x0c000(void)
 		}
 		else
 		{
-			/*logerror("&e000-&ffff is ram\n"); */
 			/* rom disabled enable ram */
 			oric_enable_memory(2, 3, TRUE, TRUE);
 			memory_set_bankptr(2, oric_ram_0x0c000+0x02000);
@@ -961,11 +945,9 @@ READ8_HANDLER (oric_microdisc_r)
 			break;
 		case 0x04:
 			data = port_314_r | 0x07f;
-/*			logerror("port_314_r: %02x\n",data); */
 			break;
 		case 0x08:
 			data = port_318_r | 0x07f;
-/*			logerror("port_318_r: %02x\n",data); */
 			break;
 
 		default:

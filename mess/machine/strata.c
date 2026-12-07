@@ -272,12 +272,6 @@ static int strataflash_r(int id, offs_t offset, bus_width_t bus_width)
 			}
 			return 0;	// default case
 			break;
-		/*case 0x03: // master lock config
-			if (strata[id].flash_master_lock)
-				return 1;
-			else
-				return 0;
-			break;*/
 
 		/* CFI query identification string */
 		case 0x10:
@@ -609,7 +603,6 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 		break;
 	case FM_CONFPART1:
 		/* configuration register is not emulated because the sts pin is not */
-		//strata[id].configuration = data;
 		strata[id].mode = FM_READSTATUS;	/* right??? */
 		break;
 	case FM_WRPROTPART1:

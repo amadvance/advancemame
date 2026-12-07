@@ -46,7 +46,6 @@ WRITE32_HANDLER( eolith_vram_w )
 
 	COMBINE_DATA(&eo_vram[offset+(0x40000/4)*eolith_buffer]);
 
-	//logical line width = 336;
 	x = offset % (336/2);
 	y = offset / (336/2);
 

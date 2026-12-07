@@ -86,7 +86,6 @@ static void ninjaw_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,in
 		if (!tilenum) continue;
 
 		data = spriteram16[offs+0];
-//      x = (data - 8) & 0x3ff;
 		x = (data - 32) & 0x3ff;	/* aligns sprites on rock outcrops and sewer hole */
 
 		data = spriteram16[offs+1];

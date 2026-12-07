@@ -578,7 +578,6 @@ static void state_register(const char *type, int index)
 
 static void m6800_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype   = SUBTYPE_M6800;
 	m6800.insn = m6800_insn;
 	m6800.cycles = cycles_6800;
 	m6800.irq_callback = irqcallback;
@@ -993,7 +992,6 @@ static offs_t m6800_dasm(char *buffer, offs_t pc)
 #if (HAS_M6801)
 static void m6801_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype = SUBTYPE_M6801;
 	m6800.insn = m6803_insn;
 	m6800.cycles = cycles_6803;
 	m6800.irq_callback = irqcallback;
@@ -1018,7 +1016,6 @@ static offs_t m6801_dasm(char *buffer, offs_t pc)
 #if (HAS_M6802)
 static void m6802_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype   = SUBTYPE_M6802;
 	m6800.insn = m6800_insn;
 	m6800.cycles = cycles_6800;
 	m6800.irq_callback = irqcallback;
@@ -1043,7 +1040,6 @@ static offs_t m6802_dasm(char *buffer, offs_t pc)
 #if (HAS_M6803)
 void m6803_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype = SUBTYPE_M6803;
 	m6800.insn = m6803_insn;
 	m6800.cycles = cycles_6803;
 	m6800.irq_callback = irqcallback;
@@ -1378,7 +1374,6 @@ ADDRESS_MAP_END
 #if (HAS_M6808)
 static void m6808_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype = SUBTYPE_M6808;
 	m6800.insn = m6800_insn;
 	m6800.cycles = cycles_6800;
 	m6800.irq_callback = irqcallback;
@@ -1402,7 +1397,6 @@ static offs_t m6808_dasm(char *buffer, offs_t pc)
 #if (HAS_HD63701)
 static void hd63701_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype = SUBTYPE_HD63701;
 	m6800.insn = hd63701_insn;
 	m6800.cycles = cycles_63701;
 	m6800.irq_callback = irqcallback;
@@ -1742,7 +1736,6 @@ static offs_t hd63701_dasm(char *buffer, offs_t pc)
 #if (HAS_NSC8105)
 static void nsc8105_init(int index, int clock, const void *config, int (*irqcallback)(int))
 {
-//  m6800.subtype = SUBTYPE_NSC8105;
 	m6800.insn = nsc8105_insn;
 	m6800.cycles = cycles_nsc8105;
 	state_register("nsc8105", index);
@@ -2077,7 +2070,6 @@ static READ8_HANDLER( m6803_internal_registers_r )
 			return 0;
 		case 0x08:
 			m6800.pending_tcsr = 0;
-//logerror("CPU #%d PC %04x: warning - read TCSR register\n",cpu_getactivecpu(),activecpu_get_pc());
 			return m6800.tcsr;
 		case 0x09:
 			if(!(m6800.pending_tcsr&TCSR_TOF))
@@ -2197,7 +2189,6 @@ static WRITE8_HANDLER( m6803_internal_registers_w )
 			MODIFIED_tcsr;
 			if( !(CC & 0x10) )
 				CHECK_IRQ2;
-//logerror("CPU #%d PC %04x: TCSR = %02x\n",cpu_getactivecpu(),activecpu_get_pc(),data);
 			break;
 		case 0x09:
 			latch09 = data & 0xff;	/* 6301 only */

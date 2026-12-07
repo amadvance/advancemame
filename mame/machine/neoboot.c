@@ -603,16 +603,13 @@ static WRITE16_HANDLER ( ms5plus_bankswitch_w )
 	{
 		bankaddress=0xa0;
 		memory_set_bankptr(4,&RAM[bankaddress]);
-		//neogeo_set_cpu1_second_bank(bankaddress);
 		logerror("offset: %06x PC %06x: set banking %04x\n\n",offset,activecpu_get_pc(),bankaddress);
 	}
 	else if(offset == 2)
 	{
 		data=data>>4;
-		//data=data&7;
 		bankaddress=data*0x100000;
 		memory_set_bankptr(4,&RAM[bankaddress]);
-		//neogeo_set_cpu1_second_bank(bankaddress);
 		logerror("offset: %06x PC %06x: set banking %04x\n\n",offset,activecpu_get_pc(),bankaddress);
 	}
 }

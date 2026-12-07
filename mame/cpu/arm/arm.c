@@ -587,7 +587,6 @@ static void HandleMemSingle( UINT32 insn )
 	/* Calculate Rn, accounting for PC */
 	rn = (insn & INSN_RN) >> INSN_RN_SHIFT;
 
-//  if (rn==0xf) logerror("%08x:  Source R15\n",R15);
 
 	if (insn & INSN_SDT_P)
 	{
@@ -1158,7 +1157,6 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
 	/* All shift types ending in 1 are Rk, not #k */
 	if( t & 1 )
 	{
-//      logerror("%08x:  RegShift %02x %02x\n",R15, k>>1,GetRegister(k >> 1));
 		if (ARM_DEBUG_CORE && (insn&0x80)==0x80)
 			logerror("%08x:  RegShift ERROR (p36)\n",R15);
 
@@ -1166,7 +1164,6 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
 		k = GetRegister(k >> 1)&0x1f;
 		if( k == 0 ) /* Register shift by 0 is a no-op */
 		{
-//          logerror("%08x:  NO-OP Regshift\n",R15);
 			if (pCarry) *pCarry = R15 & C_MASK;
 			return rm;
 		}

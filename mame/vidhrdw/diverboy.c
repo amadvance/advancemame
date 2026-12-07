@@ -50,6 +50,5 @@ static void diverboy_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 
 VIDEO_UPDATE(diverboy)
 {
-//  fillbitmap(bitmap,get_black_pen(),cliprect);
 	diverboy_drawsprites(bitmap,cliprect);
 }

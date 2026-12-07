@@ -846,7 +846,6 @@ static void write_buffer_to_dma(struct ide_state *ide)
 	int bytesleft = IDE_DISK_SECTOR_SIZE;
 	UINT8 *data = ide->buffer;
 
-//  LOG(("Writing sector to %08X\n", ide->dma_address));
 
 	/* loop until we've consumed all bytes */
 	while (bytesleft--)
@@ -878,7 +877,6 @@ static void write_buffer_to_dma(struct ide_state *ide)
 			if (ide->dma_bytes_left == 0)
 				ide->dma_bytes_left = 0x10000;
 
-//          LOG(("New DMA descriptor: address = %08X  bytes = %04X  last = %d\n", ide->dma_address, ide->dma_bytes_left, ide->dma_last_buffer));
 		}
 
 		/* write the next byte */
@@ -1041,7 +1039,6 @@ static void read_buffer_from_dma(struct ide_state *ide)
 	int bytesleft = IDE_DISK_SECTOR_SIZE;
 	UINT8 *data = ide->buffer;
 
-//  LOG(("Reading sector from %08X\n", ide->dma_address));
 
 	/* loop until we've consumed all bytes */
 	while (bytesleft--)
@@ -1073,7 +1070,6 @@ static void read_buffer_from_dma(struct ide_state *ide)
 			if (ide->dma_bytes_left == 0)
 				ide->dma_bytes_left = 0x10000;
 
-//          LOG(("New DMA descriptor: address = %08X  bytes = %04X  last = %d\n", ide->dma_address, ide->dma_bytes_left, ide->dma_last_buffer));
 		}
 
 		/* read the next byte */
@@ -1533,7 +1529,6 @@ static void ide_controller_write(struct ide_state *ide, offs_t offset, int size,
 									printf("\n");
 
 								printf("0x%02x, 0x%02x, ", ide->buffer[i], ide->buffer[i + 1]);
-								//printf("0x%02x%02x, ", ide->buffer[i], ide->buffer[i + 1]);
 							}
 							printf("\n");
 						}

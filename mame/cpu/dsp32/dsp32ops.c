@@ -368,8 +368,6 @@ INLINE void dau_set_val_flags(int aidx, double res)
 	else if (absres > 3.40282e38)
 	{
 		dsp32.VUflags = VFLAGBIT;
-//      DEBUGGER_BREAK;
-//      fprintf(stderr, "Result = %g\n", absres);
 		res = (res < 0) ? -3.40282e38 : 3.40282e38;
 	}
 }
@@ -413,8 +411,6 @@ INLINE UINT32 double_to_dsp(double val)
 		return 0x00000000;
 	else if (exponent > 255)
 	{
-//      DEBUGGER_BREAK;
-//      fprintf(stderr, "Exponent = %d\n", exponent);
 		return ((INT32)id.i[BYTE_XOR_BE(0)] >= 0) ? 0x7fffffff : 0x800000ff;
 	}
 	else if ((INT32)id.i[BYTE_XOR_BE(0)] >= 0)

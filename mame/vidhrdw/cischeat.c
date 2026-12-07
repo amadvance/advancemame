@@ -485,7 +485,6 @@ READ16_HANDLER( wildplt_vregs_r )
 
 WRITE16_HANDLER( f1gpstar_vregs_w )
 {
-//  UINT16 old_data = megasys1_vregs[offset];
 	UINT16 new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
 	switch (offset)
@@ -542,7 +541,6 @@ CPU #0 PC 00235C : Warning, vreg 0006 <- 0000
 
 WRITE16_HANDLER( f1gpstr2_vregs_w )
 {
-//  UINT16 old_data = megasys1_vregs[offset];
 	UINT16 new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
 	if ((offset >= 0x1000/2) && (offset < 0x2000/2))
@@ -569,7 +567,6 @@ WRITE16_HANDLER( f1gpstr2_vregs_w )
 
 WRITE16_HANDLER( scudhamm_vregs_w )
 {
-//  int old_data = megasys1_vregs[offset];
 	int new_data = COMBINE_DATA(&megasys1_vregs[offset]);
 
 	switch (offset)
@@ -1022,8 +1019,6 @@ static void bigrun_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprect,
 		sy		=	source[ 3 ];
 		flipx	=	sx & 0x1000;
 		flipy	=	sy & 0x1000;
-//      sx      =   (sx & 0x1ff) - (sx & 0x200);
-//      sy      =   (sy & 0x1ff) - (sy & 0x200);
 		sx		=	(sx & 0x0ff) - (sx & 0x100);
 		sy		=	(sy & 0x0ff) - (sy & 0x100);
 
@@ -1185,7 +1180,6 @@ VIDEO_UPDATE( bigrun )
 		if (megasys1_active_layers & 0x08)	bigrun_draw_sprites(bitmap,cliprect,i+1,i);
 	}
 
-	//if (megasys1_active_layers & 0x08)	bigrun_draw_sprites(bitmap,cliprect,15,0);
 
 	cischeat_tmap_DRAW(2)
 
@@ -1227,7 +1221,6 @@ VIDEO_UPDATE( cischeat )
 
 	flag = 0;
 	cischeat_tmap_DRAW(0)
-//  else fillbitmap(bitmap,Machine->pens[0],cliprect);
 	cischeat_tmap_DRAW(1)
 
 	if (megasys1_active_layers & 0x08)	cischeat_draw_sprites(bitmap,cliprect,15,3);
@@ -1284,7 +1277,6 @@ VIDEO_UPDATE( f1gpstar )
 
 	flag = 0;
 	cischeat_tmap_DRAW(0)
-//  else fillbitmap(bitmap,Machine->pens[0],cliprect);
 	cischeat_tmap_DRAW(1)
 
 	/* road 1!! 0!! */					/* bitmap, road, min_priority, max_priority, transparency */

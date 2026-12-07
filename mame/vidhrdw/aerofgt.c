@@ -436,9 +436,6 @@ static void turbofrc_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,i
 
 		map_start = aerofgt_spriteram3[attr_start + 3];
 
-// aerofgt has this adjustment, but doing it here would break turbo force title screen
-//      ox += (xsize*zoomx+2)/4;
-//      oy += (ysize*zoomy+2)/4;
 
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;
@@ -597,8 +594,6 @@ static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 	int attr_start;//,base,first;
 
 
-//  base = chip * 0x0200;
-//  first = 4 * aerofgt_spriteram3[0x1fe + base];
 
 	for (attr_start = aerofgt_spriteram3_size/2 - 4;attr_start >= 0;attr_start -= 4)
 	{
@@ -613,10 +608,8 @@ static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		flipy = aerofgt_spriteram3[attr_start + 2] & 0x8000;
 		color = aerofgt_spriteram3[attr_start + 2] & 0x000f;
 
-//      xsize = (aerofgt_spriteram3[attr_start + 2] & 0x0700) >> 8;
 		xsize = (aerofgt_spriteram3[attr_start + 1] & 0x0e00) >> 9;
 		zoomx = (aerofgt_spriteram3[attr_start + 1] & 0xf000) >> 12;
-//      ysize = (aerofgt_spriteram3[attr_start + 2] & 0x7000) >> 12;
 		ysize = (aerofgt_spriteram3[attr_start + 0] & 0x0e00) >> 9;
 		zoomy = (aerofgt_spriteram3[attr_start + 0] & 0xf000) >> 12;
 
@@ -624,9 +617,6 @@ static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		code = aerofgt_spriteram3[attr_start + 3] & 0x3fff;
 
 
-// aerofgt has this adjustment, but doing it here would break turbo force title screen
-//      ox += (xsize*zoomx+2)/4;
-//      oy += (ysize*zoomy+2)/4;
 
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;
@@ -654,10 +644,6 @@ static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 				code++;
 			}
 
-//          if (xsize == 2) code += 1;
-//          if (xsize == 4) code += 3;
-//          if (xsize == 5) code += 2;
-//          if (xsize == 6) code += 1;
 		}
 	}
 }
@@ -743,9 +729,7 @@ VIDEO_UPDATE( spinlbrk )
 	scrolly = 0;
 	for (i = 0;i < 256;i++)
 		tilemap_set_scrollx(bg1_tilemap,(i + scrolly) & 0x1ff,aerofgt_rasterram[i]-8);
-//  tilemap_set_scrolly(bg1_tilemap,0,bg1scrolly);
 	tilemap_set_scrollx(bg2_tilemap,0,bg2scrollx-4);
-//  tilemap_set_scrolly(bg2_tilemap,0,bg2scrolly);
 
 	fillbitmap(priority_bitmap,0,cliprect);
 
@@ -766,7 +750,6 @@ VIDEO_UPDATE( turbofrc )
 	tilemap_set_scroll_rows(bg1_tilemap,512);
 	scrolly = bg1scrolly+2;
 	for (i = 0;i < 256;i++)
-//      tilemap_set_scrollx(bg1_tilemap,(i + scrolly) & 0x1ff,aerofgt_rasterram[i]-11);
 		tilemap_set_scrollx(bg1_tilemap,(i + scrolly) & 0x1ff,aerofgt_rasterram[7]-11);
 	tilemap_set_scrolly(bg1_tilemap,0,scrolly);
 	tilemap_set_scrollx(bg2_tilemap,0,bg2scrollx-7);

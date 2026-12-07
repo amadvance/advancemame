@@ -921,9 +921,6 @@ profiler_mark(PROFILER_VIDEO);
 				case 0x04:	blit_fill_xy(0, 0);
 							break;
 
-//              unused?
-//              case 0x14:  blit_fill_xy(dynax_blit_x, dynax_blit_y);
-//                          break;
 
 				case 0x00/*0x10*/:	dynax_blit_address = blit_draw(dynax_blit_address,dynax_blit_x);
 							break;
@@ -931,9 +928,6 @@ profiler_mark(PROFILER_VIDEO);
 				case 0x0b:	// same as 03? see the drawing of the R in "cRoss hatch" (key test)
 				case 0x03/*0x13*/:	blit_horiz_line();
 							break;
-//              unused?
-//              case 0x1b:  blit_vert_line();
-//                          break;
 
 				case 0x0c/*0x1c*/:	blit_rect_xywh();
 							break;
@@ -1350,7 +1344,6 @@ VIDEO_EOF(ddenlovr)
 
 static WRITE8_HANDLER( rtc_w )
 {
-//  logerror("%04X: RTC reg %x = %02x\n", activecpu_get_pc(), offset, data);
 }
 
 static READ8_HANDLER( rtc_r )
@@ -1587,7 +1580,6 @@ WRITE16_HANDLER( dynax_select2_16_w )
 
 READ8_HANDLER( rongrong_input2_r )
 {
-//  logerror("%04x: input2_r offset %d select %x\n",activecpu_get_pc(),offset,dynax_select2 );
 	/* 0 and 1 are read from offset 1, 2 from offset 0... */
 	switch( dynax_select2 )
 	{
@@ -1604,14 +1596,13 @@ READ8_HANDLER( quiz365_input_r )
 	if (!(dynax_select & 0x01))	return readinputport(3);
 	if (!(dynax_select & 0x02))	return readinputport(4);
 	if (!(dynax_select & 0x04))	return readinputport(5);
-	if (!(dynax_select & 0x08))	return 0xff;//mame_rand();
-	if (!(dynax_select & 0x10))	return 0xff;//mame_rand();
+	if (!(dynax_select & 0x08))	return 0xff;
+	if (!(dynax_select & 0x10))	return 0xff;
 	return 0xff;
 }
 
 READ16_HANDLER( quiz365_input2_r )
 {
-//  logerror("%04x: input2_r offset %d select %x\n",activecpu_get_pc(),offset,dynax_select2 );
 	/* 0 and 1 are read from offset 1, 2 from offset 0... */
 	switch( dynax_select2 )
 	{
@@ -1852,8 +1843,8 @@ READ8_HANDLER( rongrong_input_r )
 {
 	if (!(dynax_select & 0x01))	return readinputport(3);
 	if (!(dynax_select & 0x02))	return readinputport(4);
-	if (!(dynax_select & 0x04))	return 0xff;//mame_rand();
-	if (!(dynax_select & 0x08))	return 0xff;//mame_rand();
+	if (!(dynax_select & 0x04))	return 0xff;
+	if (!(dynax_select & 0x08))	return 0xff;
 	if (!(dynax_select & 0x10))	return readinputport(5);
 	return 0xff;
 }
@@ -1862,7 +1853,6 @@ WRITE8_HANDLER( rongrong_select_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
 
-//logerror("%04x: rongrong_select_w %02x\n",activecpu_get_pc(),data);
 	/* bits 0-4 = **both** ROM bank **AND** input select */
 	memory_set_bankptr(1, &rom[0x10000 + 0x8000 * (data & 0x1f)]);
 	dynax_select = data;
@@ -2374,7 +2364,6 @@ static WRITE8_HANDLER( hanakanz_coincounter_w )
 		logerror("%04x: warning, coin counter = %02x\n", activecpu_get_pc(), data);
 
 #ifdef MAME_DEBUG
-//      ui_popup("93 = %02x",data);
 #endif
 }
 
@@ -2600,7 +2589,6 @@ static WRITE8_HANDLER( mjchuuka_coincounter_w )
 		logerror("%04x: warning, coin counter = %02x\n", activecpu_get_pc(), data);
 
 #ifdef MAME_DEBUG
-//    ui_popup("40 = %02x",data);
 #endif
 }
 
@@ -2610,7 +2598,6 @@ static WRITE8_HANDLER( mjchuuka_oki_bank_w )
 	OKIM6295_set_bank_base(0, (data & 0x01) ? 0x40000 : 0);
 
 #ifdef MAME_DEBUG
-//    ui_popup("1e = %02x",data);
 #endif
 }
 
@@ -2667,7 +2654,6 @@ static WRITE8_HANDLER( mjmyster_rambank_w )
 {
 	UINT8 *rom = memory_region(REGION_CPU1);
 	memory_set_bankptr(2, &rom[0x90000 + 0x1000 * (data & 0x07)]);
-//  logerror("%04x: rambank = %02x\n", activecpu_get_pc(), data);
 }
 
 static WRITE8_HANDLER( mjmyster_select2_w )
@@ -2727,7 +2713,6 @@ static WRITE8_HANDLER( mjmyster_coincounter_w )
 			coin_counter_w(0, (~data) & 0x01);	// coin in
 			coin_counter_w(0, (~data) & 0x02);	// coin out actually
 			#ifdef MAME_DEBUG
-//              ui_popup("cc: %02x",data);
 			#endif
 
 			break;
@@ -4713,12 +4698,6 @@ static INTERRUPT_GEN( quizchq_irq )
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xee);
 }
 
-/*
-static INTERRUPT_GEN( rtc_irq )
-{
-    cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xfc);
-}
-*/
 
 static MACHINE_DRIVER_START( quizchq )
 

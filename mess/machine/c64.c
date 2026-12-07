@@ -797,7 +797,6 @@ static void c64_common_driver_init (void)
 	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTREAD, (genf *) c64_m6510_port_read);
 	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTWRITE, (genf *) c64_m6510_port_write);
 
-	/*    memset(c64_memory, 0, 0xfd00); */
 	if (!ultimax) {
 		c64_basic=memory_region(REGION_CPU1)+0x10000;
 		c64_kernal=memory_region(REGION_CPU1)+0x12000;

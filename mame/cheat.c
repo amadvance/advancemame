@@ -1220,7 +1220,6 @@ static UINT32	ReadSearchOperand(UINT8 type, SearchInfo * search, SearchRegion * 
 static UINT32	ReadSearchOperandBit(UINT8 type, SearchInfo * search, SearchRegion * region, UINT32 address);
 static UINT8	DoSearchComparison(SearchInfo * search, UINT32 lhs, UINT32 rhs);
 static UINT32	DoSearchComparisonBit(SearchInfo * search, UINT32 lhs, UINT32 rhs);
-//static UINT8  IsRegionOffsetValid(SearchInfo * search, SearchRegion * region, UINT32 offset);
 
 #define IsRegionOffsetValid	IsRegionOffsetValidBit
 
@@ -4649,7 +4648,6 @@ static int DoSearchMenuClassic(int selection, int startNew)
 
 	SearchInfo		* search = GetCurrentSearch();
 
-	//static UINT8  editActive = 0;
 	UINT32			increment = 1;
 	UINT8			doSearch = 0;
 	UINT8			willHaveResults = 0;
@@ -8536,11 +8534,9 @@ static void LoadCheatFile(char * fileName)
 #endif
 		}
 
-		//logerror("cheat: processing %s\n", buf);
 
 		if(TEST_FIELD(type, RemoveFromList))
 		{
-			//logerror("cheat: cheat line removed\n", buf);
 
 			HandleLocalCommandCheat(type, address, data, extendData, name, description);
 		}
@@ -8555,7 +8551,6 @@ static void LoadCheatFile(char * fileName)
 					goto bail;
 				}
 
-				//logerror("cheat: doing link cheat\n");
 
 				entry = &cheatList[cheatListLength - 1];
 			}
@@ -8564,7 +8559,6 @@ static void LoadCheatFile(char * fileName)
 				// go to the next cheat
 				ResizeCheatList(cheatListLength + 1);
 
-				//logerror("cheat: doing normal cheat\n");
 
 				if(cheatListLength == 0)
 				{
@@ -9036,27 +9030,6 @@ static UINT32 DoSearchComparisonBit(SearchInfo * search, UINT32 lhs, UINT32 rhs)
 	return 0;
 }
 
-/*
-static UINT8 IsRegionOffsetValid(SearchInfo * search, SearchRegion * region, UINT32 offset)
-{
-    switch(kSearchByteIncrementTable[search->bytes])
-    {
-        case 1:
-            return *((UINT8  *)&region->status[offset]) == 0xFF;
-            break;
-
-        case 2:
-            return *((UINT16 *)&region->status[offset]) == 0xFFFF;
-            break;
-
-        case 4:
-            return *((UINT32 *)&region->status[offset]) == 0xFFFFFFFF;
-            break;
-    }
-
-    return 0;
-}
-*/
 
 static UINT8 IsRegionOffsetValidBit(SearchInfo * search, SearchRegion * region, UINT32 offset)
 {

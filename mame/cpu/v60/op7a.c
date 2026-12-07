@@ -318,10 +318,6 @@ static UINT32 opMOVSTRUB(UINT8 bFill, UINT8 bStop) /* TRUSTED (0,0) (1,0) */
 	UINT32 i,dest;
 	UINT8 c1;
 
-//  if (bStop)
-//  {
-//      int a=1;
-//  }
 
 	F7aDecodeOperands(ReadAMAddress,0,ReadAMAddress,0);
 

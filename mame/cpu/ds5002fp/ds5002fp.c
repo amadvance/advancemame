@@ -1614,7 +1614,7 @@ INLINE UINT8 check_interrupts(void)
 	}
 
 	//Skip if current irq in progress is high priority and no Power Fail Interrupt is pending
-	if(!GET_PFW && ds5002fp.irq_priority)	{ /* LOG(("high priority irq in progress, skipping irq request\n")); */ return 0; }
+	if(!GET_PFW && ds5002fp.irq_priority)	{ return 0; }
 
 	//Check which interrupt(s) requests have occurred..
 	//NOTE: The order of checking is based on the internal/default priority levels when levels are the same
@@ -1850,7 +1850,6 @@ static WRITE8_HANDLER(sfr_write)
 							ds5002fp.ta_window = 4*12 + 2*12;
 							LOG(("ds5002fp #%d: TA window initiated at 0x%04x\n", cpu_getactivecpu(), PC));
 						}
-						//LOG(("ds5002fp #%d: write to TA register at 0x%04x, data=%x\n", cpu_getactivecpu(), PC, data));
 						break;
 		case RNR:		R_RNR = data; 
 						LOG(("ds5002fp #%d: write to RNR register at 0x%04x, data=%x\n", cpu_getactivecpu(), PC, data));
@@ -2030,7 +2029,6 @@ static READ32_HANDLER(external_ram_iaddr)
     if(ds5002fp.ebram_iaddr_callback)
         return ds5002fp.ebram_iaddr_callback(offset,mem_mask);
     else {
-    	//LOG(("ds5002fp #%d: external ram address requested (8 bit offset=%02x), but no callback available! at PC:%04x\n", cpu_getactivecpu(), offset, PC));
 	}
 
 	return offset;
@@ -2174,7 +2172,6 @@ INLINE void do_add_flags(UINT8 a, UINT8 data, UINT8 c)
 	SET_OV(ov);
 
 #ifdef ENABLE_DEBUGGER
-//  mame_printf_debug("add: result=%x, c=%x, ac=%x, ov=%x\n",a+data+c,cy,ac,ov);
 #endif
 }
 
@@ -2192,7 +2189,6 @@ INLINE void do_sub_flags(UINT8 a, UINT8 data, UINT8 c)
 	SET_OV(ov);
 
 #ifdef ENABLE_DEBUGGER
-//  mame_printf_debug("sub: a=%x, d=%x, c=%x, result=%x, cy=%x, ac=%x, ov=%x\n",a,data,c,a-data-c,cy,ac,ov);
 #endif
 }
 

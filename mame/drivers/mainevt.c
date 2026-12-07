@@ -68,7 +68,6 @@ WRITE8_HANDLER( mainevt_bankswitch_w )
 	memory_set_bankptr(1,&RAM[bankaddress]);
 
 	/* TODO: bit 5 = select work RAM or palette? */
-//  palette_selected = data & 0x20;
 
 	/* bit 6 = enable char ROM reading through the video RAM */
 	K052109_set_RMRD_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
@@ -110,7 +109,6 @@ WRITE8_HANDLER( mainevt_sh_bankswitch_w )
 {
 	int bank_A,bank_B;
 
-//logerror("CPU #1 PC: %04x bank switch = %02x\n",activecpu_get_pc(),data);
 
 	/* bits 0-3 select the 007232 banks */
 	bank_A=(data&0x3);
@@ -125,7 +123,6 @@ WRITE8_HANDLER( dv_sh_bankswitch_w )
 {
 	int bank_A,bank_B;
 
-//logerror("CPU #1 PC: %04x bank switch = %02x\n",activecpu_get_pc(),data);
 
 	/* bits 0-3 select the 007232 banks */
 	bank_A=(data&0x3);

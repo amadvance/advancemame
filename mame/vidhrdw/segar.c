@@ -588,7 +588,6 @@ WRITE8_HANDLER( monster2_bb_back_port_w )
 	sv.back_charset = temp_charset;
 	sv.refresh=1;
 
-//  printf("bb_data %02x\n",data);
 }
 
 WRITE8_HANDLER( monster2_b9_back_port_w )
@@ -603,7 +602,6 @@ WRITE8_HANDLER( monster2_b9_back_port_w )
 
 	temp_scene = 0x400*temp_scene;
 
-//  printf("data %02x\n",data);
 
 	if (sv.back_scene != temp_scene)
 	{

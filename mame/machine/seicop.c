@@ -34,7 +34,6 @@ static UINT16 copd2_offs = 0;
 
 static void copd2_set_tableoffset(UINT16 data)
 {
-	//logerror("mcu_offs %04x\n", data);
 	copd2_offs = data;
 	if (copd2_offs>0xff)
 	{
@@ -50,7 +49,6 @@ static void copd2_set_tableoffset(UINT16 data)
 static void copd2_set_tabledata(UINT16 data)
 {
 	copd2_table[copd2_offs] = data;
-	//logerror("mcu_data %04x\n", data);
 }
 
 static UINT32 cop_register[8];
@@ -257,7 +255,6 @@ static UINT8 cop_calculate_collsion_detection(void)
 	cop_hit_val_unk = res; // TODO: there's also bit 2 and 3 triggered in the tests, no known meaning
 
 
-	//popmessage("%d %d %04x %04x %04x %04x",cop_hit_val_x,cop_hit_val_y,cop_collision_info[0].hitbox_x,cop_collision_info[0].hitbox_y,cop_collision_info[1].hitbox_x,cop_collision_info[1].hitbox_y);
 
 	//if(res == 0)
 	//popmessage("0:%08x %08x %08x 1:%08x %08x %08x\n",cop_collision_info[0].x,cop_collision_info[0].y,cop_collision_info[0].hitbox,cop_collision_info[1].x,cop_collision_info[1].y,cop_collision_info[1].hitbox);
@@ -348,7 +345,6 @@ static WRITE16_HANDLER( generic_cop_w )
 		case (0x000/2):
 		case (0x002/2):
 			cop_sprite_dma_param = (cop_mcu_ram[0x000/2]) | (cop_mcu_ram[0x002/2] << 16);
-			//popmessage("%08x",cop_sprite_dma_param & 0xffffffc0);
 			break;
 
 		case (0x00c/2): { cop_sprite_dma_size = cop_mcu_ram[offset]; break; }
@@ -455,21 +451,18 @@ static WRITE16_HANDLER( generic_cop_w )
 		case (0x07a/2): /* DMA length */
 		{
 			cop_dma_size[cop_dma_trigger] = data;
-			//seibu_cop_log("%06x: COPX set layer clear length to %04x (actual %08x)\n", cpu_get_pc(space->cpu), data, data<<5);
 			break;
 		}
 
 		case (0x07c/2): /* DMA destination */
 		{
 			cop_dma_dst[cop_dma_trigger] = data;
-			//seibu_cop_log("%06x: COPX set layer clear value to %04x (actual %08x)\n", cpu_get_pc(space->cpu), data, data<<6);
 			break;
 		}
 
 		case (0x07e/2): /* DMA parameter */
 		{
 			cop_dma_trigger = data;
-			//seibu_cop_log("%06x: COPX set layer clear trigger? to %04x\n", cpu_get_pc(space->cpu), data);
 			if (data>=0x1ff)
 			{
 				seibu_cop_log("invalid DMA trigger!, >0x1ff\n");
@@ -562,7 +555,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				#endif
 			}
 
-			//printf("%04x %04x %04x\n",cop_mcu_ram[offset],u1,u2);
 
 			/*
             Macro notes:
@@ -678,7 +670,6 @@ static WRITE16_HANDLER( generic_cop_w )
 						cop_angle += 0x80;
 				}
 
-				//printf("%d %d %f %04x\n",dx,dy,atan(double(dy)/double(dx)) * 128 / M_PI,cop_angle);
 
 				if(cop_mcu_ram[offset] & 0x80)
 					program_write_word(cop_register[0]+(0x34^2), cop_angle);
@@ -762,18 +753,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				return;
 			}
 
-			/*
-                collision detection:
-
-                int dy_0 = program_read_dword(cop_register[0]+4);
-                int dx_0 = program_read_dword(cop_register[0]+8);
-                int dy_1 = program_read_dword(cop_register[1]+4);
-                int dx_1 = program_read_dword(cop_register[1]+8);
-                int hitbox_param1 = program_read_dword(cop_register[2]);
-                int hitbox_param2 = program_read_dword(cop_register[3]);
-
-                TODO: we are ignoring the u1 / u2 params for now
-            */
 
 			if(COP_CMD(0xb80,0xb82,0xb84,0xb86,0x000,0x000,0x000,0x000,u1,u2))
 			{
@@ -849,7 +828,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				offs = (offset & 3) * 4;
 
 				program_write_word(cop_register[4] + offs + 0,program_read_word(cop_sprite_dma_src + offs) + (cop_sprite_dma_param & 0x3f));
-				//program_write_word(cop_register[4] + offs + 2,program_read_word(cop_sprite_dma_src+2 + offs));
 				return;
 			}
 
@@ -869,7 +847,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				/* 8 + [4] */
 				/* 4 + [6] */
 
-				//printf("%08x %08x %08x %08x %08x %08x %08x\n",cop_register[0],cop_register[1],cop_register[2],cop_register[3],cop_register[4],cop_register[5],cop_register[6]);
 
 				offs = (offset & 3) * 4;
 
@@ -937,7 +914,6 @@ static WRITE16_HANDLER( generic_cop_w )
 					if(cur_angle <= cop_angle_compare)
 					{
 						cur_angle = cop_angle_compare;
-						//program_write_byte(cop_register[0] + (0^3),program_read_byte(cop_register[0] + (0^3)) | 2);
 					}
 				}
 				else if(cur_angle <= cop_angle_compare)
@@ -947,7 +923,6 @@ static WRITE16_HANDLER( generic_cop_w )
 					if(cur_angle >= cop_angle_compare)
 					{
 						cur_angle = cop_angle_compare;
-						//program_write_byte(cop_register[0] + (0^3),program_read_byte(cop_register[0] + (0^3)) | 2);
 					}
 				}
 
@@ -962,7 +937,6 @@ static WRITE16_HANDLER( generic_cop_w )
 		/* DMA go register */
 		case (0x2fc/2):
 		{
-			//seibu_cop_log("%06x: COPX execute current layer clear??? %04x\n", space->device().safe_pc(), data);
 
 			if (cop_dma_trigger >= 0x80 && cop_dma_trigger <= 0x87)
 			{
@@ -1083,7 +1057,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				address = (cop_dma_src[cop_dma_trigger] << 6);
 				length = (cop_dma_size[cop_dma_trigger]+1) << 5;
 
-				//printf("%08x %08x\n",address,length);
 
 				for (i=address;i<address+length;i+=4)
 				{
@@ -1151,7 +1124,6 @@ static WRITE16_HANDLER( generic_cop_w )
 						vali = program_read_word(addri);
 						valj = program_read_word(addrj);
 
-						//printf("%08x %08x %04x %04x\n",addri,addrj,vali,valj);
 
 						switch(cop_sort_param)
 						{

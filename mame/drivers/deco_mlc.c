@@ -124,9 +124,6 @@ static READ32_HANDLER( avengrs_control_r )
 
 static READ32_HANDLER(test2_r)
 {
-//  if (offset==0)
-//      return readinputport(0); //0xffffffff;
-//   logerror("%08x:  Test2_r %d\n",activecpu_get_pc(),offset);
 	return mame_rand(); //0xffffffff;
 }
 
@@ -136,9 +133,6 @@ static READ32_HANDLER(test3_r)
     test3 7 - vbl loop on 0x10 0000 at end of IRQ
 
 */
-//if (offset==0)
-//  return mame_rand()|(mame_rand()<<16);
-//  logerror("%08x:  Test3_r %d\n",activecpu_get_pc(),offset);
 	return 0xffffffff;
 }
 
@@ -207,13 +201,11 @@ static READ32_HANDLER( decomlc_vbl_r )
 
 static READ32_HANDLER( mlc_scanline_r )
 {
-//  logerror("read scanline counter (%d)\n", cpu_getscanline());
 	return cpu_getscanline();
 }
 
 static void interrupt_gen(int scanline)
 {
-//  logerror("hit scanline IRQ %d (%08x)\n", scanline, info.i);
 	cpunum_set_input_line(0, mainCpuIsArm ? ARM_IRQ_LINE : 1, HOLD_LINE);
 	timer_adjust(raster_irq_timer,TIME_NEVER,0,0);
 }
@@ -232,7 +224,6 @@ static WRITE32_HANDLER( mlc_irq_w )
 		break;
 	case 0x14: /* Prepare scanline interrupt */
 		timer_adjust(raster_irq_timer,cpu_getscanlinetime(irq_ram[0x14/4]),irq_ram[0x14/4],TIME_NEVER);
-		//logerror("prepare scanline to fire at %d (currently on %d)\n", irq_ram[0x14/4], cpu_getscanline());
 		return;
 		break;
 	case 0x18:
@@ -264,7 +255,6 @@ static WRITE32_HANDLER( mlc_irq_w )
 		break;
 	};
 
-//  logerror("irqw %04x %04x (%d)\n", offset * 4, data&0xffff, scanline);
 }
 
 static READ32_HANDLER(mlc_spriteram_r)

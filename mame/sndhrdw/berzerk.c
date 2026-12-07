@@ -1,22 +1,5 @@
 // license:BSD-3-Clause
 // copyright-holders:Zsolt Vasvari, Aaron Giles, R. Belmont, Jonathan Gevaryahu
-/*
- * Berzerk/Frenzy Soundhardware Driver
- * Copyright Alex Judd 1997/98
- * V1.1 for Mame 0.31 13March98
- *
- * these were the original values but I have adjusted them to take account of the
- * default sample rate of 22050. I guess the original samples were at 24000.
- * case 0 : samplefrequency = 19500;
- * case 1 : samplefrequency = 20800;
- * case 2 : samplefrequency = 22320;
- * case 3 : samplefrequency = 24000;
- * case 4 : samplefrequency = 26000;
- * case 5 : samplefrequency = 28400;
- * case 6 : samplefrequency = 31250;
- * case 7 : samplefrequency = 34700;
- *
- */
 
 #include "driver.h"
 #include "includes/berzerk.h"

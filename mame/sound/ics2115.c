@@ -138,7 +138,6 @@ static void update(void *param, stream_sample_t **inputs, stream_sample_t **buff
 			UINT8 conf = chip->voice[osc].conf;
 			INT32 vol = chip->voice[osc].volacc;
 			UINT32 volacc = (chip->voice[osc].volacc) >> 4 & 0xffff;
-			//int skip = 0;
 			chip->voice[osc].add = (double)((chip->voice[osc].incr & 0x3F) << 4) / (double)(1 << (3 * ((chip->voice[osc].incr >> 6) & 3)));
 			
 			if ((chip->voice[osc].tout > 0) && (osc < 8))chip->voice[osc].tout--;
@@ -153,7 +152,6 @@ static void update(void *param, stream_sample_t **inputs, stream_sample_t **buff
 			if ((ramp[osc] + 0x50) > vol) vol = 0x0;
 			else vol -= ramp[osc];
 			
-			//printf("ramp:%x vol:%x\n",volacc,vol);
 
 			if (ICS2115LOGERROR) logerror("ICS2115: KEYRUN %02d adr=%08x end=%08x delta=%08x\n",
 					 osc, adr, end, delta);
@@ -568,7 +566,6 @@ READ8_HANDLER( ics2115_r )
 					break;
 				}
 		}
-		//      if (ICS2115LOGERROR) logerror("ICS2115: read status %02x (%04x)\n", res, caller_get_pc());
 
 		return res;
 	}
@@ -596,7 +593,6 @@ WRITE8_HANDLER( ics2115_w )
 		ics2115_reg_w(chip, chip->reg, data, 1);
 		break;
 	}
-	//  if (ICS2115LOGERROR) logerror("ICS2115: wi %d, %02x (%04x)\n", offset, data, caller_get_pc());
 }
 
 void ics2115_reset(void *_chip)

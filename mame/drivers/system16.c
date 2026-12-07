@@ -1296,9 +1296,6 @@ static MACHINE_RESET( goldnaxe )
 	};
 	sys16_obj_bank = bank;
 
-// protection patch; no longer needed
-//  sys16_patch_code( 0x3CB2, 0x60 );
-//  sys16_patch_code( 0x3CB3, 0x1e );
 
 	sys16_sprxoffset = -0xb8;
 	sys16_update_proc = goldnaxe_update_proc;
@@ -1866,8 +1863,6 @@ static void tetris_bootleg_update_proc( void )
 
 static MACHINE_RESET( tetrisbl )
 {
-//  sys16_patch_code( 0xba6, 0x4e );
-//  sys16_patch_code( 0xba7, 0x71 );
 
 	sys16_sprxoffset = -0x40;
 	sys16_update_proc = tetris_bootleg_update_proc;

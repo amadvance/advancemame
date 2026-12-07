@@ -838,11 +838,6 @@ INLINE void advance(YM2413 *chip)
 	chip->noise_p &= FREQ_MASK;
 	while (i)
 	{
-		/*
-        UINT32 j;
-        j = ( (chip->noise_rng) ^ (chip->noise_rng>>14) ^ (chip->noise_rng>>15) ^ (chip->noise_rng>>22) ) & 1;
-        chip->noise_rng = (j<<22) | (chip->noise_rng>>1);
-        */
 
 		/*
             Instead of doing all the logic operations above, we
@@ -878,11 +873,9 @@ INLINE signed int op_calc1(UINT32 phase, unsigned int env, signed int pm, unsign
 
 	i = (phase & ~FREQ_MASK) + pm;
 
-/*logerror("i=%08x (i>>16)&511=%8i phase=%i [pm=%08x] ",i, (i>>16)&511, phase>>FREQ_SH, pm);*/
 
 	p = (env<<5) + sin_tab[ wave_tab + ((i>>FREQ_SH) & SIN_MASK)];
 
-/*logerror("(p&255=%i p>>8=%i) out= %i\n", p&255,p>>8, tl_tab[p&255]>>(p>>8) );*/
 
 	if (p >= TL_TAB_LEN)
 		return 0;
@@ -929,7 +922,6 @@ outchan=0;
 		signed int outp = op_calc(SLOT->phase, env, phase_modulation, SLOT->wavetable);
 		output[0] += outp;
 		outchan = outp;
-		//output[0] += op_calc(SLOT->phase, env, phase_modulation, SLOT->wavetable);
 	}
 }
 
@@ -1044,8 +1036,6 @@ INLINE void rhythm_calc( OPLL_CH *CH, unsigned int noise )
 
 		unsigned char res1 = (bit2 ^ bit7) | bit3;
 
-		/* when res1 = 0 phase = 0x000 | 0xd0; */
-		/* when res1 = 1 phase = 0x200 | (0xd0>>2); */
 		UINT32 phase = res1 ? (0x200|(0xd0>>2)) : 0xd0;
 
 		/* enable gate based on frequency of operator 2 in channel 8 */
@@ -1054,8 +1044,6 @@ INLINE void rhythm_calc( OPLL_CH *CH, unsigned int noise )
 
 		unsigned char res2 = (bit3e | bit5e);
 
-		/* when res2 = 0 pass the phase from calculation above (res1); */
-		/* when res2 = 1 phase = 0x200 | (0xd0>>2); */
 		if (res2)
 			phase = (0x200|(0xd0>>2));
 
@@ -1085,13 +1073,10 @@ INLINE void rhythm_calc( OPLL_CH *CH, unsigned int noise )
 		/* base frequency derived from operator 1 in channel 7 */
 		unsigned char bit8 = ((SLOT7_1->phase>>FREQ_SH)>>8)&1;
 
-		/* when bit8 = 0 phase = 0x100; */
-		/* when bit8 = 1 phase = 0x200; */
 		UINT32 phase = bit8 ? 0x200 : 0x100;
 
 		/* Noise bit XOR'es phase by 0x100 */
 		/* when noisebit = 0 pass the phase from calculation above */
-		/* when noisebit = 1 phase ^= 0x100; */
 		/* in other words: phase ^= (noisebit<<8); */
 		if (noise)
 			phase ^= 0x100;
@@ -1115,8 +1100,6 @@ INLINE void rhythm_calc( OPLL_CH *CH, unsigned int noise )
 
 		unsigned char res1 = (bit2 ^ bit7) | bit3;
 
-		/* when res1 = 0 phase = 0x000 | 0x100; */
-		/* when res1 = 1 phase = 0x200 | 0x100; */
 		UINT32 phase = res1 ? 0x300 : 0x100;
 
 		/* enable gate based on frequency of operator 2 in channel 8 */
@@ -1124,8 +1107,6 @@ INLINE void rhythm_calc( OPLL_CH *CH, unsigned int noise )
 		unsigned char bit3e= ((SLOT8_2->phase>>FREQ_SH)>>3)&1;
 
 		unsigned char res2 = (bit3e | bit5e);
-		/* when res2 = 0 pass the phase from calculation above (res1); */
-		/* when res2 = 1 phase = 0x200 | 0x100; */
 		if (res2)
 			phase = 0x300;
 
@@ -1167,7 +1148,6 @@ static int init_tables(void)
 			tl_tab[ x*2+1 + i*2*TL_RES_LEN ] = -tl_tab[ x*2+0 + i*2*TL_RES_LEN ];
 		}
 	}
-	/*logerror("ym2413.c: TL_TAB_LEN = %i elements (%i bytes)\n",TL_TAB_LEN, (int)sizeof(tl_tab));*/
 
 
 	for (i=0; i<SIN_LEN; i++)
@@ -1193,7 +1173,6 @@ static int init_tables(void)
 		/* waveform 0: standard sinus  */
 		sin_tab[ i ] = n*2 + (m>=0.0? 0: 1 );
 
-		/*logerror("ym2413.c: sin [%4i (hex=%03x)]= %4i (tl_tab value=%5i)\n", i, i, sin_tab[i], tl_tab[sin_tab[i]] );*/
 
 
 		/* waveform 1:  __      __     */
@@ -1204,7 +1183,6 @@ static int init_tables(void)
 		else
 			sin_tab[1*SIN_LEN+i] = sin_tab[i];
 
-		/*logerror("ym2413.c: sin1[%4i]= %4i (tl_tab value=%5i)\n", i, sin_tab[1*SIN_LEN+i], tl_tab[sin_tab[1*SIN_LEN+i]] );*/
 	}
 #ifdef SAVE_SAMPLE
 	sample[0]=fopen("sampsum.pcm","wb");
@@ -1248,15 +1226,12 @@ static void OPLL_initalize(YM2413 *chip)
 	/* Vibrato: 8 output levels (triangle waveform); 1 level takes 1024 samples */
 	chip->lfo_pm_inc = (1.0 / 1024.0) * (1<<LFO_SH) * chip->freqbase;
 
-	/*logerror ("chip->lfo_am_inc = %8x ; chip->lfo_pm_inc = %8x\n", chip->lfo_am_inc, chip->lfo_pm_inc);*/
 
 	/* Noise generator: a step takes 1 sample */
 	chip->noise_f = (1.0 / 1.0) * (1<<FREQ_SH) * chip->freqbase;
-	/*logerror("YM2413init noise_f=%8x\n", chip->noise_f);*/
 
 	chip->eg_timer_add  = (1<<EG_SH)  * chip->freqbase;
 	chip->eg_timer_overflow = ( 1 ) * (1<<EG_SH);
-	/*logerror("YM2413init eg_timer_add=%8x eg_timer_overflow=%8x\n", chip->eg_timer_add, chip->eg_timer_overflow);*/
 
 }
 
@@ -2028,7 +2003,6 @@ void YM2413UpdateOne(void *_chip, SAMP **buffers, int length)
 
 		/* FM part */
 		chan_calc(&chip->P_CH[0]);
-//SAVE_SEPARATE_CHANNEL(0);
 		chan_calc(&chip->P_CH[1]);
 		chan_calc(&chip->P_CH[2]);
 		chan_calc(&chip->P_CH[3]);

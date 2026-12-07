@@ -164,14 +164,12 @@ static UINT8 kangaroo_clock=0;
 
 static READ8_HANDLER( kangaroo_sec_chip_r )
 {
-/*  kangaroo_clock = (kangaroo_clock << 1) + 1; */
   kangaroo_clock++;
   return (kangaroo_clock & 0x0f);
 }
 
 static WRITE8_HANDLER( kangaroo_sec_chip_w )
 {
-/*  kangaroo_clock = val & 0x0f; */
 }
 
 

@@ -168,7 +168,6 @@ static int spectrum_setup_tap(offs_t address, UINT8 *snapshot_data, int snapshot
 	unsigned short load_addr, return_addr, af_reg, de_reg, sp_reg;
 	static int data_loaded = 0;			/* Whether any data files (not headers) were loaded */
 
-/*        logerror("PC=%02x\n", address); */
 	/* It is not always possible to trap the call to the actual load
 	 * routine so trap the LD-EDGE-1 and LD-EDGE-2 routines which
 	 * check the earphone socket.
@@ -897,12 +896,10 @@ void spectrum_setup_z80(unsigned char *pSnapshot, unsigned long SnapshotSize)
 	if (pSnapshot[27] == 0)
 	{
 		cpunum_set_reg(0, Z80_IFF1, 0);
-		/* cpunum_set_reg(0, Z80_IRQ_STATE, 0); */
 	}
 	else
 	{
 		cpunum_set_reg(0, Z80_IFF1, 1);
-		/* cpunum_set_reg(0, Z80_IRQ_STATE, 1); */
 	}
 
 	activecpu_set_input_line(0, data);

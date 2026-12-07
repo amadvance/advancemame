@@ -123,7 +123,6 @@ static void backfire_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect, 
 
 		// pri 0 = ontop of everything//
 
-//      pri = 0;
 
 		fx = y & 0x2000;
 		fy = y & 0x4000;
@@ -253,13 +252,11 @@ static READ32_HANDLER(backfire_eeprom_r)
 
 static READ32_HANDLER(backfire_control2_r)
 {
-//  logerror("%08x:Read eprom %08x (%08x)\n",activecpu_get_pc(),offset<<1,mem_mask);
 	return (EEPROM_read_bit()<<24) | readinputport(1) | (readinputport(1)<<16);
 }
 
 static READ32_HANDLER(backfire_control3_r)
 {
-//  logerror("%08x:Read eprom %08x (%08x)\n",activecpu_get_pc(),offset<<1,mem_mask);
 	return (EEPROM_read_bit()<<24) | readinputport(2) | (readinputport(2)<<16);
 }
 
@@ -681,7 +678,6 @@ static void descramble_sound( void )
 
 static READ32_HANDLER( backfire_speedup_r )
 {
-//  printf( "%08x\n",activecpu_get_pc());
 
 	if (activecpu_get_pc()==0xce44)  cpu_spinuntil_time(TIME_IN_USEC(400)); // backfire
 	if (activecpu_get_pc()==0xcee4)  cpu_spinuntil_time(TIME_IN_USEC(400)); // backfira

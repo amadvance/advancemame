@@ -5480,9 +5480,6 @@ DECLARE(copybitmap_core,(
 
 		if (flipy)
 		{
-			//if ((sy-oy) == 0) sd += sm * (gfx->height - sh);
-			//dd += dm * (sh - 1);
-			//dm = -dm;
 			sd += sm * (src->height -1 -(sy-oy));
 			sm = -sm;
 		}

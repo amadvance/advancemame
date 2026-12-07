@@ -97,7 +97,6 @@ READ16_HANDLER(galpanib_calc_r) /* Simulation of the CALC1 MCU */
 
 		default:
 			break;
-			//logerror("CPU #0 PC %06x: warning - read unmapped calc address %06x\n",cpu_get_pc(space->cpu),offset<<1);
 	}
 
 	return 0;
@@ -120,7 +119,7 @@ WRITE16_HANDLER(galpanib_calc_w)
 		case 0x12/2: hit.mult_b = data; break;
 
 		default:
-			break;//logerror("CPU #0 PC %06x: warning - write unmapped hit address %06x\n",cpu_get_pc(space->cpu),offset<<1);
+			break;
 	}
 }
 
@@ -154,7 +153,7 @@ WRITE16_HANDLER(bloodwar_calc_w)
 		case 0x38/2: break;
 
 		default:
-			break;//logerror("CPU #0 PC %06x: warning - write unmapped hit address %06x\n",cpu_get_pc(space->cpu),offset<<1);
+			break;
 	}
 }
 
@@ -258,7 +257,7 @@ READ16_HANDLER(bloodwar_calc_r)
 		case 0x32/2: return hit.y2s;
 
 		default:
-			break; //logerror("CPU #0 PC %06x: warning - read unmapped calc address %06x\n",cpu_get_pc(space->cpu),offset<<1);
+			break;
 	}
 
 	return 0;
@@ -459,7 +458,7 @@ static WRITE16_HANDLER(shogwarr_calc_w)
 					shogwarr_hit.mode=data;break;
 
 		default:
-			break;//logerror("CPU #0 PC %06x: warning - write unmapped hit address %06x [ %06x] = %06x\n",cpu_get_pc(space->cpu),offset<<1, idx, data);
+			break;
 	}
 
 	shogwarr_recalc_collisions();
@@ -511,7 +510,7 @@ static READ16_HANDLER(shogwarr_calc_r)
 		case 0x88: return shogwarr_hit.z1toz2;
 
 		default:
-			break;//logerror("CPU #0 PC %06x: warning - read unmapped calc address %06x [ %06x]\n",cpu_get_pc(space->cpu),offset<<1, idx);
+			break;
 	}
 
 	return 0;
@@ -1744,7 +1743,6 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 				}
 				else if (calc3_mode==0x08 && !dstram)
 				{
-					//printf("save to eeprom\n");
 
 					{
 						int length;//, size;
@@ -1762,7 +1760,6 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 				}
 				else if (!dstram)
 				{
-					//printf("unknown blank table command\n");
 				}
 
 				return 0;
@@ -1874,7 +1871,6 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 
 				if (key[0] == -1)
 				{
-				//	fatalerror("attempting to use invalid decryption data\n");
 				}
 
 				for (i=0;i<length;i++)
@@ -1885,7 +1881,6 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 					{
 						if (calc3_subtracttype==0)
 						{
-							//dat = dat;
 						}
 						else if (calc3_subtracttype==1)
 						{
@@ -2223,13 +2218,11 @@ void toybox_handle_04_region(UINT8 mcu_subcmd, UINT16 *mcu_ram, int region)
 	int offs = (mcu_subcmd&0x3f)*8;
 	int x;
 
-	//UINT16 unused = src[offs+0] | (src[offs+1]<<8);
 	UINT16 romstart = src[offs+2] | (src[offs+3]<<8);
 	UINT16 romlength = src[offs+4] | (src[offs+5]<<8);
 	UINT16 ramdest = mcu_ram[0x0012/2];
 	//UINT16 extra = src[offs+6] | (src[offs+7]<<8); // BONK .. important :-(
 
-	//printf("romstart %04x length %04x\n",romstart,romlength);
 
 	for (x=0;x<romlength;x++)
 	{
@@ -2316,7 +2309,7 @@ void bloodwar_mcu_run(void)
 
 		case 0x03:	// DSW
 		{
-			kaneko16_mcu_ram[mcu_offset] = readinputport(4); //input_port_read(machine, "DSW1");
+			kaneko16_mcu_ram[mcu_offset] = readinputport(4);
 		}
 		break;
 
@@ -2379,7 +2372,7 @@ void bonkadv_mcu_run(void)
 
 		case 0x03:	// DSW
 		{
-			kaneko16_mcu_ram[mcu_offset] = readinputport(4); //input_port_read(machine, "DSW1");
+			kaneko16_mcu_ram[mcu_offset] = readinputport(4);
 		}
 		break;
 
@@ -2404,7 +2397,6 @@ void bonkadv_mcu_run(void)
 		break;
 
 		default:
-			//logerror("%s : MCU executed command: %04X %04X %04X (UNKNOWN COMMAND)\n", cpuexec_describe_context(machine), mcu_command, mcu_offset*2, mcu_data);
 		break;
 	}
 }

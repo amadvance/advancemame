@@ -197,7 +197,7 @@ static struct via6522_interface via0={
 	0,//write8_handler out_b_func;
 	0,//write8_handler out_ca2_func;
 	aim65_printer_on,//write8_handler out_cb2_func;
-	0,//void (*irq_func)(int state);
+	0,
 };
 
 DRIVER_INIT( aim65 )

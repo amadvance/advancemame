@@ -874,10 +874,8 @@ void MC146818_set(void)
 			if (MC146818_WR)
 			{
 				via_system_porta=mc146818_port_r(1);
-				//logerror("read 146818 data %d \n",via_system_porta);
 			} else {
 				mc146818_port_w(1,via_system_porta);
-				//logerror("write 146818 data %d \n",via_system_porta);
 			}
 		}
 
@@ -885,7 +883,6 @@ void MC146818_set(void)
 		if (MC146818_AS)
 		{
 			mc146818_port_w(0,via_system_porta);
-			//logerror("write 146818 address %d \n",via_system_porta);
 		}
 	}
 }
@@ -894,17 +891,14 @@ void MC146818_set(void)
 static WRITE8_HANDLER( bbcb_via_system_write_porta )
 {
 
-	//logerror("SYSTEM write porta %d\n",data);
 
 	via_system_porta=data;
 	if (b0_sound==0)
 	{
- 		//logerror("Doing an unsafe write to the sound chip %d \n",data);
 		SN76496_0_w(0,via_system_porta);
 	}
 	if (b3_keyboard==0)
 	{
- 		//logerror("Doing an unsafe write to the keyboard %d \n",data);
 		via_system_porta=bbc_keyboard(via_system_porta);
 	}
 	if (bbc_Master) MC146818_set();
@@ -918,7 +912,6 @@ static WRITE8_HANDLER( bbcb_via_system_write_portb )
 	value=(data>>3) &0x01;
 
 
-    //logerror("SYSTEM write portb %d %d %d\n",data,bit,value);
 
 	if (value) {
 		switch (bit) {
@@ -1087,7 +1080,6 @@ static WRITE8_HANDLER( bbcb_via_system_write_portb )
 
 static  READ8_HANDLER( bbcb_via_system_read_porta )
 {
-	//logerror("SYSTEM read porta %d\n",via_system_porta);
 	return via_system_porta;
 }
 
@@ -1100,21 +1092,12 @@ static  READ8_HANDLER( bbcb_via_system_read_porta )
 static int TMSint=1;
 static int TMSrdy=1;
 
-//void bbc_TMSint(int status)
-//{
-//	TMSint=(!status)&1;
-//	TMSrdy=(!tms5220_ready_r())&1;
-//	via_0_portb_w(0,(0xf | readinputport(16)|(TMSint<<6)|(TMSrdy<<7)));
-//}
 
 
 
 static READ8_HANDLER( bbcb_via_system_read_portb )
 {
-//	TMSint=(!tms5220_int_r())&1;
-//	TMSrdy=(!tms5220_ready_r())&1;
 
-	//logerror("SYSTEM read portb %d\n",0xf | readinputport(16)|(TMSint<<6)|(TMSrdy<<7));
 
 	return (0xf | readinputport(16)|(TMSint<<6)|(TMSrdy<<7));
 
@@ -1154,21 +1137,18 @@ static  READ8_HANDLER( bbcb_via_system_read_cb2 )
 
 static WRITE8_HANDLER( bbcb_via_system_write_ca2 )
 {
-  //if( errorlog ) fprintf(errorlog, "via_system_write_ca2: $%02X\n", data);
 }
 
 /* this is wired as in input port so writing to this port would be bad */
 
 static WRITE8_HANDLER( bbcb_via_system_write_cb2 )
 {
-  //if( errorlog ) fprintf(errorlog, "via_system_write_cb2: $%02X\n", data);
 }
 
 
 
 static void bbc_via_system_irq(int level)
 {
-//  logerror("SYSTEM via irq %d %d %d\n",via_system_irq,via_user_irq,level);
   via_system_irq=level;
   bbc_setirq();
 }
@@ -1336,7 +1316,6 @@ WRITE8_HANDLER ( BBC_6850_w )
 			break;
 	}
 
-	//logerror("6850 write to %02x = %02x\n",offset,data);
 
 }
 
@@ -1353,7 +1332,6 @@ READ8_HANDLER (BBC_6850_r)
 			retval=MC6850_data_r(0);
 			break;
 	}
-	//logerror("6850 read from %02x = %02x\n",offset,retval);
 	return retval;
 }
 
@@ -1363,7 +1341,6 @@ void Serial_interrupt(int level)
 {
   MC6850_irq=level;
   bbc_setirq();
-  //logerror("Set SIO irq  %01x\n",level);
 }
 
 static struct MC6850_interface
@@ -1393,14 +1370,12 @@ static void bbc_tape_timer_cb(int param)
 	// look for rising edges on the cassette wave
 	if ((dev_val>=0.0) && (last_dev_val<0.0))
 	{
-		//logerror("cassette wav_len %d \n",wav_len);
 
 		/* 1 1200Hz cycle should be around 14 15 16 17 samples long */
 
 		if(wav_len>=12)
 		{
 			/* Clock a 0 onto the serial line */
-			//logerror("Serial value 0\n");
 			MC6850_Receive_Clock(0);
 			shortbit=0;
 		}
@@ -1413,7 +1388,6 @@ static void bbc_tape_timer_cb(int param)
 			if(shortbit==2)
 			{
 				/* Clock a 1 onto the serial line */
-		 		//logerror("Serial value 1\n");
 			    MC6850_Receive_Clock(1);
 				shortbit=0;
 			}
@@ -1897,7 +1871,6 @@ READ8_HANDLER ( bbcm_wd1770_read )
 
 WRITE8_HANDLER ( bbcm_wd1770_write )
 {
-	//logerror("wd177x write: $%02X  $%02X\n", offset,data);
 	switch (offset)
 	{
 	case 0:
@@ -1946,7 +1919,6 @@ WRITE8_HANDLER ( bbcm_wd1770l_write )
 		wd179x_set_density(DEN_MFM_LO);
 	}
 
-//	bbc_1770_IntEnabled=(((data>>4) & 0x01)==0);
 	bbc_1770_IntEnabled=1;
 
 }
@@ -2088,9 +2060,6 @@ MACHINE_RESET( bbca )
 
 MACHINE_START( bbcb )
 {
-	//bbc_DFSType=  (readinputport(21)>>0)&0x07;
-	//bbc_SWRAMtype=(readinputport(21)>>3)&0x03;
-	//bbc_RAMSize=  (readinputport(21)>>5)&0x01;
 	
 	bbc_DFSType=  (0x03>>0)&0x07;
 	bbc_SWRAMtype=(0x18>>3)&0x03;

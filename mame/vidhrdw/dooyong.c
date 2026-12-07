@@ -63,7 +63,6 @@ WRITE8_HANDLER( primella_ctrl_w )
 
 	/* bit 5 used but unknown */
 
-//  logerror("%04x: bankswitch = %02x\n",activecpu_get_pc(),data&0xe0);
 }
 
 static void flytiger_set_color(int offset)

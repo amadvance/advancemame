@@ -863,13 +863,6 @@ static WRITE8_HANDLER(nc100_uart_control_w)
 {
 	nc_uart_control_w(offset,data);
 
-//	/* is this correct?? */
-//	if (data & (1<<3))
-//	{
-//		/* clear latched irq's */
-//		nc_irq_latch &= ~3;
-//		nc_update_interrupts();
-//	}
 }
 
 
@@ -1287,14 +1280,6 @@ static void nc200_refresh_uart_interrupt(void)
 
 static void nc200_txrdy_callback(int state)
 {
-//	nc200_uart_interrupt_irq &=~(1<<0);
-//
-//	if (state)
-//	{
-//		nc200_uart_interrupt_irq |=(1<<0);
-//	}
-//
-//	nc200_refresh_uart_interrupt();
 }
 
 static void nc200_rxrdy_callback(int state)
@@ -1342,7 +1327,6 @@ static void nc200_floppy_drive_index_callback(int drive_id)
 #endif
 //	nc_irq_status |= (1<<4);
 
-//	nc_update_interrupts();
 }
 
 static void nc200_machine_reset(void)
@@ -1359,7 +1343,6 @@ static void nc200_machine_reset(void)
     nec765_init(&nc200_nec765_interface, NEC765A);
     /* double sided, 80 track drive */
 	floppy_drive_set_geometry(image_from_devtype_and_index(IO_FLOPPY, 0), FLOPPY_DRIVE_DS_80);
-	//floppy_drive_set_index_pulse_callback(image_from_devtype_and_index(IO_FLOPPY, 0), nc200_floppy_drive_index_callback);
 
 	mc146818_init(MC146818_STANDARD);
 

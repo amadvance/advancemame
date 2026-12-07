@@ -402,8 +402,6 @@ static WRITE8_HANDLER(zpu_lamps_w)
 	/* bit 4 = /LAMP0 */
 	/* bit 5 = /LAMP1 */
 
-	/*set_led_status(0, (data&0x10)>>4 );*/
-	/*set_led_status(1, (data&0x20)>>4 );*/
 }
 
 static WRITE8_HANDLER(zpu_coin_counter_w)

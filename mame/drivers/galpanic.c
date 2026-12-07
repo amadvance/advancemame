@@ -457,12 +457,6 @@ static ADDRESS_MAP_START( galhustl_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xe80000, 0xe8ffff) AM_WRITE(MWA16_RAM)
 ADDRESS_MAP_END
 
-/*
-READ16_HANDLER( zipzap_random_read )
-{
-    return mame_rand();
-}
-*/
 static ADDRESS_MAP_START( zipzap_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x4fffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x500000, 0x51ffff) AM_READ(MRA16_RAM)

@@ -352,7 +352,6 @@ static void decode_tiles(const UINT8 *src, int count, int size, int planes, UINT
 }
 
 /* 16x16 sprites, the region in parts (3 for 6bpp, 4 for 8bpp), two planes */
-/* each: { 0, 8, F/n, F/n+8, ... }, x STEP8(7,-1) STEP8(23,-1), y STEP16(0,32); */
 /* the flags as the tiles, transpen the last pen */
 static void decode_sprites(const UINT8 *src, int part, int parts, int count, UINT8 *gfx, UINT8 *flags)
 {

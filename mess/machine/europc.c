@@ -111,8 +111,6 @@ extern WRITE8_HANDLER ( europc_jim_w )
 			default: europc_jim.mode=AGA_OFF; break;
 			}
 		}
-//		mode= data&0x10?AGA_COLOR:AGA_MONO;
-//		mode= data&0x10?AGA_COLOR:AGA_OFF;
 		pc_aga_set_mode(europc_jim.mode);
 		if (data&0x80) europc_jim.state=0;
 		break;
@@ -170,8 +168,6 @@ WRITE8_HANDLER( europc_pio_w )
 	switch (offset) {
 	case 1:
 		europc_pio.port61=data;
-//		if (data==0x30) pc1640.port62=(pc1640.port65&0x10)>>4;
-//		else if (data==0x34) pc1640.port62=pc1640.port65&0xf;
 		pc_sh_speaker(data&3);
 		pc_keyb_set_clock(data&0x40);
 		break;
@@ -299,7 +295,6 @@ void europc_rtc_init(void)
 	case 2:
 		data=europc_rtc.data[europc_rtc.reg]&0xf;
 		europc_rtc.state=0;
-//		logerror("rtc read %x %.2x\n",europc_rtc.reg, europc_rtc.data[europc_rtc.reg]);
 		break;
 	}
 	return data;
@@ -319,7 +314,6 @@ WRITE8_HANDLER( europc_rtc_w )
 	case 2:
 		europc_rtc.data[europc_rtc.reg]=(europc_rtc.data[europc_rtc.reg]&~0xf)|(data&0xf);
 		europc_rtc.state=0;
-//		logerror("rtc written %x %.2x\n",europc_rtc.reg, europc_rtc.data[europc_rtc.reg]);
 		break;
 	}
 }

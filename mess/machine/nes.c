@@ -109,7 +109,6 @@ static void init_nes_core (void)
 			mmc_write_mid = mapper->mmc_write_mid;
 			mmc_write = mapper->mmc_write;
 			ppu_latch = mapper->ppu_latch;
-//			mmc_irq = mmc_list[i].mmc_irq;
 		}
 		else
 		{
@@ -136,9 +135,6 @@ int nes_ppu_vidaccess( int num, int address, int data )
 	/* but, B-Wings, submath (j) seem to use this location differently... */
 	if (nes.chr_chunks && (address & 0x3fff) < 0x2000)
 	{
-//		int vrom_loc;
-//		vrom_loc = (nes_vram[(address & 0x1fff) >> 10] * 16) + (address & 0x3ff);
-//		data = nes.vrom [vrom_loc];
 	}
 	return data;
 }
@@ -423,7 +419,6 @@ DEVICE_LOAD(nes_cart)
 			if (skank[i] != 0x00)
 			{
 				logerror("(skank: %d)", i);
-//				m = 0;
 			}
 		}
 		logerror("\n");

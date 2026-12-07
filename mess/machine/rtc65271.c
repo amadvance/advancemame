@@ -223,7 +223,6 @@ int rtc65271_file_load(mame_file *file)
 		return 1;
 
 	rtc.regs[reg_D] |= reg_D_VRT;	/* the data was backed up successfully */
-	/*rtc.dirty = FALSE;*/
 
 	{
 		/* Now we copy the host clock into the rtc */
@@ -257,7 +256,6 @@ int rtc65271_file_load(mame_file *file)
 			rtc.regs[reg_second] = binary_to_BCD(rtc.regs[reg_second]);
 			rtc.regs[reg_minute] = binary_to_BCD(rtc.regs[reg_minute]);
 			rtc.regs[reg_hour] = (rtc.regs[reg_hour] & 0x80) | binary_to_BCD(rtc.regs[reg_hour] & 0x7f);
-			/*rtc.regs[reg_weekday] = binary_to_BCD(rtc.regs[reg_weekday]);*/
 			rtc.regs[reg_monthday] = binary_to_BCD(rtc.regs[reg_monthday]);
 			rtc.regs[reg_month] = binary_to_BCD(rtc.regs[reg_month]);
 			rtc.regs[reg_year] = binary_to_BCD(rtc.regs[reg_year]);

@@ -90,7 +90,6 @@ READ8_HANDLER( ninjakun_io_8000_r ){
 		return ninjakun_io_8000_ctrl[3];
 	}
 
-//  logerror("PC=%04x; RAM[0x800%d]\n",activecpu_get_pc(),offset);
 	return 0xFF;
 }
 
@@ -105,30 +104,6 @@ READ8_HANDLER( ninjakun_io_8000_r ){
 **  following is a crude approximation, yielding a playable game.
 */
 
-/*
-    int old_row = old_scroll/8;
-    int new_row = new_scroll/8;
-    int i;
-    if( new_scroll!=old_scroll ){
-        tilemap_set_scrolly( bg_tilemap, 0, new_scroll&7 );
-
-        if ((new_row == ((old_row - 1) & 0xff)) || ((!old_row) && (new_row == 0x1f)))
-        {
-            for( i=0x400-0x21; i>=0; i-- ){
-                ninjakid_bg_videoram_w( i+0x20, videoram[0x800+i] );
-            }
-        }
-        else if ((new_row == ((old_row + 1) & 0xff)) || ((old_row == 0x1f) && (!new_row)))
-        {
-            for( i=0x20; i<0x400; i++ ){
-                ninjakid_bg_videoram_w( i-0x20, videoram[0x800+i] );
-            }
-        }
-
-        old_scroll = new_scroll;
-    }
-}
-*/
 
 
 WRITE8_HANDLER( ninjakun_io_8000_w ){
@@ -207,7 +182,6 @@ VIDEO_START( ninjakid ){
 
 	state_save_register_global_array(ninjakun_io_8000_ctrl);
 	state_save_register_global(flipscreen);
-//  state_save_register_global(old_scroll);
 
 	return 0;
 }

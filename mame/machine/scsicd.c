@@ -89,10 +89,6 @@ int scsicd_exec_command(SCSICd *our_this, UINT8 *pCmdBuf)
 		case 0x43:	// READ TOC
 			// note: this is necessary for Firebeat, but it breaks GV and 573.  need to
 			// investigate further...
-/*          {
-                int trks = cdrom_get_last_track(cdrom);
-                retval = (trks * 8) + 4;
-            }*/
 			break;
 		case 0x45:	// PLAY AUDIO  (10 byte)
 			our_this->lba = pCmdBuf[2]<<24 | pCmdBuf[3]<<16 | pCmdBuf[4]<<8 | pCmdBuf[5];

@@ -421,8 +421,6 @@ void tx0_typewriter_drawchar(int character)
 	{
 	case 020:
 		/* color shift */
-		/*color = color_typewriter_black;
-		color = color_typewriter_red;*/
 		break;
 
 	case 043:

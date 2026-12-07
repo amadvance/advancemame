@@ -429,8 +429,6 @@ static void dsk_get_id_callback(mess_image *img, chrn_id *id, int id_index, int 
 
 
 
-//	id->ST0 = track_header[id_offset + 4];
-//	id->ST1 = track_header[id_offset + 5];
 
 }
 
@@ -585,7 +583,7 @@ void legacydsk_device_getinfo(const device_class *devclass, UINT32 state, union 
 		case DEVINFO_PTR_INIT:							info->init = device_init_dsk_floppy; break;
 		case DEVINFO_PTR_LOAD:							info->load = device_load_dsk_floppy; break;
 		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_dsk_floppy; break;
-		case DEVINFO_PTR_STATUS:						/* info->status = floppy_status; */ break;
+		case DEVINFO_PTR_STATUS: break;
 
 		/* --- the following bits of info are returned as NULL-terminated strings --- */
 		case DEVINFO_STR_DEV_FILE:						strcpy(info->s = device_temp_str(), __FILE__); break;

@@ -675,7 +675,6 @@ WRITE32_HANDLER( psx_cd_w )
 		if ((data == 0x07) && (cd_reset == 1))
 		{
 			cd_reset = 2;
-/*			psxirq_clear(0x0004); */
 		}
 		else
 		{

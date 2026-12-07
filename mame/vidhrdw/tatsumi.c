@@ -63,7 +63,6 @@ WRITE8_HANDLER(roundup5_vram_w)
 
 WRITE8_HANDLER(roundup5_palette_w)
 {
-//  static int hack=0;
 	int r,g,b,word;
 
 	paletteram[offset]=data;
@@ -85,7 +84,6 @@ bit 0:  3.9kOhm resistor
 
 */
 
-//  logerror("PAL: %04x %02x\n",offset,data);
 
 	offset&=~3;
 	word=(paletteram[offset]<<8)|(paletteram[offset+2]);
@@ -97,7 +95,6 @@ bit 0:  3.9kOhm resistor
 }
 WRITE8_HANDLER(apache3_palette_w)
 {
-//  static int hack=0;
 	int r,g,b,word;
 
 	paletteram[offset]=data;
@@ -119,7 +116,6 @@ bit 0:  3.9kOhm resistor
 
 */
 
-//  logerror("PAL: %04x %02x\n",offset,data);
 
 	offset&=~1;
 	word=(paletteram[offset+1]<<8)|(paletteram[offset]);
@@ -239,7 +235,6 @@ VIDEO_START( roundup5 )
 VIDEO_START( cyclwarr )
 {
     layer0 = tilemap_create(get_tile_info_bigfight_0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,512);
-	//layer1 = tilemap_create(get_tile_info_bigfight_0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,512);
 	layer1 = tilemap_create(get_tile_info_bigfight_0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,128,256);
 	layer2 = tilemap_create(get_tile_info_bigfight_1,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,512);
 	layer3 = tilemap_create(get_tile_info_bigfight_1,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,512);
@@ -321,17 +316,13 @@ INLINE void roundupt_drawgfxzoomrotate( mame_bitmap *dest_bmp,const gfx_element 
 				int sy;//=ssy>>16;
 
 
-//              int ex = sx+sprite_screen_width;
-//              int ey = sy+sprite_screen_height;
 
 				int x_index_base;
 				int y_index;
 				int ex,ey;
 
-							int incxx=0x10000;//(int)((float)dx * cos(theta));
-//                          int incxy=0x0;//(int)((float)dy * -sin(theta));
-							int incyx=0x0;//(int)((float)dx * sin(theta));
-//                          int incyy=0x10000;//(int)((float)dy * cos(theta));
+							int incxx=0x10000;
+							int incyx=0x0;
 
 							if (flipx)
 							{
@@ -442,8 +433,6 @@ void mycopyrozbitmap_core(mame_bitmap *bitmap,mame_bitmap *srcbitmap,
 	int sy;
 	int ex;
 	int ey;
-//  const int xmask = srcbitmap->width-1;
-//  const int ymask = srcbitmap->height-1;
 	const int widthshifted = srcwidth << 16;
 	const int heightshifted = srcheight << 16;
 	UINT32 *dest;
@@ -927,14 +916,11 @@ static void draw_bg(mame_bitmap *dst, tilemap *src, const UINT16* scrollx, const
 			int bank = (tile_bank >> (((tilemap_ram[(tile_index+0x400)&0x7fff]&0xc00)>>10)*4))&0xf;
 			int tile = (tilemap_ram[(tile_index+0x400)&0x7fff]&0x3ff) | (bank<<10);
 
-			//p=*BITMAP_ADDR16(src_bitmap, src_y&src_y_mask, src_x&src_x_mask);
 			p = ((UINT16 *)src_bitmap->line[src_y&src_y_mask])[src_x&src_x_mask]; // correct i think
 			pp=tile_cluts[tile*8 + (p&0x7)];
 			ppp=pp + ((p&0x78)<<5);
 
-			if ((p&0x7)!=0 || ((p&0x7)==0 && (pp&0x7)!=0)) // Not quite correct - some opaque pixels show as transparent
-			//	*BITMAP_ADDR32(dst, y, x) = Machine->pens[ppp];
-			//plot_pixel(dst,y,x,Machine->pens[ppp]); // correct.??
+			if ((p&0x7)!=0 || ((p&0x7)==0 && (pp&0x7)!=0))
             ((UINT32 *)dst->line[y])[x] = Machine->pens[ppp]; // this seems correct
 
 		}
@@ -998,8 +984,6 @@ VIDEO_UPDATE( apache3 )
 
 VIDEO_UPDATE( roundup5 )
 {
-//  UINT16 bg_x_scroll=roundup5_unknown1[0] | (roundup5_unknown1[1]<<8);
-//  UINT16 bg_y_scroll=roundup5_unknown2[0] | (roundup5_unknown2[1]<<8);
 
 	update_cluts(1024, 512, 4096);
 

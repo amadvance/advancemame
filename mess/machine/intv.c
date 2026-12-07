@@ -276,7 +276,6 @@ WRITE8_HANDLER ( intvkbd_dualport8_msb_w )
 
 READ16_HANDLER( intv_gram_r )
 {
-	//logerror("read: %d = GRAM(%d)\n",intv_gram[offset],offset);
 	return (int)intv_gram[offset];
 }
 
@@ -293,13 +292,11 @@ static unsigned char intv_ram8[256];
 
 READ16_HANDLER( intv_ram8_r )
 {
-	//logerror("%x = ram8_r(%x)\n",intv_ram8[offset],offset);
 	return (int)intv_ram8[offset];
 }
 
 WRITE16_HANDLER( intv_ram8_w )
 {
-	//logerror("ram8_w(%x) = %x\n",offset,data);
 	intv_ram8[offset] = data&0xff;
 }
 
@@ -307,14 +304,11 @@ UINT16 intv_ram16[0x160];
 
 READ16_HANDLER( intv_ram16_r )
 {
-	//logerror("%x = ram16_r(%x)\n",intv_ram16[offset],offset);
 	return (int)intv_ram16[offset];
 }
 
 WRITE16_HANDLER( intv_ram16_w )
 {
-	//logerror("%g: WRITING TO GRAM offset = %d\n",timer_get_time(),offset);
-	//logerror("ram16_w(%x) = %x\n",offset,data);
 	intv_ram16[offset] = data&0xffff;
 }
 

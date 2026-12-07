@@ -610,7 +610,6 @@ static void lynx_blitter(void)
 	blitter.memory_accesses+=2;
 	if (!(blitter.cmd&0xff00)) break;
     }
-//    timer_set(TIME_IN_CYCLES(blitter.memory_accesses*20,0), 0, lynx_blitter_timer);
 }
 
 static void lynx_divide(void)
@@ -627,7 +626,6 @@ static void lynx_divide(void)
 	    res=left/right;
 	    mod=left%right;
 	}
-//	logerror("coprocessor %8x / %8x = %4x\n", left, right, res);
 	suzy.u.s.D=res&0xff;
 	suzy.u.s.C=res>>8;
 	suzy.u.s.B=res>>16;
@@ -648,7 +646,6 @@ static void lynx_multiply(void)
 	    // to do
 	    res=(INT16)left*(INT16)right;
 	} else res=left*right;
-//	logerror("coprocessor %4x * %4x = %4x\n", left, right, res);
 	suzy.u.s.H=res&0xff;
 	suzy.u.s.G=res>>8;
 	suzy.u.s.F=res>>16;
@@ -721,7 +718,6 @@ static void lynx_multiply(void)
 	default:
 		data=suzy.u.data[offset];
 	}
-//	logerror("suzy read %.2x %.2x\n",offset,data);
 	return data;
 }
 
@@ -745,7 +741,6 @@ WRITE8_HANDLER(suzy_write)
 		blitter.time=timer_get_time();
 		lynx_blitter();
 	    }
-//	    logerror("suzy write %.2x %.2x\n",offset,data);
 	    break;
 //	default:
 //	    logerror("suzy write %.2x %.2x\n",offset,data);
@@ -926,12 +921,8 @@ static void lynx_timer_write(LYNX_TIMER *This, int offset, UINT8 data)
 
 	switch (offset) {
 	case 0:
-//		This->counter=This->u.s.bakup+1;
-//		break;
 
 	case 2:
-//		This->counter=data;
-//		break;
 
 	case 1:
 		timer_reset(This->timer, TIME_NEVER);

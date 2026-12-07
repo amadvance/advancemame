@@ -720,7 +720,6 @@ VIDEO_UPDATE( fncywld )
 
 VIDEO_UPDATE( jumppop )
 {
-//  fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	tilemap_set_scrollx( pf1_tilemap,0, jumppop_control[2]-0x3a0 );
 	tilemap_set_scrolly( pf1_tilemap,0, jumppop_control[3] );
@@ -741,7 +740,6 @@ VIDEO_UPDATE( jumppop )
 	else
 		tilemap_draw(bitmap,cliprect,pf1_tilemap,0,0);
 
-//ui_popup("%04x %04x %04x %04x %04x %04x %04x %04x", jumppop_control[0],jumppop_control[1],jumppop_control[2],jumppop_control[3],jumppop_control[4],jumppop_control[5],jumppop_control[6],jumppop_control[7]);
 
 	jumpkids_drawsprites(bitmap,cliprect);
 }

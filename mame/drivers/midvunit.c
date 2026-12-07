@@ -260,7 +260,6 @@ READ32_HANDLER( tms32031_control_r )
 		/* timer is clocked at 100ns */
 		int which = (offset >> 4) & 1;
 		INT32 result = timer_timeelapsed(timer[which]) * timer_rate;
-//      logerror("%06X:tms32031_control_r(%02X) = %08X\n", activecpu_get_pc(), offset, result);
 		return result;
 	}
 
@@ -284,7 +283,6 @@ WRITE32_HANDLER( tms32031_control_w )
 	else if (offset == 0x20 || offset == 0x30)
 	{
 		int which = (offset >> 4) & 1;
-//  logerror("%06X:tms32031_control_w(%02X) = %08X\n", activecpu_get_pc(), offset, data);
 		if (data & 0x40)
 			timer_adjust(timer[which], TIME_NEVER, 0, TIME_NEVER);
 
@@ -436,7 +434,6 @@ static WRITE32_HANDLER( midvplus_misc_w )
 static void midvplus_xf1_w(UINT8 val)
 {
 	static int lastval;
-//  printf("xf1_w = %d\n", val);
 
 	if (lastval && !val)
 		memcpy(ram_base, fastram_base, 0x20000*4);

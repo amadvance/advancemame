@@ -1587,7 +1587,6 @@ void a5200_handle_keypads(void)
 		if (atari_last == 0xFE)
 			return;
 		pokey1_kbcode_w(0x61, 1);
-		//pokey1_break_w(0x40);
 		atari_last = 0xFE;
 		return;
 	}

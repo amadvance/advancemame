@@ -146,8 +146,6 @@ WRITE16_HANDLER( hitice_pixelram_w )
     /* bit 15 of pixel_scroll[0] is probably flip screen */
 
     /* I always draw flipped because the driver doesn't support flip screen yet */
-    //plot_pixel(pixel_bitmap,1023-2*sx,  511-sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
-    //plot_pixel(pixel_bitmap,1023-2*sx-1,511-sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
     plot_pixel(pixel_bitmap,2*sx,  sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
     plot_pixel(pixel_bitmap,2*sx+1,sy,Machine->pens[b_fg_color_base * 16 + (data & 0xff)]);
   }
@@ -517,7 +515,6 @@ profiler_mark(PROFILER_USER1);
 
 		if (video_control & 0x10)   /*flip screen*/
 		{
-			/*ui_popup("1. X[%3i;%3i] Y[%3i;%3i]", myclip.min_x, myclip.max_x, myclip.min_y, myclip.max_y);*/
 			for (y = myclip.min_y;y <= myclip.max_y;y++)
 			{
 				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;
@@ -559,7 +556,6 @@ profiler_mark(PROFILER_USER1);
 	{
 		if (video_control & 0x10)   /*flip screen*/
 		{
-			/*ui_popup("3. X[%3i;%3i] Y[%3i;%3i]", myclip.min_x, myclip.max_x, myclip.min_y, myclip.max_y);*/
 			for (y = myclip.min_y;y <= myclip.max_y;y++)
 			{
 				UINT16 *src = ((UINT16 *)framebuffer[framebuffer_page]->line[y]) + myclip.min_x;

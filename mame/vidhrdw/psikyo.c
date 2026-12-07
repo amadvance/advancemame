@@ -328,7 +328,6 @@ static void psikyo_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, 
 	}
 	offs -= 2/2;
 
-	//  fprintf(stderr, "\n");
 	for ( ; offs >= 0/2 ; offs -= 2/2 )
 	{
 		UINT32 *source;

@@ -27,12 +27,10 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		}
 		tmp2 = I.regs.b[CL] & 0x7;
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
-/*      SetZF(tmp & (1<<tmp2)); */
 		break;
 
 	case 0x11:							/* 0F 11 47 30 - TEST1 [bx+30h],cl */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -49,7 +47,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		}
 		tmp2 = I.regs.b[CL] & 0xF;
 		I.ZeroVal = tmp & bytes[tmp2] ? 1 : 0;
-/*      SetZF(tmp & (1<<tmp2)); */
 		break;
 
 	case 0x12:							/* 0F 12 [mod:000:r/m] - CLR1 reg/m8,cl */
@@ -76,7 +73,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x13:							/* 0F 13 [mod:000:r/m] - CLR1 reg/m16,cl */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -118,7 +114,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x15:							/* 0F 15 C6 - SET1 si,cl */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -164,7 +159,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x17:							/* 0F 17 C6 - NOT1 si,cl */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -189,7 +183,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x18:							/* 0F 18 XX - TEST1 [bx+30h],07 */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -207,12 +200,10 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		tmp2 = FETCH;
 		tmp2 &= 0xF;
 		I.ZeroVal = tmp & (bytes[tmp2]) ? 1 : 0;
-/*      SetZF(tmp & (1<<tmp2)); */
 		break;
 
 	case 0x19:							/* 0F 19 XX - TEST1 [bx+30h],07 */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -230,12 +221,10 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		tmp2 = FETCH;
 		tmp2 &= 0xf;
 		I.ZeroVal = tmp & (bytes[tmp2]) ? 1 : 0;
-/*      SetZF(tmp & (1<<tmp2)); */
 		break;
 
 	case 0x1a:							/* 0F 1A 06 - CLR1 si,cl */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -258,7 +247,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x1B:							/* 0F 1B 06 - CLR1 si,cl */
 		ModRM = FETCH;
-		/* tmp = GetRMWord(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -281,7 +269,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x1C:							/* 0F 1C 47 30 - SET1 [bx+30h],cl */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -303,13 +290,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		break;
 
 	case 0x1D:							/* 0F 1D C6 - SET1 si,cl */
-		/* logerror("PC=%06x : Set1 ",activecpu_get_pc()-2); */
 		ModRM = FETCH;
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
 			nec_ICount -= 5;
-			/* logerror("reg=%04x ->",tmp); */
 		}
 		else
 		{
@@ -318,18 +303,15 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			(*GetEA[ModRM]) ();			/* calculate EA */
 			tmp = ReadWord(EA);			/* read from EA */
 			nec_ICount = old - 14;
-			/* logerror("[%04x]=%04x ->",EA,tmp); */
 		}
 		tmp2 = FETCH;
 		tmp2 &= 0xF;
 		tmp |= (bytes[tmp2]);
-		/* logerror("%04x",tmp); */
 		PutbackRMWord(ModRM, tmp);
 		break;
 
 	case 0x1e:							/* 0F 1e C6 - NOT1 si,07 */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -354,7 +336,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x1f:							/* 0F 1f C6 - NOT1 si,07 */
 		ModRM = FETCH;
-		//tmp = GetRMWord(ModRM);
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.w[Mod_RM.RM.w[ModRM]];
@@ -513,7 +494,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 					I.CarryVal = 0;
 				}
 				v1 = ((result / 10) << 4) | (result % 10);
-/*              PutMemB(ES, di,v1); */	/* no store, only compare */
+	/* no store, only compare */
 				if (v1)
 					I.ZeroVal = 0;
 				si++;
@@ -525,7 +506,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		break;
 	case 0x28:							/* 0F 28 C7 - ROL4 bh */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -550,31 +530,11 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 	case 0x29:							/* 0F 29 C7 - ROL4 bx */
 
 		ModRM = FETCH;
-		/*
-         * if (ModRM >= 0xc0)
-         * {
-         *     tmp=I.regs.w[Mod_RM.RM.w[ModRM]];
-         *     nec_ICount-=29;
-         * }
-         * else
-         * {
-         *     int old=nec_ICount;
-         *     (*GetEA[ModRM])();;
-         *     tmp=ReadWord(EA);
-         *     nec_ICount=old-33;
-         * }
-         * tmp <<= 4;
-         * tmp |= I.regs.b[AL] & 0xF;
-         * I.regs.b[AL] = (I.regs.b[AL] & 0xF0) | ((tmp>>8)&0xF);
-         * tmp &= 0xffff;
-         * PutbackRMWord(ModRM,tmp);
-         */
 		logerror("PC=%06x : ROL4 %02x\n", activecpu_get_pc() - 3, ModRM);
 		break;
 
 	case 0x2A:							/* 0F 2a c2 - ROR4 bh */
 		ModRM = FETCH;
-		/* tmp = GetRMByte(ModRM); */
 		if (ModRM >= 0xc0)
 		{
 			tmp = I.regs.b[Mod_RM.RM.b[ModRM]];
@@ -596,24 +556,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 
 	case 0x2B:							// 0F 2b c2 - ROR4 bx
 		ModRM = FETCH;
-		/*
-         * /* tmp = GetRMWord(ModRM);
-         * if (ModRM >= 0xc0)
-         * {
-         *     tmp=I.regs.w[Mod_RM.RM.w[ModRM]];
-         *     nec_ICount-=29;
-         * }
-         * else {
-         *     int old=nec_ICount;
-         *     (*GetEA[ModRM])();;
-         *     tmp=ReadWord(EA);
-         *     nec_ICount=old-33;
-         * }
-         * tmp2 = (I.regs.b[AL] & 0xF)<<4;
-         * I.regs.b[AL] = (I.regs.b[AL] & 0xF0) | (tmp&0xF);
-         * tmp = tmp2 | (tmp>>4);
-         * PutbackRMWord(ModRM,tmp);
-         */
 		logerror("PC=%06x : ROR4 %02x\n", activecpu_get_pc() - 3, ModRM);
 		break;
 
@@ -702,11 +644,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			nec_ICount = old - 33;
 		}
 
-		/* more to come
-         * bfl=tmp2 & 0xf;      /* bit field length
-         * bfs=tmp & 0xf;       /* bit field start (bit offset in DS:SI)
-         * I.regs.b[AH] =0;     /* AH =0
-         */
 
 		/* 2do: the rest is silence....yet
          * ----------O-INS------------------------------------
@@ -757,12 +694,6 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 			logerror("ModRM=%04x  Byte=%04x\n", EA, tmp);
 			nec_ICount = old - 33;
 		}
-		/* 2do: the rest is silence....yet
-        /*
-         * bfl=tmp2 & 0xf;      /* bit field length
-         * bfs=tmp & 0xf;       /* bit field start (bit offset in DS:SI)
-         * I.regs.b[AH] =0;     /* AH =0
-         */
 
 		/*
          *

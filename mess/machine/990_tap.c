@@ -130,10 +130,6 @@ DEVICE_INIT( ti990_tape )
 	return INIT_PASS;
 }
 
-/*DEVICE_EXIT( ti990_tape )
-{
-	d->img = NULL;
-}*/
 
 /*
 	Open a tape image
@@ -200,9 +196,6 @@ void ti990_tpc_init(void (*interrupt_callback)(int state))
 /*
 	Clean-up the tape controller core
 */
-/*void ti990_tpc_exit(void)
-{
-}*/
 
 /*
 	Parse the tape select lines, and return the corresponding tape unit.

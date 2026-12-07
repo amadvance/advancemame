@@ -1010,7 +1010,6 @@ ROM_END
 
 DRIVER_INIT( topspeed )
 {
-//  taitosnd_setz80_soundcpu( 2 );
 
 	cpua_ctrl = 0xff;
 }

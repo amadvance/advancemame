@@ -592,7 +592,6 @@ static UINT16 get_decrypted_16(void)
 
 	prot_cur_address ++;
 
-/*  printf("get_decrypted_16 %04x\n", res); */
 
 	return res;
 }
@@ -607,7 +606,6 @@ static void enc_start(void)
 
 	if (buffer_bit2 < 14) /* if we have remaining bits in the decompression buffer we shouldn't read the next word yet but should instead use the bits we have?? (twcup98 needs this, twsoc98 value is 14 on title screen and expects normal logic) */
 	{
-/*      printf("buffer_bit2 is %d\n", buffer_bit2); */
 		dec_header = (buffer2a & 0x0003) << 16;
 	}
 	else
@@ -683,7 +681,6 @@ static int get_compressed_bit(void)
 {
 	int res;
 /*  if(buffer_pos == BUFFER_SIZE) */
-/*      enc_fill(); */
 
 	if (buffer_bit2 == 15)
 	{
@@ -700,7 +697,6 @@ static int get_compressed_bit(void)
 		buffer_bit2++;
 	}
 
-/*  if (buffer_bit ==7) printf("using byte %02x\n", buffer2[(buffer_pos&1) ^ 1]); */
 
 	res = (buffer2[(buffer_pos&1)^1] >> buffer_bit) & 1;
 	buffer_bit--;

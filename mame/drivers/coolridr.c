@@ -694,7 +694,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 	if (b1mode)
 	{
-	//	b1colorNumber = mame_rand()&0xfff;
 	}
 
 	/************* object->spriteblit[3] *************/
@@ -706,7 +705,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 	if (b2colorNumber != b1colorNumber)
 	{
-	//	b1colorNumber = space.machine().rand()&0xfff;
 	}
 
 //	if(b1colorNumber > 0x60 || b2colorNumber)
@@ -741,7 +739,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 	UINT32 blit_flipx = object->spriteblit[4] & 0x00000001;
 	UINT32 blit_flipy = (object->spriteblit[4] & 0x00000100)>>8;
 	UINT32 blit_rotate = (object->spriteblit[4] & 0x00010000)>>16;
-	//UINT32 b4_unk = object->spriteblit[4] & 0x00000010;
 
 	if (blit4_unused) printf("unknown bits in blit word %d -  %08x\n", 4, blit4_unused);
 
@@ -785,7 +782,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 	if (blit5_unused) printf("unknown bits in blit word %d -  %08x\n", 7, OriginUnused);
 
-	//printf("%04x %04x\n", vOrigin, hOrigin);
 
 	/************* object->spriteblit[8] *************/
 
@@ -1137,7 +1133,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 		if (clipminY>clipmaxY) clipminY = clipmaxY;
 
 
-		//b1colorNumber = mame_rand()&0xfff;
 	}
 
 	/* DRAW */
@@ -1320,17 +1315,9 @@ static void coolridr_draw_object(struct cool_render_object *object)
 			{
 				tempshape = decode[screen].objcache[use_object].tiles[v*used_hCellCount + h].tempshape_multi;
 				current_decoded = decode[screen].objcache[use_object].tiles[v*used_hCellCount + h].tempshape_multi_decoded;
-				/*
-				if (object->screen==0)
-				{
-					if (current_decoded) printf("setting temp shape to %04x tile is marked as decoded %08x \n", v*used_hCellCount + h, ((UINT64)(void*)tempshape)&0xffffffff);
-					else printf("setting temp shape to %04x tile is marked as NOT decoded %08x \n", v*used_hCellCount + h, ((UINT64)(void*)tempshape)&0xffffffff);
-				}
-				*/
 			}
 			else
 			{
-				//if (object->screen==0) printf("using base tempshape\n");
 				tempshape = decode[screen].tempshape;
 			}
 

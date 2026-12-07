@@ -482,7 +482,6 @@ static READ32_HANDLER( sysreg_r )
 	{
 		if (!(mem_mask & 0xff000000))
 		{
-			//printf("read sysreg 0\n");
 			r |= readinputport(0) << 24;
 		}
 		if (!(mem_mask & 0x00ff0000))
@@ -549,7 +548,6 @@ static READ32_HANDLER( ppc_sound_r )
 		r |= sndtoppc[1] << 16;
 	}
 
-//  printf("ppc_sound_r: %08X, %08X\n", offset, mem_mask);
 	return r;
 }
 
@@ -567,7 +565,6 @@ static WRITE32_HANDLER( ppc_sound_w )
 {
 	int reg=0, val=0;
 
-	//printf("ppc_sound_w: %08X, %08X, %08X\n", data, offset, mem_mask);
 
 	if (!(mem_mask & 0xff000000))
 	{

@@ -545,19 +545,17 @@ Lineal virtual memory map:
 		case 0: /* Internal RAM */
 			/* Read */
 			memory_set_bankptr(5, BankBase+0x08000);
-			/*memory_set_bankptr(10, BankBase+0x08000);*/
 			break;
 		case 1: /* ROM Expansion */
 			break;
 		case 2: /* RAM Expansion */
 			/* Read */
 			memory_set_bankptr(5, BankBase+0x18000);
-			/*memory_set_bankptr(10, BankBase+0x18000);*/
 			break;
 		case 3: /* Cartridge ROM */
 			/* Read */
 			memory_set_bankptr(5, BankBase+0x28000);
-			/*memory_set_bankptr(10, BankBase+0x3A000); *//* Write protecting ROM */
+/* Write protecting ROM */
 			break;
 	}
 }

@@ -289,7 +289,6 @@ READ16_HANDLER( polepos2_ic25_r )
 		last_result = (INT8)last_signed * (UINT8)last_unsigned;
 	}
 
-//  logerror("%04X: read IC25 @ %04X = %02X\n", activecpu_get_pc(), offset, result);
 
 	return result | (result << 8);
 }
@@ -332,7 +331,6 @@ static WRITE8_HANDLER( polepos_latch_w )
 			break;
 
 		case 0x01:	/* IOSEL */
-//polepos_mcu_enable_w(offset,data);
 			break;
 
 		case 0x02:	/* CLSON */
@@ -388,9 +386,6 @@ static READ8_HANDLER( in1_l )	{ return readinputport(5); }		// wheel
 static READ8_HANDLER( in1_h )	{ return readinputport(5) >> 4; }	// wheel
 static WRITE8_HANDLER( out_0 )
 {
-// no start lamps in pole position
-//  set_led_status(1,data & 1);
-//  set_led_status(0,data & 2);
 	coin_counter_w(1,~data & 4);
 	coin_counter_w(0,~data & 8);
 }

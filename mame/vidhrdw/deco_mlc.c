@@ -484,8 +484,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 		if (lastRasterMode!=0 && rasterDirty)
 		{
-	//      blitRaster(bitmap, rasterMode);
-//          fillbitmap(temp_bitmap,0,cliprect);
 			rasterDirty=0;
 		}
 		lastRasterMode=rasterMode;
@@ -507,7 +505,6 @@ VIDEO_EOF( mlc )
 
 VIDEO_UPDATE( mlc )
 {
-//  fillbitmap(temp_bitmap,0,cliprect);
 	fillbitmap(bitmap,Machine->pens[0],cliprect); /* Pen 0 fill colour confirmed from Skull Fang level 2 */
 	draw_sprites(bitmap,cliprect);
 }

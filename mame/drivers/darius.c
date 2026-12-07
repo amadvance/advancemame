@@ -244,7 +244,6 @@ static WRITE16_HANDLER( darius_ioc_w )
 			return;
 
 		case 0x28:	/* unknown, written by both cpus - always 0? */
-//ui_popup(" address %04x value %04x",offset,data);
 			return;
 
 		case 0x30:	/* coin control */
@@ -255,7 +254,6 @@ static WRITE16_HANDLER( darius_ioc_w )
 			coin_counter_w(0, data & 0x08);
 			coin_counter_w(1, data & 0x40);
 			coin_word = data &0xffff;
-//ui_popup(" address %04x value %04x",offset,data);
 			return;
 	}
 
@@ -324,7 +322,6 @@ static UINT8 nmi_enable = 0;
 static void reset_sound_region(void)
 {
 	memory_set_bankptr( STATIC_BANK1, memory_region(REGION_CPU2) + (banknum * 0x8000) + 0x10000 );
-//  memory_set_bankptr( 1, memory_region(REGION_CPU2) + (banknum * 0x8000) + 0x10000 );
 
 }
 
@@ -332,14 +329,11 @@ static WRITE8_HANDLER( sound_bankswitch_w )
 {
 		banknum = data &0x03;
 		reset_sound_region();
-//      banknum = data;
-//      reset_sound_region();
 }
 
 static WRITE8_HANDLER( adpcm_command_w )
 {
 	adpcm_command = data;
-	/* logerror("#ADPCM command write =%2x\n",data); */
 }
 
 
@@ -448,9 +442,6 @@ static WRITE8_HANDLER( darius_da_pan )
 
 static WRITE8_HANDLER( darius_write_portA0 )
 {
-	// volume control FM #0 PSG #0 A
-	//ui_popup(" pan %02x %02x %02x %02x %02x", darius_pan[0], darius_pan[1], darius_pan[2], darius_pan[3], darius_pan[4] );
-	//ui_popup(" A0 %02x A1 %02x B0 %02x B1 %02x", port[0], port[1], port[2], port[3] );
 	darius_vol[0] = darius_def_vol[(data>>4)&0x0f];
 	darius_vol[6] = darius_def_vol[(data>>0)&0x0f];
 	update_fm0();
@@ -549,7 +540,6 @@ static struct MSM5205interface msm5205_interface =
 
 static READ8_HANDLER( adpcm_command_read )
 {
-	/* logerror("read port 0: %02x  PC=%4x\n",adpcm_command, activecpu_get_pc() ); */
 	return adpcm_command;
 }
 
@@ -566,13 +556,11 @@ static READ8_HANDLER( readport3 )
 static WRITE8_HANDLER ( adpcm_nmi_disable )
 {
 	nmi_enable = 0;
-	/* logerror("write port 0: NMI DISABLE  PC=%4x\n", data, activecpu_get_pc() ); */
 }
 
 static WRITE8_HANDLER ( adpcm_nmi_enable )
 {
 	nmi_enable = 1;
-	/* logerror("write port 1: NMI ENABLE   PC=%4x\n", activecpu_get_pc() ); */
 }
 
 static WRITE8_HANDLER( adpcm_data_w )
@@ -1190,7 +1178,6 @@ ROM_END
 
 static DRIVER_INIT( darius )
 {
-//  taitosnd_setz80_soundcpu( 2 );
 
 	cpua_ctrl = 0xff;
 
@@ -1234,7 +1221,6 @@ MACHINE_RESET( darius )
 		darius_pan[i] = 0x80;	/* center */
 	}
 	for( i = 0; i < 0x10; i++ ){
-		//logerror( "calc %d = %d\n", i, (int)(100.0f / (float)pow(10.0f, (32.0f - (i * (32.0f / (float)(0xf)))) / 20.0f)) );
 		darius_def_vol[i] = (int)(100.0f / (float)pow(10.0f, (32.0f - (i * (32.0f / (float)(0xf)))) / 20.0f));
 	}
 }

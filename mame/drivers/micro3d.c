@@ -871,7 +871,6 @@ static void timerd_int(int param)
 
 void m68901_int_gen(int source)
 {
-// logerror("M68901 interrupt %d requested.\n",source);
 
 int IEN_REG=3+(int)(source / 8);
 int IPEND_REG=5+(int)(source / 8);       // Makes things a little clearer.
@@ -881,13 +880,11 @@ int bit=1 << (source-8*(int)(source/8));
        if(m68901_base[IEN_REG] & (bit<<8))                // If interrupt is enabled by MFD, set interrupt pending bit.
        {
               m68901_base[IPEND_REG] = m68901_base[IPEND_REG] | (bit<<8);
-            //  logerror("M68901 interrupt %d now pending (%d) \n",source, IPEND_REG);
        }
 
        if(m68901_base[IMASK_REG] & (bit<<8))              // If interrupt is not masked by MFD, trigger a 68k INT
        {
                 host_irq(4);
-            //    logerror("M68901 interrupt %d serviced.\n",source);
        }
 }
 
@@ -1067,7 +1064,7 @@ switch(offset)
 
       case 0x04:        break;
 
-      case 0x05:        //printf("IMR=%x\n",M68681.IMR);
+      case 0x05:
                         M68681.IMR = value;                    // Interrupt Mask Reg
                         duart_update_irq();
                         break;
@@ -1093,7 +1090,7 @@ switch(offset)
                         duart_update_irq();
                         break;
 
-      case 0x0c:        //printf("IVR: %d",value);
+      case 0x0c:
                         M68681.IVR = value;                   // Interrupt vector register.
                         break;
 
@@ -1286,12 +1283,10 @@ static WRITE16_HANDLER( reset_slave )
 {
         if(data & 0x0020)
         {
-//          cpu_set_input_line(1, CLEAR_LINE);
                 logerror("TMS Running\n");
 	}
 	else
 	{
-//                cpu_set_input_line(1, ASSERT_LINE);
         	logerror("TMS Reset\n");
         }
 }

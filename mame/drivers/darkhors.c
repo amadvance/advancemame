@@ -272,7 +272,6 @@ static UINT32 input_sel;
 static WRITE32_HANDLER( darkhors_input_sel_w )
 {
 	COMBINE_DATA(&input_sel);
-//  if (ACCESSING_MSW32)    ui_popup("%04X",data >> 16);
 }
 
 static int mask_to_bit( int mask )

@@ -1396,7 +1396,6 @@ unsigned spc700_dasm(char *buffer, unsigned pc)
 #ifdef MAME_DEBUG
 	return spc700_disassemble(buffer, pc);
 #else
-//  sprintf(buffer, "$%02X", read_8_instruction(pc));
 	return 1;
 #endif
 }
@@ -1408,12 +1407,10 @@ static offs_t mame_spc700_dasm(char *buffer, offs_t pc)
 #ifdef MAME_DEBUG
 	return spc700_disassemble(buffer, pc);
 #else
-//  sprintf(buffer, "$%02X", read_8_instruction(pc));
 	return 1;
 #endif
 }
 
-//int dump_flag = 0;
 
 /* Execute instructions for <clocks> cycles */
 int spc700_execute(int clocks)

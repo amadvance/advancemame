@@ -53,7 +53,6 @@ VIDEO_UPDATE( missb2 )
 	if (!bublbobl_video_enable) return;
 
 	/* background map register */
-	//ui_popup("%02x",(*missb2_bgvram) & 0x1f);
 	for(bg_offs = ((*missb2_bgvram) << 4);bg_offs<(((*missb2_bgvram)<< 4)|0xf);bg_offs++)
 	{
 		drawgfx(bitmap,Machine->gfx[1],
@@ -360,7 +359,6 @@ static const gfx_decode gfxdecodeinfo[] =
 static void irqhandler(int irq)
 {
 	logerror("YM3526 firing an IRQ\n");
-//  cpunum_set_input_line(2,0,irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
 static struct YM3526interface ym3526_interface =

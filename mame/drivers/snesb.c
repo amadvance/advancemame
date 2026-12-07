@@ -264,7 +264,6 @@ READ8_HANDLER(rushbets_75axxx_r)
 		case 0x38d: return 0x27;
 	}
 
-//	logerror("Unknown protection read %x @ %x\n",offset, m_maincpu->pc());
 
 	return 0;
 }
@@ -1245,7 +1244,6 @@ static DRIVER_INIT(kinstb)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x781000, 0x7810ff, 0, 0, sharedram_r);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x781000, 0x7810ff, 0, 0, sharedram_w);
 
-	//DRIVER_INIT_CALL(snes_hirom);
 	init_snes_hirom();
 }
 
@@ -1288,7 +1286,6 @@ static DRIVER_INIT( ffight2b )
 	ffight2b_coins=0;
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7eadce, 0x7eadce, 0, 0, ffight2b_coin_r);
 
-	//DRIVER_INIT_CALL(snes);
 	init_snes();
 }
 
@@ -1314,7 +1311,6 @@ static DRIVER_INIT( iron )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770073, 0x770073, 0, 0, iron_770073_r);
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
 
-	//DRIVER_INIT_CALL(snes);
 	init_snes();
 }
 
@@ -1347,7 +1343,6 @@ static DRIVER_INIT( denseib )
     memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, denseib_770079_r);
 	
 
-//	DRIVER_INIT_CALL(snes_hirom);
 	init_snes_hirom();
 }
 
@@ -1474,7 +1469,6 @@ static DRIVER_INIT( sblast2b )
     /* handler to read boot code */
     memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x007000, 0x007fff, 0, 0, sb2b_7xxx_r);
 
-//	DRIVER_INIT_CALL(snes_hirom);
 	init_snes_hirom();
 }
 
@@ -1553,7 +1547,6 @@ static DRIVER_INIT(endless)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
 
 
-//	DRIVER_INIT_CALL(snes);
 	init_snes();
 }
 
@@ -1587,7 +1580,6 @@ static DRIVER_INIT(legendsb)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770073, 0x770073, 0, 0, iron_770073_r);
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
 	
-//	DRIVER_INIT_CALL(snes);
 	init_snes();
 }
 

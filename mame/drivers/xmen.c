@@ -152,7 +152,6 @@ static WRITE16_HANDLER( xmen_18fa00_w )
 	if(ACCESSING_LSB) {
 		/* bit 2 is interrupt enable */
 		interrupt_enable_w(0,data & 0x04);
-	//  xmen_irqenabled = data;
 	}
 }
 
@@ -579,7 +578,6 @@ static INTERRUPT_GEN( xmen6p_interrupt )
 //      if (xmen_irqenabled&0x04)
 //      {
 			irq3_line_hold();
-//          xmen_current_frame = 0x0000;
 
 //      }
 	}

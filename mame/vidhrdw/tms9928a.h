@@ -52,7 +52,6 @@ int TMS9928A_interrupt (void);
 ** The parameter is a function pointer. This function is called whenever
 ** the state of the INT output of the TMS9918A changes.
 */
-/*void TMS9928A_int_callback (void (*callback)(int));*/
 
 /*
 ** Set display of illegal sprites on or off

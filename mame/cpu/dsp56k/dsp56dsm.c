@@ -116,7 +116,6 @@ unsigned dasm_dsp56k(char *buffer, unsigned pc)
 
 	else if (BITS(op,0x4000))
 	{
-		// size = DecodeDXMDROpcode(buffer, op, pc) ;
 		sprintf(buffer, "unknown") ;
 		size = 1 ;
 	}
@@ -190,31 +189,19 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			if (BITS(op,0x0007) == 0x0)
 			{
 				// RND - 1mRR HHHW 0010 F000
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "rnd       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x1)
 			{
 				// TST - 1mRR HHHW 0010 F001
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "tst       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
 				// INC - 1mRR HHHW 0010 F010
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "inc       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
 				// INC24 - 1mRR HHHW 0010 F011
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "inc24     %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				// OR - 1mRR HHHW 0010 F1JJ
@@ -234,12 +221,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			}
 			else if (BITS(op,0x0007) == 0x1)
 			{
-/*
-                // ASL - 1mRR HHHW 0011 F001
-                DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "asl       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
 				// LSR - 1mRR HHHW 0011 F010
@@ -249,12 +231,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
-/*
-                // LSL - 1mRR HHHW 0011 F011
-                DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "lsl       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				// EOR - 1mRR HHHW 0011 F1JJ
@@ -269,36 +246,22 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			{
 				// SUBL - 1mRR HHHW 0100 F001
 				// There's something strange about this opcode - there's only one option for F!
-/*              if (!BITS(op,0x0008))
-                    sprintf(buffer, "subl      B,A") ;
-                else
-                    sprintf(buffer, "subl      (other!)") ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				// SUB - 1mRR HHHW 0100 FJJJ
-/*              DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
-                sprintf(buffer, "sub       %s,%s", S1, D) ;
-                retSize = 1 ;
-*/			}
+			}
 			break ;
 
 		case 0x5:
 			if (BITS(op,0x0007) == 0x1)
 			{
 				// CLR24 - 1mRR HHHW 0101 F001
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "clr24     %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0006) == 0x1)
 			{
 				// SBC - 1mRR HHHW 0101 F01J
-/*              DecodeJFTable(BITS(op,0x0001), BITS(op,0x0008), S1, D) ;
-                sprintf(buffer, "sbc       %s,%s", S1, D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				// CMP - 1mRR HHHW 0101 FJJJ
@@ -312,10 +275,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			if (BITS(op,0x0007) == 0x0)
 			{
 				// NEG - 1mRR HHHW 0110 F000
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "neg       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x1)
 			{
 				// NOT - 1mRR HHHW 0110 F001
@@ -326,10 +286,7 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			else if (BITS(op,0x0007) == 0x2)
 			{
 				// DEC - 1mRR HHHW 0110 F010
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "dec       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
 				// DEC24 - 1mRR HHHW 0110 F011
@@ -350,63 +307,24 @@ static unsigned DecodeDataALUOpcode(char *buffer, UINT16 op, unsigned pc, int pa
 			if (BITS(op,0x0007) == 0x1)
 			{
 				// ABS - 1mRR HHHW 0111 F001
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "abs       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x2)
 			{
 				// ROR - 1mRR HHHW 0111 F010
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "ror       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else if (BITS(op,0x0007) == 0x3)
 			{
 				// ROL - 1mRR HHHW 0111 F011
-/*              DecodeFTable(BITS(op,0x0008), D) ;
-                sprintf(buffer, "rol       %s", D) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				// CMPM - 1mRR HHHW 0111 FJJJ
-/*              DecodeJJJFTable(BITS(op,0x0007), BITS(op,0x0008), S1, D) ;
-                sprintf(buffer, "cmpm      %s,%s", S1,D) ;
-                retSize = 1 ;
-*/			}
+			}
 
 			break ;
 	}
 
-/*
-    // Otherwise you're looking at a MPY/MAC operation...
-    if (BITS(op,0x0080))                                                                    // Maybe i should un-consolidate here?
-    {
-        DecodeQQQFTable(BITS(op,0x0007), BITS(op,0x0008), S1, S2, D) ;
-        DecodekSignTable(BITS(op,0x0040), sign) ;
 
-        switch(BITS(op,0x00b0))
-        {
-            // MPY - 1mRR HHHH 1k00 FQQQ
-            case 0x4: sprintf(buffer, "mpy       (%s)%s,%s,%s", sign, S2, S1, D)  ; break ;
-
-            // MPYR - 1mRR HHHH 1k01 FQQQ
-            case 0x5: sprintf(buffer, "mpyr      (%s)%s,%s,%s", sign, S2, S1, D) ; break ;
-
-            // MAC - 1mRR HHHH 1k10 FQQQ
-            case 0x6: sprintf(buffer, "mac       (%s)%s,%s,%s", sign, S2, S1, D)  ; break ;
-
-            // MACR - 1mRR HHHH 1k11 FQQQ
-            case 0x7: sprintf(buffer, "macr      (%s)%s,%s,%s", sign, S1, S2, D) ; break ;
-            // !! It's a little odd that macr is S1,S2 while everyone else is S2,S1 !!
-        }
-
-        retSize = 1 ;
-    }
-*/
-
-//  printf("op : %04x parallelType : %d\n", op, parallelType) ;
 
 	switch (parallelType)
 	{
@@ -565,7 +483,6 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 			case 0x12: sprintf(buffer, "bfchg     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
 			case 0x04: sprintf(buffer, "bfclr     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
 			case 0x18: sprintf(buffer, "bfset     #%04x,%s", iVal, D)  ; retSize = 2 ; break ;
-//          case 0x10: sprintf(buffer, "bftsth    #%04x,%s", iVal, D) ; retSize = 2 ; break ;
 			case 0x00: sprintf(buffer, "bftstl    #%04x,%s", iVal, D) ; retSize = 2 ; break ;
 		}
 
@@ -580,19 +497,13 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 				if (BITS(op,0x0006) == 0x0)
 				{
 					// TFR(2) - 0001 0101 0000 F00J
-/*                  DecodeJFTable(BITS(op,0x0001),BITS(op,0x0008), D, S1) ;
-                    sprintf(buffer, "tfr2      %s,%s", S1, D) ;
-                    retSize = 1 ;
-*/					// !?! Documentation bug !?!
+					// !?! Documentation bug !?!
 					// !!!  the source and destination are backwards for TFR(2), and no mention of it is made !!!
 				}
 				else if (BITS(op,0x0006) == 0x1)
 				{
 					// ADC - 0001 0101 0000 F01J
-/*                  DecodeJFTable(BITS(op,0x0001),BITS(op,0x0008), S1, D) ;
-                    sprintf(buffer, "adc       %s,%s", S1, D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				break ;
 
 			case 0x3:
@@ -604,78 +515,50 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 
 			case 0x4:
 					// NORM - 0001 0101 0010 F0RR
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                    sprintf(buffer, "norm      %s,R%d", S1, Rnum) ;
-                    retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x6:
 				if (BITS(op,0x0003) == 0x0)
 				{
 					// ASR4 - 0001 0101 0011 F000
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "asr4      %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				else if (BITS(op,0x0003) == 0x1)
 				{
 					// ASL4 - 0001 0101 0011 F001
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "asl4      %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				break ;
 
 			case 0x1: case 0x5: case 0x9: case 0xd:
 					// DIV - 0001 0101 0--0 F1DD
-/*                  DecodeDDFTable(BITS(op,0x0003), BITS(op,0x0008), S1, D) ;
-                    sprintf(buffer, "div       %s,%s", S1, D) ;
-                    retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0xa:
 				if (BITS(op,0x0003) == 0x0)
 				{
 					// ZERO - 0001 0101 0101 F000
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "zero      %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				else if (BITS(op,0x0003) == 0x2)
 				{
 					// EXT - 0001 0101 0101 F010
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "ext       %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				break ;
 
 			case 0xc:
 				if (BITS(op,0x0003) == 0x0)
 				{
 					// NEGC - 0001 0101 0110 F000
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "negc      %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				break ;
 
 			case 0xe:
 				if (BITS(op,0x0003) == 0x0)
 				{
 					// ASR16 - 0001 0101 0111 F000
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "asr16     %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				else if (BITS(op,0x0003) == 0x1)
 				{
 					// SWAP - 0001 0101 0111 F001
-/*                  DecodeFTable(BITS(op,0x0008), D) ;
-                    sprintf(buffer, "swap      %s", D) ;
-                    retSize = 1 ;
-*/				}
+				}
 				break ;
 		}
 
@@ -683,30 +566,16 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			case 0x8:
 				// IMPY - 0001 0101 1000 FQQQ
-/*              DecodeQQQFTable(BITS(op,0x0007), BITS(op,0x0008), S1, S2, D) ;
-                sprintf(buffer, "impy      %s,%s,%s", S1, S2, D) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 			case 0xa:
 				// IMAC - 0001 0101 1010 FQQQ
-/*              DecodeQQQFTable(BITS(op,0x0007), BITS(op,0x0008), S1, S2, D) ;
-                sprintf(buffer, "imac      %s,%s,%s", S1, S2, D) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 			case 0x9: case 0xb:
 				// DMAC(ss,su,uu) - 0001 0101 10s1 FsQQ
-/*              DecodessTable(BITS(op,0x0024), A) ;
-                DecodeQQFTableSp(BITS(op,0x0003), BITS(op,0x0008), S2, S1, D) ;     // Special QQF
-                sprintf(buffer, "dmac(%s)  %s,%s,%s", A, S1, S2, D) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 			case 0xc:
 				// MPY(su,uu) - 0001 0101 1100 FsQQ
-/*              DecodesTable(BITS(op,0x0004), A) ;
-                DecodeQQFTableSp(BITS(op,0x0003), BITS(op,0x0008), S2, S1, D) ;     // Special QQF
-                sprintf(buffer, "mpy(%s)   %s,%s,%s", A, S1, S2, D) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 			case 0xe:
 				// MAC(su,uu) - 0001 0101 1110 FsQQ
 				DecodesTable(BITS(op,0x0004), A) ;
@@ -718,34 +587,10 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 	}
 	else if ((BITS(op,0x0f00) == 0x6))
 	{
-/*
-        char S[32] ;
-
-        // MPY - 0001 0110 RRDD FQQQ
-        DecodekTable(BITS(op,0x0100), Dnot) ;
-        Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-        DecodeDDTable(BITS(op,0x0030), S) ;
-        DecodeQQQFTable(BITS(op,0x0007), BITS(op,0x0008), S1, S2, D) ;
-        sprintf(buffer, "mpy       %s,%s,%s %s,(R%d)+N%d %s,%s", S1, S2, D, Dnot, Rnum, Rnum, S, Dnot) ;
-        // Strange, but not entirely out of the question - this 'k' parameter is hardcoded
-        // I cheat here and do the parallel memory data move above - this specific one is only used twice
-        retSize = 1 ;
-*/	}
+	}
 	else if ((BITS(op,0x0f00) == 0x7))
 	{
-/*
-        char S[32] ;
-
-        // MAC - 0001 0111 RRDD FQQQ
-        DecodekTable(BITS(op,0x0100), Dnot) ;
-        Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-        DecodeDDTable(BITS(op,0x0030), S) ;
-        DecodeQQQFTable(BITS(op,0x0007), BITS(op,0x0008), S1, S2, D) ;
-        sprintf(buffer, "mac       %s,%s,%s %s,(R%d)+N%d %s,%s", S1, S2, D, Dnot, Rnum, Rnum, S, Dnot) ;
-        // Strange, but not entirely out of the question - this 'k' parameter is hardcoded
-        // I cheat here and do the parallel memory data move above - this specific one is only used twice
-        retSize = 1 ;
-*/	}
+	}
 	else if ((BITS(op,0x0800) == 0x1))
 	{
 		if (BITS(op,0x0600))
@@ -760,23 +605,14 @@ static unsigned DecodeNPMOpcode(char *buffer, UINT16 op, unsigned pc)
 			else
 			{
 				// ORI - 0001 1EE1 iiii iiii
-/*              DecodeEETable(BITS(op,0x0600), D) ;
-                sprintf(buffer, "or(i)     #%02x,%s", BITS(op,0x00ff), D) ;
-                retSize = 1 ;
-*/			}
+			}
 		}
 		else
 		{
 			if (!BITS(op,0x0020))
 			{
 				// MOVE(S) - 0001 100W HH0a aaaa
-/*
-                DecodeHHTable(BITS(op,0x00c0), SD) ;
-                sprintf(A, "X:%02x", BITS(op,0x001f)) ;
-                AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, A) ;
-                sprintf(buffer, "move(s)   %s", args) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				char fullAddy[8] ;									// Convert Short Absolute Address to full 16-bit
@@ -836,14 +672,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 
 			// TFR(3) - 0010 01mW RRDD FHHH
 			case 0x1:
-/*              DecodeDDFTable(BITS(op,0x0030), BITS(op,0x0008), D1, S1) ;          // Intentionally switched
-                DecodeHHHTable(BITS(op,0x0007), SD) ;
-                Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-                AssembleeaFrommTable(BITS(op,0x0200), Rnum, ea) ;
-                AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, ea) ;
-                sprintf(buffer, "tfr3      %s,%s %s", S1, D1, args) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// MOVE(C) - 0010 10dd dddD DDDD
 			case 0x2:
@@ -879,13 +708,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 			if (BITS(op,0x0004) == 0x0)
 			{
 				// MOVE(C) - 0011 1WDD DDD1 q0RR
-/*              DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
-                Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                AssembleeaFromqTable(BITS(op,0x0008), Rnum, ea) ;
-                AssembleArgumentsFromWTable(BITS(op,0x0400), args, 'X', SD, ea) ;
-                sprintf(buffer, "move(c)   %s", args) ;
-                retSize = 1 ;
-*/			}
+			}
 			else
 			{
 				switch(BITS(op,0x0006))
@@ -905,12 +728,7 @@ unsigned DecodeMisfitOpcode(char *buffer, UINT16 op, unsigned pc)
 
 					// MOVE(C) - 0011 1WDD DDD1 Z11-
 					case 0x3:
-/*                      DecodeDDDDDTable(BITS(op,0x03e0), SD) ;
-                        DecodeZTable(BITS(op,0x0080), ea) ;
-                        AssembleArgumentsFromWTable(BITS(op,0x0400), args, 'X', SD, ea) ;
-                        sprintf(buffer, "move(c)   %s", args) ;
-                        retSize = 1 ;
-*/						break ;
+						break ;
 				}
 			}
 		}
@@ -943,27 +761,19 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 			// Debug - 0000 0000 0000 0001
 			case 0x1:
-/*              sprintf(buffer, "debug") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// DO FOREVER - 0000 0000 0000 0010 xxxx xxxx xxxx xxxx
 			case 0x2:
-/*              sprintf(buffer, "doForever %04x", ROPCODE(pc+2)) ;
-                retSize = 2 ;
-*/				break ;
+				break ;
 
 			// chkaau - 0000 0000 0000 0100
 			case 0x4:
-/*              sprintf(buffer, "chkaau") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// SWI - 0000 0000 0000 0101
 			case 0x5:
-/*              sprintf(buffer, "swi") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// RTS - 0000 0000 0000 0110
 			case 0x6:
@@ -973,39 +783,27 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 			// RTI - 0000 0000 0000 0111
 			case 0x7:
-/*              sprintf(buffer, "rti") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// RESET - 0000 0000 0000 1000
 			case 0x8:
-/*              sprintf(buffer, "reset") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// Enddo - 0000 0000 0000 1001
 			case 0x9:
-/*              sprintf(buffer, "endDo") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// STOP - 0000 0000 0000 1010
 			case 0xa:
-/*              sprintf(buffer, "stop") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// WAIT - 0000 0000 0000 1011
 			case 0xb:
-/*              sprintf(buffer, "wait") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// ILLEGAL - 0000 0000 0000 1111
 			case 0xf:
-/*              sprintf(buffer, "illegal") ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 		}
 	}
@@ -1015,24 +813,15 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			case 0x2:
 				// DEBUG.cc - 0000 0000 0101 cccc
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                sprintf(buffer, "debug.%s", M) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x6:
 				// DO - 0000 0000 110- --RR xxxx xxxx xxxx xxxx
-/*              Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                sprintf(buffer, "do        X:(R%d),%02x", Rnum, ROPCODE(pc+2)) ;
-                retSize = 2 ;
-*/				break ;
+				break ;
 
 			case 0x7:
 				// REP - 0000 0000 111- --RR
-/*              Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                sprintf(buffer, "rep       X:(R%d)", Rnum) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 		}
 	}
 	else if (BITS(op,0x0f00) == 0x1)
@@ -1040,41 +829,26 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		if (BITS(op,0x00f0) == 0x1)
 		{
 			// BRK.cc - 0000 0001 0001 cccc
-/*          DecodeccccTable(BITS(op,0x000f), M) ;
-            sprintf(buffer, "brk.%s", M) ;
-            retSize = 1 ;
-*/		}
+		}
 		else if (BITS(op,0x00f0) == 0x2)
 		{
 			switch(BITS(op,0x000c))								// Consolidation can happen here
 			{
 				// JSR - 0000 0001 0010 00RR
 				case 0x0:
-/*                  Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                    sprintf(buffer, "jsr       R%d", Rnum) ;
-                    retSize = 1 ;
-*/					break ;
+					break ;
 
 				// JMP - 0000 0001 0010 01RR
 				case 0x1:
-/*                  Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                    sprintf(buffer, "jmp       R%d", Rnum) ;
-                    retSize = 1 ;
-*/					break ;
+					break ;
 
 				// BSR - 0000 0001 0010 10RR
 				case 0x2:
-/*                  Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                    sprintf(buffer, "bsr       R%d", Rnum) ;
-                    retSize = 1 ;
-*/					break ;
+					break ;
 
 				// BRA - 0000 0001 0010 11RR
 				case 0x3:
-/*                  Rnum = DecodeRRTable(BITS(op,0x0003)) ;
-                    sprintf(buffer, "bra       R%d", Rnum) ;
-                    retSize = 1 ;
-*/					break ;
+					break ;
 			}
 		}
 		else if (BITS(op,0x00f0) == 0x3)
@@ -1083,9 +857,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 			{
 				// JSR - 0000 0001 0011 00-- xxxx xxxx xxxx xxxx
 				case 0x0:
-/*                  sprintf(buffer, "jsr       %04x", ROPCODE(pc+2)) ;
-                    retSize = 2 ;
-*/					break ;
+					break ;
 
 				// JMP - 0000 0001 0011 01-- xxxx xxxx xxxx xxxx
 				case 0x1:
@@ -1101,30 +873,18 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 				// BRA - 0000 0001 0011 11-- xxxx xxxx xxxx xxxx
 				case 0x3:
-/*                  sprintf(buffer, "bra       %d (%04x)", ROPCODE(pc+2), ROPCODE(pc+2)) ;
-                    retSize = 2 ;
-*/					break ;
+					break ;
 			}
 		}
 		else if (BITS(op,0x00f0) == 0x5)
 		{
 			// REP.cc - 0000 0001 0101 cccc
-/*          DecodeccccTable(BITS(op,0x000f), M) ;
-            sprintf(buffer, "rep.%s", M) ;
-            retSize = 1 ;
-*/			// !!! Should I decode the next instruction and put it here ???  probably...
+			// !!! Should I decode the next instruction and put it here ???  probably...
 		}
 		else if (BITS(op,0x0080) == 0x1)
 		{
 			// LEA - 0000 0001 10TT MMRR - 0000 0001 11NN MMRR
-/*          Rnum = DecodeRRTable(BITS(op,0x0030)) ;
-            AssembleeaFromMMTable(BITS(op,0x000c), BITS(op,0x0003), ea) ;
-            if (BITS(op,0x0040))
-                sprintf(buffer, "lea       %s,R%d", ea, Rnum) ;
-            else
-                sprintf(buffer, "lea       %s,N%d", ea, Rnum) ;
-            retSize = 1 ;
-*/		}
+		}
 	}
 	else if (BITS(op,0x0e00) == 0x1)
 	{
@@ -1143,13 +903,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		else
 		{
 			// MOVE(M) - 0000 001W RR11 mmRR
-/*          AssembleeaFrommmTable(BITS(op,0x000c), BITS(op,0x00c0), BITS(op,0x0003), ea, ea2) ;
-            sprintf(SD, "P:%s", ea) ;
-            AssembleArgumentsFromWTable(BITS(op,0x0100), args, 'X', SD, ea2) ;
-            // !!! The docs list the read/write order backwards for all move(m)'s - crackbabies ???
-            sprintf(buffer, "move(m)   %s", args) ;
-            retSize = 1 ;
-*/		}
+		}
 	}
 	else if (BITS(op,0x0f00) == 0x4)
 	{
@@ -1163,10 +917,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		else
 		{
 			// REP - 0000 0100 001D DDDD
-/*          DecodeDDDDDTable(BITS(op,0x001f), S1) ;
-            sprintf(buffer, "rep       %s", S1) ;
-            retSize = 1 ;
-*/		}
+		}
 	}
 	else if (BITS(op,0x0f00) == 0x5)
 	{
@@ -1186,21 +937,11 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		else if (BITS(op2,0xf810) == 0x0e)
 		{
 			// MOVE(C) - 0000 0101 BBBB BBBB | 0011 1WDD DDD0 ----
-/*          B = BITS(op,0x00ff) ;
-            DecodeDDDDDTable(BITS(op2,0x03e0), SD) ;
-            AssembleRegFromWTable(BITS(op2,0x0400), args, 'X', SD, B) ;
-            sprintf(buffer, "move(c)   %s", args) ;
-            retSize = 2 ;
-*/		}
+		}
 		else if (BITS(op2,0x00ff) == 0x11)
 		{
 			// MOVE - 0000 0101 BBBB BBBB | ---- HHHW 0001 0001
-/*          B = BITS(op,0x00ff) ;
-            DecodeHHHTable(BITS(op2,0x0e00), SD) ;
-            AssembleRegFromWTable(BITS(op2,0x0100), args, 'X', SD, B) ;
-            sprintf(buffer, "move      %s", args) ;
-            retSize = 2 ;
-*/		}
+		}
 	}
 	else if (BITS(op,0x0f00) == 0x6)
 	{
@@ -1208,33 +949,19 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			case 0x0:
 				// JS.cc - 0000 0110 RR00 cccc
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-                sprintf(buffer, "js.%s  R%d\n", M, Rnum) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x1:
 				// JS.cc - 0000 0110 --01 cccc xxxx xxxx xxxx xxxx
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                sprintf(buffer, "js.%s  %04x", M, ROPCODE(pc+2)) ;
-                retSize = 2 ;
-*/				break ;
+				break ;
 
 			case 0x2:
 				// J.cc - 0000 0110 RR10 cccc
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-                sprintf(buffer, "j.%s  R%d", M, Rnum) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x3:
 				// J.cc - 0000 0110 --11 cccc xxxx xxxx xxxx xxxx
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                sprintf(buffer, "j.%s  %04x", M, ROPCODE(pc+2)) ;
-                retSize = 2 ;
-*/				break ;
+				break ;
 		}
 	}
 	else if (BITS(op,0x0f00) == 0x7)
@@ -1243,11 +970,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			case 0x0:
 				// BS.cc - 0000 0111 RR00 cccc
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-                sprintf(buffer, "bs.%s  R%d\n", M, Rnum) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x1:
 				// BS.cc - 0000 0111 --01 cccc xxxx xxxx xxxx xxxx
@@ -1258,11 +981,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 
 			case 0x2:
 				// B.cc - 0000 0111 RR10 cccc
-/*              DecodeccccTable(BITS(op,0x000f), M) ;
-                Rnum = DecodeRRTable(BITS(op,0x00c0)) ;
-                sprintf(buffer, "b.%s  R%d", M, Rnum) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			case 0x3:
 				// B.cc - 0000 0111 --11 cccc xxxx xxxx xxxx xxxx
@@ -1278,9 +997,7 @@ static unsigned DecodeSpecialOpcode(char *buffer, UINT16 op, unsigned pc)
 		{
 			// JSR - 0000 1010 AAAA AAAA
 			case 0x2:
-/*              sprintf(buffer, "jsr       %02x", BITS(op,0x00ff)) ;
-                retSize = 1 ;
-*/				break ;
+				break ;
 
 			// BRA - 0000 1011 aaaa aaaa
 			case 0x3:

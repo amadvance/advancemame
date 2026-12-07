@@ -322,12 +322,6 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 		if (group_x_offset[3]&0x200) group_x_offset[3] -= 0x400; // Signed
 		if (group_y_offset[3]&0x200) group_y_offset[3] -= 0x400; // Signed
 
-	//  ui_popup ("x %08x y %08x x2 %08x y2 %08x",sprite_x_scroll, sprite_y_scroll,group_x_offset[1], group_y_offset[1]);
-	//  ui_popup("%d %d %d %d A:%d B:%d", sprite_kludge_x, sprite_kludge_y, sprite_x_scroll, sprite_y_scroll, (skns_pal_regs[0x00/4] & 0x7000) >> 12, (skns_pal_regs[0x10/4] & 0x7000) >> 12);
-	//  if (keyboard_pressed(KEYCODE_Q)) sprite_kludge_x++;
-	//  if (keyboard_pressed(KEYCODE_W)) sprite_kludge_x--;
-	//  if (keyboard_pressed(KEYCODE_E)) sprite_kludge_y++;
-	//  if (keyboard_pressed(KEYCODE_D)) sprite_kludge_y--;
 
 		// Tilemap Pri/enables
 	//  ui_popup("A: %x %x B: %x %x", skns_v3_regs[0x10/4]>>3, skns_v3_regs[0x10/4]&7, skns_v3_regs[0x34/4]>>3, skns_v3_regs[0x34/4]&7);
@@ -449,8 +443,6 @@ void skns_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, UINT32 *r
 
 			}
 
-			//zoomx = source[2] >> 16;
-			//zoomy = source[3] >> 16;
 
 			romoffset &= memory_region_length (gfxregion)-1;
 
@@ -567,7 +559,6 @@ static void get_tilemap_A_tile_info(int tile_index)
 {
 	int code = ((skns_tilemapA_ram[tile_index] & 0x001fffff) >> 0 );
 	int colr = ((skns_tilemapA_ram[tile_index] & 0x3f000000) >> 24 );
-//  int pri  = ((skns_tilemapA_ram[tile_index] & 0x00e00000) >> 21 );
 	int depth = (skns_v3_regs[0x0c/4] & 0x0001) << 1;
 	tile_info.flags = 0;
 
@@ -579,7 +570,6 @@ static void get_tilemap_A_tile_info(int tile_index)
 			code,
 			0x40+colr,
 			tile_info.flags)
-//  tile_info.priority = pri;
 }
 
 WRITE32_HANDLER ( skns_tilemapA_w )
@@ -592,7 +582,6 @@ static void get_tilemap_B_tile_info(int tile_index)
 {
 	int code = ((skns_tilemapB_ram[tile_index] & 0x001fffff) >> 0 );
 	int colr = ((skns_tilemapB_ram[tile_index] & 0x3f000000) >> 24 );
-//  int pri  = ((skns_tilemapA_ram[tile_index] & 0x00e00000) >> 21 );
 	int depth = (skns_v3_regs[0x0c/4] & 0x0100) >> 7;
 	tile_info.flags = 0;
 
@@ -604,7 +593,6 @@ static void get_tilemap_B_tile_info(int tile_index)
 			code,
 			0x40+colr,
 			tile_info.flags)
-//  tile_info.priority = pri;
 }
 
 WRITE32_HANDLER ( skns_tilemapB_w )
