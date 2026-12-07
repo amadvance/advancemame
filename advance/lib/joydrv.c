@@ -34,9 +34,13 @@
 #include "log.h"
 #include "error.h"
 #include "snstring.h"
+#include "file.h"
 #include "jnone.h"
 
 struct joystickb_state_struct joystickb_state;
+
+static char joystickb_mapping_buffer[FILE_MAXPATH]; /**< Configured gamepad mapping database. */
+static char joystickb_mapping_path[FILE_MAXPATH];   /**< Path of the gamepad mapping database found. */
 
 void joystickb_default(void)
 {
@@ -47,6 +51,7 @@ void joystickb_default(void)
 void joystickb_reg(adv_conf* context, adv_bool auto_detect)
 {
 	conf_string_register_default(context, "device_joystick", auto_detect ? "auto" : "none");
+	conf_string_register_default(context, "device_joystick_mapping", "gamecontrollerdb.txt");
 }
 
 void joystickb_reg_driver(adv_conf* context, joystickb_driver* driver)
@@ -73,6 +78,7 @@ adv_error joystickb_load(adv_conf* context)
 
 	joystickb_state.is_initialized_flag = 1;
 	sncpy(joystickb_state.name, DEVICE_NAME_MAX, conf_string_get_default(context, "device_joystick"));
+	sncpy(joystickb_mapping_buffer, sizeof(joystickb_mapping_buffer), conf_string_get_default(context, "device_joystick_mapping"));
 
 	/* load specific driver options */
 	at_least_one = 0;
@@ -470,6 +476,39 @@ const char* joystickb_name(void)
 	assert(joystickb_state.is_active_flag);
 
 	return joystickb_state.driver_current->name;
+}
+
+static adv_bool joystickb_mapping_try(const char* path)
+{
+	FILE* f;
+
+	if (!path)
+		return 0;
+
+	f = fopen(path, "rt");
+	if (!f)
+		return 0;
+	fclose(f);
+
+	sncpy(joystickb_mapping_path, sizeof(joystickb_mapping_path), path);
+	return 1;
+}
+
+const char* joystickb_mapping_get(void)
+{
+	if (joystickb_mapping_buffer[0] == 0 || strcmp(joystickb_mapping_buffer, "none") == 0)
+		return 0;
+
+	/* search first in the home directory, to allow to override the installed database */
+	if (joystickb_mapping_try(file_config_file_home(joystickb_mapping_buffer)))
+		return joystickb_mapping_path;
+	if (joystickb_mapping_try(file_config_file_data(joystickb_mapping_buffer)))
+		return joystickb_mapping_path;
+
+	/* a missing database isn't an error, the drivers work also without it */
+	log_std(("joystickb: gamepad mapping database '%s' not found\n", joystickb_mapping_buffer));
+
+	return 0;
 }
 
 int joystickb_adjust_analog(int value, int low_limit, int high_limit)

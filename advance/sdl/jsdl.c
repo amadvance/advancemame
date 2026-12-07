@@ -76,6 +76,8 @@
 #define SDL_GetJoystickHat                SDL_JoystickGetHat
 #define SDL_GetJoystickBall               SDL_JoystickGetBall
 #define SDL_GetJoystickAxisInitialState   SDL_JoystickGetAxisInitialState
+#define SDL_GetGamepadMapping             SDL_GameControllerMapping
+#define SDL_AddGamepadMappingsFromFile    SDL_GameControllerAddMappingsFromFile
 #define SDL_GAMEPAD_BUTTON_SOUTH          SDL_CONTROLLER_BUTTON_A
 #define SDL_GAMEPAD_BUTTON_EAST           SDL_CONTROLLER_BUTTON_B
 #define SDL_GAMEPAD_BUTTON_WEST           SDL_CONTROLLER_BUTTON_X
@@ -398,6 +400,7 @@ static void joystickb_sdl_setup_gamepad(struct joystick_item_context* item)
 	};
 	adv_bool has_button[SDL_GAMEPAD_BUTTON_COUNT];
 	adv_bool has_axe[SDL_GAMEPAD_AXIS_COUNT];
+	adv_bool digital_axe[SDL_GAMEPAD_AXIS_COUNT];
 	adv_bool raw_button_used[SDL_JOYSTICK_BUTTON_MAX];
 	struct joystick_stick_context* stick;
 	int count;
@@ -406,6 +409,7 @@ static void joystickb_sdl_setup_gamepad(struct joystick_item_context* item)
 
 	memset(has_button, 0, sizeof(has_button));
 	memset(has_axe, 0, sizeof(has_axe));
+	memset(digital_axe, 0, sizeof(digital_axe));
 	memset(raw_button_used, 0, sizeof(raw_button_used));
 
 	/* get the gamepad controls present in the mapping, and the joystick buttons used by them */
@@ -419,8 +423,11 @@ static void joystickb_sdl_setup_gamepad(struct joystick_item_context* item)
 					if (binding->output.button >= 0 && binding->output.button < SDL_GAMEPAD_BUTTON_COUNT)
 						has_button[binding->output.button] = 1;
 				} else if (binding->output_type == SDL_GAMEPAD_BINDTYPE_AXIS) {
-					if (binding->output.axis.axis >= 0 && binding->output.axis.axis < SDL_GAMEPAD_AXIS_COUNT)
+					if (binding->output.axis.axis >= 0 && binding->output.axis.axis < SDL_GAMEPAD_AXIS_COUNT) {
 						has_axe[binding->output.axis.axis] = 1;
+						if (binding->input_type != SDL_GAMEPAD_BINDTYPE_AXIS)
+							digital_axe[binding->output.axis.axis] = 1;
+					}
 				}
 				if (binding->input_type == SDL_GAMEPAD_BINDTYPE_BUTTON) {
 					if (binding->input.button >= 0 && binding->input.button < SDL_JOYSTICK_BUTTON_MAX)
@@ -444,6 +451,8 @@ static void joystickb_sdl_setup_gamepad(struct joystick_item_context* item)
 		SDL_GameControllerButtonBind binding = SDL_GameControllerGetBindForAxis(item->gamepad, i);
 		if (binding.bindType != SDL_CONTROLLER_BINDTYPE_NONE)
 			has_axe[i] = 1;
+		if (binding.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON || binding.bindType == SDL_CONTROLLER_BINDTYPE_HAT)
+			digital_axe[i] = 1;
 		if (binding.bindType == SDL_CONTROLLER_BINDTYPE_BUTTON) {
 			if (binding.value.button >= 0 && binding.value.button < SDL_JOYSTICK_BUTTON_MAX)
 				raw_button_used[binding.value.button] = 1;
@@ -453,6 +462,9 @@ static void joystickb_sdl_setup_gamepad(struct joystick_item_context* item)
 
 	stick = 0;
 	for (j = 0; j < sizeof(PAD_AXE) / sizeof(PAD_AXE[0]); ++j) {
+		/* a digital trigger is reported only as the "tl2"/"tr2" button, as the "event" driver does */
+		if (PAD_AXE[j].trigger && digital_axe[PAD_AXE[j].index])
+			continue;
 		if (has_axe[PAD_AXE[j].index]) {
 			if (!stick)
 				stick = joystickb_sdl_stick_add(item, "stick");
@@ -567,8 +579,27 @@ static void joystickb_sdl_update(struct joystick_item_context* item)
 static void joystickb_sdl_log(struct joystick_item_context* item)
 {
 	unsigned i;
+	char guid[64];
+
+#if SDL_MAJOR_VERSION == 3
+	SDL_GUIDToString(SDL_GetJoystickGUID(item->joystick), guid, sizeof(guid));
+#else
+	SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(item->joystick), guid, sizeof(guid));
+#endif
 
 	log_std(("joystickb:sdl: device %04x:%04x '%s' %s\n", item->vendor, item->product, item->desc, item->gamepad ? "gamepad" : "joystick"));
+	log_std(("joystickb:sdl: guid %s, axes %d, buttons %d, hats %d, balls %d\n", guid,
+		SDL_GetNumJoystickAxes(item->joystick), SDL_GetNumJoystickButtons(item->joystick),
+		SDL_GetNumJoystickHats(item->joystick), SDL_GetNumJoystickBalls(item->joystick)));
+
+	if (item->gamepad) {
+		/* the mapping used, to check and fix it with the device_joystick_mapping option */
+		char* mapping = SDL_GetGamepadMapping(item->gamepad);
+		if (mapping) {
+			log_std(("joystickb:sdl: mapping %s\n", mapping));
+			SDL_free(mapping);
+		}
+	}
 
 	for (i = 0; i < item->stick_mac; ++i) {
 		struct joystick_stick_context* stick = item->stick_map + i;
@@ -654,6 +685,7 @@ adv_error joystickb_sdl_init(int joystickb_id)
 {
 	unsigned i;
 	unsigned count;
+	const char* mapping;
 #if SDL_MAJOR_VERSION == 3
 	SDL_JoystickID* ids;
 	int ids_count;
@@ -679,6 +711,17 @@ adv_error joystickb_sdl_init(int joystickb_id)
 #endif
 		error_set("Function SDL_InitSubSystem(SDL_INIT_GAMEPAD) failed, %s.\n", SDL_GetError());
 		return -1;
+	}
+
+	/* load the mapping database before opening the devices, as it's used to recognize the gamepads */
+	/* the mappings loaded replace the ones of the SDL internal database */
+	mapping = joystickb_mapping_get();
+	if (mapping) {
+		int ret = SDL_AddGamepadMappingsFromFile(mapping);
+		if (ret < 0)
+			log_std(("joystickb:sdl: failed to load the gamepad mapping database '%s', %s\n", mapping, SDL_GetError()));
+		else
+			log_std(("joystickb:sdl: loaded %d gamepad mappings from '%s'\n", ret, mapping));
 	}
 
 	/* the state is read directly at every poll, events are not needed */
@@ -812,9 +855,9 @@ unsigned joystickb_sdl_stick_axe_digital_get(unsigned joystick, unsigned stick, 
 	r = sdl_state.map[joystick].stick_map[stick].axe_map[axe].value_adj;
 
 	if (d)
-		return r < -JOYSTICK_DRIVER_BASE / 8; /* -1/8 of the partial range */
+		return r < -JOYSTICK_DRIVER_BASE / 4; /* -1/4 of the partial range */
 	else
-		return r > JOYSTICK_DRIVER_BASE / 8; /* +1/8 of the partial range */
+		return r > JOYSTICK_DRIVER_BASE / 4; /* +1/4 of the partial range */
 }
 
 unsigned joystickb_sdl_button_count_get(unsigned joystick)

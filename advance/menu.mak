@@ -573,7 +573,8 @@ MENU_DOC_SRC = \
 
 MENU_SUPPORT_SRC = \
 	$(srcdir)/support/advmenuv.bat \
-	$(srcdir)/support/advmenuc.bat
+	$(srcdir)/support/advmenuc.bat \
+	$(srcdir)/support/gamecontrollerdb.txt
 
 MENU_DOC_BIN = \
 	$(DOCOBJ)/advdev.txt \
@@ -614,7 +615,8 @@ MENU_ROOT_BIN += \
 	$(DOCOBJ)/advmenu.1 \
 	$(DOCOBJ)/advdev.1 \
 	$(DOCOBJ)/advv.1 \
-	$(DOCOBJ)/advcfg.1
+	$(DOCOBJ)/advcfg.1 \
+	$(srcdir)/support/gamecontrollerdb.txt
 endif
 ifeq ($(CONF_SYSTEM),dos)
 MENU_ROOT_BIN += \
@@ -625,7 +627,8 @@ endif
 ifeq ($(CONF_SYSTEM),windows)
 MENU_ROOT_BIN += \
 	$(srcdir)/support/advmenuv.bat \
-	$(srcdir)/support/advmenuc.bat
+	$(srcdir)/support/advmenuc.bat \
+	$(srcdir)/support/gamecontrollerdb.txt
 endif
 
 MENU_DIST_FILE_SRC = advancemenu-$(VERSION)

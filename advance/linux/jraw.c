@@ -296,9 +296,9 @@ unsigned joystickb_raw_stick_axe_digital_get(unsigned joystick, unsigned stick, 
 	r = joystickb_raw_stick_axe_analog_get(joystick, stick, axe);
 
 	if (d)
-		return r < -JOYSTICK_DRIVER_BASE / 8; /* -1/8 of the partial range */
+		return r < -JOYSTICK_DRIVER_BASE / 4; /* -1/4 of the partial range */
 	else
-		return r > JOYSTICK_DRIVER_BASE / 8; /* +1/8 of the partial range */
+		return r > JOYSTICK_DRIVER_BASE / 4; /* +1/4 of the partial range */
 }
 
 unsigned joystickb_raw_button_count_get(unsigned joystick)
