@@ -2304,7 +2304,7 @@ bool advmess::run(const game& g, const game* bios, unsigned orientation, bool se
 						}
 					}
 					error += "\n";
-					target_err(error.c_str());
+					target_err("%s", error.c_str());
 				}
 
 				for (int i = 0; i < argc; ++i)

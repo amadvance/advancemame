@@ -312,14 +312,14 @@ void process_devices(int in_f, int out_f)
  */
 void process_info_line(struct blue_device* dev, const char* line)
 {
-	char* name;
+	const char* name;
 
 	name = strstr(line, "Name:");
 	if (name) {
 		name += 5;
 		while (*name != 0 && isspace(*name))
 			++name;
-		snprintf(dev->name, sizeof(dev->name), name);
+		snprintf(dev->name, sizeof(dev->name), "%s", name);
 	}
 
 	if (strstr(line, "Icon: input-gaming")) {
@@ -492,13 +492,14 @@ void process_connect(int in_f, int out_f)
 		snprintf(msg, sizeof(msg), "WORKING\n");
 	}
 
-	snprintfcat(msg, sizeof(msg), processing);
+	snprintfcat(msg, sizeof(msg), "%s", processing);
 	msg[sizeof(msg) - 1] = 0;
 
 	if (opt_msg) {
 		int f = open("/tmp/blue.msg", O_CREAT | O_TRUNC | O_WRONLY, 0644);
 		if (f >= 0) {
-			write(f, msg, strlen(msg));
+			if (write(f, msg, strlen(msg)) != strlen(msg))
+				fprintf(stderr, "Failed to write message\n");
 			close(f);
 		}
 		if (opt_verbose)
